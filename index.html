@@ -871,12 +871,13 @@ const eliteItems=[
  {name:'Бурмалда: финальная форма',value:1000000}
 ];
 for(let i=0;i<eliteItems.length;i++){const item=eliteItems[i];items.push({id:items.length,caseId:-1,...item,rarity:'Секретный',color:rarityColors[4],photo:i,elite:true})}
+const PREMIUM_ITEM_IMAGE_BASE='https://raw.githubusercontent.com/suba32429-crypto/burmaldep/394f086d38a9217771ed53eb3ce90474738c0d73/assets/items/';
 const premiumItems=[];
 for(const [name,value,asset] of [["Меллий",20000000,"melliy"],["Просто босс, просто начальник",30000000,"prostoy-boss"],["Омайгат",40000000,"omaygat"],["Богатый Андрюха",50000000,"bogatyy-andryukha"],["Большой Бурмалдлец",60000000,"bolshoy-burmaldlets"],["Алый жир овец",70000000,"alyj-zhir-ovec"],["Мама птица",80000000,"mama-ptitsa"],["Начальник",90000000,"nachalnik"],["Я помылся — аура в тазике",100000000,"aura-v-tazike"],["Богатый вор",110000000,"bogatyy-vor"],["Я помылся — орiх",120000000,"pomylsya-orekh"]]){
- const item={id:items.length,caseId:-2,name,value,rarity:'Мифический',color:rarityColors[5],image:'assets/items/'+asset+'.webp',boss:true,mythic:true,specialCaseOnly:true};
+ const item={id:items.length,caseId:-2,name,value,rarity:'Мифический',color:rarityColors[5],image:PREMIUM_ITEM_IMAGE_BASE+asset+'.webp',boss:true,mythic:true,specialCaseOnly:true};
  items.push(item);premiumItems.push(item);
 }
-cases.push({id:12,name:'Я помылся — аура в тазике',photo:0,image:'assets/items/aura-v-tazike.webp',price:50000000,specialItems:premiumItems,mythicOnly:true});
+cases.push({id:12,name:'Я помылся — аура в тазике',photo:0,image:PREMIUM_ITEM_IMAGE_BASE+'aura-v-tazike.webp',price:50000000,specialItems:premiumItems,mythicOnly:true});
 const missionRewardItem={id:items.length,caseId:-4,name:'Босс Бурмалды',rarity:'Мифический',color:rarityColors[5],image:megaBossPhoto,value:10000000,boss:true,missionReward:true};items.push(missionRewardItem);
 /* значения предметов по редкостям */
 (function(){
