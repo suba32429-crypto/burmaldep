@@ -143,7 +143,7 @@
 .authHint{font-size:11px;color:#c8b4dd;min-height:16px;margin-top:8px}
 .profileAvatarPreview{width:76px;height:76px;border-radius:50%;object-fit:cover;display:block;margin:8px auto 12px;border:2px solid #8452ae;background:#30203f}.profileModalActions{display:flex;gap:8px;margin-top:10px}.profileModalActions button{flex:1;padding:11px;border:0;border-radius:8px;background:linear-gradient(100deg,#8d23ef,#5b17b6);color:white;font-weight:900;cursor:pointer}
 .playerViewModal{width:min(620px,calc(100vw - 32px));max-height:85vh;overflow:auto;min-width:0}
-.playerViewModal #playerViewInventory{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;align-items:start};max-height:54vh;overflow-y:auto;overscroll-behavior:contain;padding:0 7px 8px 0;scrollbar-gutter:stable
+.playerViewModal #playerViewInventory{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;align-items:start;max-height:54vh;overflow-y:auto;overscroll-behavior:contain;padding:0 7px 8px 0;scrollbar-gutter:stable}
 .playerViewModal #playerViewInventory .invCard{min-width:0;padding:9px;display:flex;flex-direction:column;gap:6px}
 .playerViewModal #playerViewInventory .invCard img{display:block;width:100%;height:112px;object-fit:contain;border-radius:7px;background:#21172d}
 .playerViewModal #playerViewInventory .invCard b{overflow-wrap:anywhere;min-height:0}
@@ -556,6 +556,118 @@ body .reelShell:has(.reelLanes.multi) .pointer{display:none}
 .pItem .star{position:absolute;right:6px;top:6px;color:#ffd45f}
 .pMore{display:block;margin:18px auto;padding:10px 22px;background:#151927;border:1px solid #2b3350;border-radius:3px;color:#fff;cursor:pointer}
 @media(max-width:900px){.profGrid{grid-template-columns:1fr}}
+
+/* ===== BURMALDEP UI REFRESH · LOCAL PREVIEW ===== */
+:root{
+ --bg:#080711;--side:#100d1c;--panel:#171326;--line:#3b2a58;
+ --purple:#9b42ff;--text:#f7f2ff;--muted:#b2a6c6;--gold:#ffd875;
+}
+html{min-height:100%;background:#080711;scroll-behavior:smooth}
+body{
+ min-height:100vh;
+ background:
+  radial-gradient(ellipse at 12% 8%,rgba(117,42,191,.22),transparent 34%),
+  radial-gradient(ellipse at 88% 18%,rgba(43,91,164,.17),transparent 32%),
+  radial-gradient(ellipse at 50% 100%,rgba(85,28,135,.18),transparent 42%),
+  linear-gradient(145deg,#080711 0%,#0d0a18 48%,#090812 100%);
+ background-attachment:fixed;
+}
+body:before{
+ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.18;
+ background-image:radial-gradient(rgba(210,178,255,.22) .7px,transparent .7px);
+ background-size:26px 26px;
+ mask-image:linear-gradient(to bottom,black,transparent 82%);
+}
+.windowbar{
+ background:rgba(8,7,17,.88);backdrop-filter:blur(16px);
+ border-bottom-color:rgba(166,111,224,.24);
+ box-shadow:0 8px 28px rgba(0,0,0,.18);
+}
+.app{gap:14px;padding:14px;align-items:start}
+.left,.right,.topnav,.casePanel,.popular,.inventoryPanel,.upgradeWrap,.pagePanel,.feedPanel{
+ background:linear-gradient(155deg,rgba(29,22,46,.96),rgba(13,11,23,.97));
+ border-color:rgba(151,105,203,.3);
+ box-shadow:0 12px 34px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.025);
+}
+.left,.right{backdrop-filter:blur(10px)}
+.profile{border:1px solid rgba(189,131,255,.34);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.balance,.inventoryItem,.featured,.caseTile,.upgradeBox,.upgradeCatalog,.upgradeFoot{
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.025),0 6px 18px rgba(0,0,0,.12);
+}
+.tab,.accountBtn,.avatarBtn,.modeSwitchBtn,.qtys button,.invControls button,.invControls select,.btnGhost{
+ transition:background .16s,border-color .16s,transform .16s,box-shadow .16s;
+}
+.tab:hover,.accountBtn:hover,.qtys button:hover,.invControls button:hover,.btnGhost:hover{
+ transform:translateY(-1px);border-color:#a86aff;box-shadow:0 6px 18px rgba(139,32,255,.18)
+}
+.caseTile:hover,.upgradePick:hover,.upgradeCatalogCard:hover{transform:translateY(-2px)}
+.caseThumb,.reelShell,.lane,.invCard,.upgradePick,.upgradeCatalogCard{
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.025);
+}
+.casePanel,.upgradeWrap,.inventoryPanel,.pagePanel{overflow:hidden}
+.page{min-width:0}
+.prof{min-width:0}
+.profGrid{min-width:0;align-items:start}
+.profCol,.profMain,.pCard,.profInventory{min-width:0}
+.pItems{grid-template-columns:repeat(auto-fill,minmax(min(176px,100%),1fr))}
+.pItem{border:1px solid rgba(151,105,203,.2);border-bottom:3px solid var(--rarity,#555);border-radius:10px}
+.modalBack{
+ z-index:1000;isolation:isolate;backdrop-filter:blur(7px);
+ padding:clamp(10px,3vw,24px);
+}
+.modal,.playerViewModal{position:relative;z-index:1001;overscroll-behavior:contain}
+.modal{max-height:min(86dvh,820px);box-shadow:0 24px 80px rgba(0,0,0,.55)}
+.toast{z-index:1100}
+#page-upgrade .upgradeMain{min-width:0;align-items:stretch}
+#page-upgrade .upgradeSources,#page-upgrade .upgradePercentBox,#page-upgrade .upgradeTargetBox,#page-upgrade .upPrev,#page-upgrade .upPick{min-width:0}
+#page-upgrade .upgradePercentBox{position:relative;z-index:1}
+#page-upgrade .upgradePercents{position:relative;z-index:5}
+#page-upgrade .upgradePercents button{
+ display:flex;align-items:center;justify-content:center;width:100%;min-width:0;
+ position:relative;z-index:6;pointer-events:auto;touch-action:manipulation;
+}
+#page-upgrade .upgradeFoot{position:relative;z-index:2;flex-wrap:wrap}
+#page-upgrade .upgradeDo{min-width:min(220px,100%);min-height:44px}
+#page-upgrade .pickGrid{min-width:0}
+#page-upgrade .pickCard{min-width:0;overflow:hidden}
+#page-upgrade .pickCard .nm{overflow-wrap:anywhere}
+#playerViewInventory{min-width:0}
+input,select,textarea,button{font:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
+ outline:2px solid #c18aff;outline-offset:2px
+}
+@media(max-width:1150px){
+ .app{gap:10px;padding:10px}
+ .left,.right{border-radius:12px}
+}
+@media(max-width:760px){
+ .app{gap:10px;padding:8px}
+ .topnav{align-items:stretch;flex-direction:column}
+ .tabs{width:100%}
+ .tab{flex:1;min-width:0}
+ .casePanel,.upgradeWrap,.inventoryPanel,.pagePanel{border-radius:12px}
+ .upgradeFoot{align-items:stretch;flex-direction:column}
+ #page-upgrade .upgradeDo{width:100%}
+ .modalBack{align-items:flex-start;overflow-y:auto}
+ .modal,.playerViewModal{margin:auto 0;max-height:calc(100dvh - 20px)}
+}
+@media(max-width:480px){
+ .app{padding:6px}
+ .left,.right,.topnav,.casePanel,.popular,.inventoryPanel,.upgradeWrap,.pagePanel{border-radius:10px}
+ .tab{padding:9px 7px;font-size:11px}
+ .accountTools{gap:5px}
+ .accountBtn{padding:8px}
+ .pItems{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .pItem{height:158px}
+ .modalBack{padding:8px}
+ .modal,.playerViewModal{width:100%;max-height:calc(100dvh - 16px);padding:13px}
+ .playerViewModal #playerViewInventory{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
+/* ===== END UI REFRESH ===== */
+
 </style></head><body>
 <div class="modeGate" id="modeGate"><div class="modeCard"><h1>Добро пожаловать в Burmaldep</h1><p class="modeLead">Выбери, как хочешь играть. Режим можно будет изменить позже.</p><div class="modeChoices"><button class="modeChoice" id="chooseOffline" type="button"><span class="modeGlyph">◌</span><strong>Офлайн</strong><span>Играй локально без подключения к аккаунту и сетевым функциям.</span></button><button class="modeChoice" id="chooseOnline" type="button"><span class="modeGlyph">◎</span><strong>Сетевой режим</strong><span>Обычная игра, аккаунт и синхронизация инвентаря.</span></button><button class="modeChoice helperChoice" id="chooseOptimized" type="button"><span class="modeGlyph">⚡</span><strong>Оптимизированная сеть</strong><span>Добровольный статус помощника. Без ручной настройки лимитов ресурсов.</span></button></div><p class="modeFine">Режим можно сменить позже. Участие не включается скрытно.</p></div></div>
 <div class="modeNotice" id="modeNotice"><div class="modeNoticeCard"><h2 id="modeNoticeTitle">Подключение к сети</h2><p id="modeNoticeText">В сетевом режиме Burmaldep передаёт на сервер необходимые данные аккаунта и прогресса. Устройство не обслуживает других игроков.</p><div class="modeNoticeActions"><button id="cancelOnline" type="button">Назад</button><button class="primary" id="confirmOnline" type="button">Продолжить</button></div></div></div>
