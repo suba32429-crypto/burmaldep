@@ -924,7 +924,7 @@ function playBurmaldepShow(target){
 function notify(s){let el=$('toast');el.textContent=s;el.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>el.classList.remove('show'),2400)}
 function updateBalance(){$('balance').textContent=money(state.balance);$('topBalance').textContent=money(state.balance);$('caseCost').textContent=money(cases[state.caseId].price)+' БК';updateOpenButton()}
 function updateOpenButton(){$('openCase').textContent='Открыть кейс · '+money(cases[state.caseId].price*qty)+' БК';$('openCase').disabled=revealing}
-function makeImg(src,alt='',fallbackSrc=fallback){const safeFallback=String(fallbackSrc||fallback).replace(/\\/g,'\\\\').replace(/'/g,"\\'");return '<img src="'+esc(src)+'" alt="'+esc(alt)+'" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\\''+safeFallback+'\\';">'}
+function makeImg(src,alt='',fallbackSrc=fallback){return '<img src="'+esc(src)+'" alt="'+esc(alt)+'" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=&quot;'+esc(fallbackSrc)+'&quot;">'}
 function itemImg(item){const url=item.image?item.image:item.placeholder?fallback:item.megaBoss?megaBossPhoto:item.bonus?bonusPhotos[item.photo]:photos[item.photo];return makeImg(url,item.name,item.megaBoss?megaBossPhoto:fallback)}
 function caseImage(c){return c?.image||photos[c?.photo]||photos[0]}
 function getDropPool(caseId){const c=cases[caseId];if(!c)return [];if(c.mythicOnly)return Array.isArray(c.specialItems)?c.specialItems.filter(x=>x.specialCaseOnly&&x.caseId===-2):[];return items.filter(x=>!x.specialCaseOnly&&!x.missionReward&&(x.caseId===caseId||x.caseId===-1));}
