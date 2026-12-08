@@ -871,7 +871,7 @@ const eliteItems=[
  {name:'Бурмалда: финальная форма',value:1000000}
 ];
 for(let i=0;i<eliteItems.length;i++){const item=eliteItems[i];items.push({id:items.length,caseId:-1,...item,rarity:'Секретный',color:rarityColors[4],photo:i,elite:true})}
-const PREMIUM_ITEM_IMAGE_BASE='https://raw.githubusercontent.com/suba32429-crypto/burmaldep/394f086d38a9217771ed53eb3ce90474738c0d73/assets/items/';
+const PREMIUM_ITEM_IMAGE_BASE='/assets/items/';
 const premiumItems=[];
 for(const [name,value,asset] of [["Меллий",20000000,"melliy"],["Просто босс, просто начальник",30000000,"prostoy-boss"],["Омайгат",40000000,"omaygat"],["Богатый Андрюха",50000000,"bogatyy-andryukha"],["Большой Бурмалдлец",60000000,"bolshoy-burmaldlets"],["Алый жир овец",70000000,"alyj-zhir-ovec"],["Мама птица",80000000,"mama-ptitsa"],["Начальник",90000000,"nachalnik"],["Я помылся — аура в тазике",100000000,"aura-v-tazike"],["Богатый вор",110000000,"bogatyy-vor"],["Я помылся — орiх",120000000,"pomylsya-orekh"]]){
  const item={id:items.length,caseId:-2,name,value,rarity:'Мифический',color:rarityColors[5],image:PREMIUM_ITEM_IMAGE_BASE+asset+'.webp',boss:true,mythic:true,specialCaseOnly:true};
@@ -924,7 +924,7 @@ function playBurmaldepShow(target){
 function notify(s){let el=$('toast');el.textContent=s;el.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>el.classList.remove('show'),2400)}
 function updateBalance(){$('balance').textContent=money(state.balance);$('topBalance').textContent=money(state.balance);$('caseCost').textContent=money(cases[state.caseId].price)+' БК';updateOpenButton()}
 function updateOpenButton(){$('openCase').textContent='Открыть кейс · '+money(cases[state.caseId].price*qty)+' БК';$('openCase').disabled=revealing}
-function makeImg(src,alt='',fallbackSrc=fallback){return '<img src="'+esc(src)+'" alt="'+esc(alt)+'" loading="lazy" onerror="this.onerror=null;this.src=&quot;'+esc(fallbackSrc)+'&quot;">'}
+function makeImg(src,alt='',fallbackSrc=fallback){const safeFallback=String(fallbackSrc||fallback).replace(/\\/g,'\\\\').replace(/'/g,"\\'");return '<img src="'+esc(src)+'" alt="'+esc(alt)+'" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\\''+safeFallback+'\\';">'}
 function itemImg(item){const url=item.image?item.image:item.placeholder?fallback:item.megaBoss?megaBossPhoto:item.bonus?bonusPhotos[item.photo]:photos[item.photo];return makeImg(url,item.name,item.megaBoss?megaBossPhoto:fallback)}
 function caseImage(c){return c?.image||photos[c?.photo]||photos[0]}
 function getDropPool(caseId){const c=cases[caseId];if(!c)return [];if(c.mythicOnly)return Array.isArray(c.specialItems)?c.specialItems.filter(x=>x.specialCaseOnly&&x.caseId===-2):[];return items.filter(x=>!x.specialCaseOnly&&!x.missionReward&&(x.caseId===caseId||x.caseId===-1));}
