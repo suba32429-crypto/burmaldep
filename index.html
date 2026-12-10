@@ -560,7 +560,7 @@ body .reelShell:has(.reelLanes.multi) .pointer{display:none}
 body{isolation:isolate}
 body::before{content:"";position:fixed;inset:-22%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 18% 18%,#62f5d01c 0,transparent 34%),radial-gradient(ellipse at 78% 12%,#6b8dff20 0,transparent 36%),radial-gradient(ellipse at 52% 0%,#a7f8e71a 0,transparent 42%);filter:blur(24px);animation:burmalAurora 18s ease-in-out infinite alternate}
 @keyframes burmalAurora{0%{transform:translate3d(-2%,0,0) scale(1)}100%{transform:translate3d(2%,2%,0) scale(1.08)}}
-#burmaldep-snow-layer{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:15}
+#burmaldep-snow-layer{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1}.app{position:relative;z-index:2}
 #burmaldep-snow-layer i{position:absolute;top:-12px;left:var(--x);width:var(--size);height:var(--size);border-radius:50%;background:#fff;opacity:var(--alpha);filter:drop-shadow(0 0 3px #dffaff);animation:burmalSnowFall var(--duration) linear var(--delay) infinite}
 @keyframes burmalSnowFall{to{transform:translate3d(var(--drift),110vh,0)}}
 .caseContentsPanel{width:100%;max-width:100%;min-width:0;overflow:hidden}
@@ -1433,8 +1433,8 @@ var upgradeCustom=null;
   var layer=document.getElementById('burmaldep-snow-layer');
   if(!layer){layer=document.createElement('div');layer.id='burmaldep-snow-layer';layer.setAttribute('aria-hidden','true');document.body.appendChild(layer)}
   if(layer.childElementCount)return;
-  var count=Math.min(78,Math.max(42,Math.floor(window.innerWidth/17)));
-  for(var n=0;n<count;n++){var flake=document.createElement('i');flake.style.setProperty('--x',(Math.random()*100)+'vw');flake.style.setProperty('--size',(2+Math.random()*4)+'px');flake.style.setProperty('--alpha',(0.22+Math.random()*0.58).toFixed(2));flake.style.setProperty('--duration',(9+Math.random()*17)+'s');flake.style.setProperty('--delay',(-Math.random()*24)+'s');flake.style.setProperty('--drift',(-45+Math.random()*90)+'px');layer.appendChild(flake)}
+  var count=Math.min(132,Math.max(88,Math.floor(window.innerWidth/12)));
+  for(var n=0;n<count;n++){var flake=document.createElement('i');flake.style.setProperty('--x',(Math.random()*100)+'vw');flake.style.setProperty('--size',(1.8+Math.random()*5)+'px');flake.style.setProperty('--alpha',(0.32+Math.random()*0.62).toFixed(2));flake.style.setProperty('--duration',(9+Math.random()*17)+'s');flake.style.setProperty('--delay',(-Math.random()*24)+'s');flake.style.setProperty('--drift',(-45+Math.random()*90)+'px');layer.appendChild(flake)}
  }catch(e){console.warn('winter effect',e)}
 })();
 </script></body></html>
