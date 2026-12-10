@@ -930,10 +930,22 @@ document.querySelector('#mobileBottomNav [data-mobile-action=case-menu]')?.addEv
 document.querySelector('#mobileBottomNav [data-mobile-action=profile]')?.addEventListener('click',()=>{openProfile();document.querySelectorAll('#mobileBottomNav button').forEach(b=>b.classList.toggle('active',b.dataset.mobileAction==='profile'))});
 $('caseMenuClose').addEventListener('click',()=>$('caseMenuModal').classList.remove('show'));$('caseMenuModal').addEventListener('click',e=>{if(e.target.id==='caseMenuModal')e.currentTarget.classList.remove('show')});
 $('goInventory').addEventListener('click',()=>switchPage('inventory'));
+const _dropCache={};
+function dropPlan(caseId){
+ if(_dropCache[caseId])return _dropCache[caseId];
+ const pool=getDropPool(caseId),P=cases[caseId].price,base=[1,.25,.06,.015,.004];
+ const groups=rarities.slice(0,5).map((r,k)=>{const l=pool.filter(x=>x.rarity===r);return {k,items:l,mean:l.length?l.reduce((a,x)=>a+x.value,0)/l.length:0,base:base[k]}}).filter(g=>g.items.length);
+ const ev=sc=>{let w=0,e=0;for(const g of groups){const x=g.base*Math.pow(sc,g.k);w+=x;e+=x*g.mean}return e/w};
+ let lo=0,hi=1e5;const target=1.15*P;
+ if(ev(hi)<target)lo=hi;else if(ev(0)>=target)lo=0;else for(let n=0;n<60;n++){const m=(lo+hi)/2;if(ev(m)<target)lo=m;else hi=m}
+ const sc=lo;groups.forEach(g=>g.w=g.base*Math.pow(sc,g.k));
+ return _dropCache[caseId]={groups,total:groups.reduce((a,g)=>a+g.w,0)};
+}
 function drawDrop(caseId){
  const chosenCase=cases[caseId],pool=getDropPool(caseId);if(!pool.length)return null;if(chosenCase?.mythicOnly)return pool[Math.floor(Math.random()*pool.length)];
- const price=chosenCase.price,tiers=[{min:0.8,max:1.2,weight:85},{min:0,max:0.8,weight:5},{min:1.2,max:2,weight:5},{min:8,max:12,weight:3},{min:12,max:60,weight:1.5},{min:60,max:Infinity,weight:0.5}],groups=tiers.map(t=>({weight:t.weight,items:pool.filter(x=>x.value/price>t.min&&x.value/price<=t.max)})).filter(x=>x.items.length);
- if(!groups.length)return pool[Math.floor(Math.random()*pool.length)];const total=groups.reduce((n,g)=>n+g.weight,0);let roll=Math.random()*total,selected=groups[groups.length-1];for(const group of groups){roll-=group.weight;if(roll<0){selected=group;break}}return selected.items[Math.floor(Math.random()*selected.items.length)];
+ const plan=dropPlan(caseId);if(!plan.groups.length||!(plan.total>0))return pool[Math.floor(Math.random()*pool.length)];
+ let roll=Math.random()*plan.total,sel=plan.groups[plan.groups.length-1];for(const g of plan.groups){roll-=g.w;if(roll<0){sel=g;break}}
+ return sel.items[Math.floor(Math.random()*sel.items.length)];
 }
 function openCaseCore(){
  if(revealing)return;const cost=cases[state.caseId].price*qty;if(state.balance<cost){notify('Недостаточно БК! Нужно '+money(cost)+' БК, у тебя '+money(state.balance)+' БК.');return}
