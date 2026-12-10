@@ -585,6 +585,32 @@ body::before{content:"";position:fixed;inset:-22%;z-index:-1;pointer-events:none
 @media(max-width:980px){#page-upgrade .upgradeMain{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#page-upgrade .upgradeTargetBox{grid-column:1/-1}}
 @media(max-width:620px){.caseContentsList{grid-template-columns:minmax(0,1fr);max-height:440px}#page-upgrade .upgradeMain{grid-template-columns:minmax(0,1fr)}#page-upgrade .upgradeTargetBox{grid-column:auto}#page-upgrade .upgradeSourceList{grid-template-columns:repeat(2,minmax(0,1fr))}#page-upgrade .upgradeFoot{align-items:stretch;flex-direction:column}#page-upgrade .upgradeDo{width:100%}}
 @media(prefers-reduced-motion:reduce){body::before,#burmaldep-snow-layer i{animation:none!important}}
+
+/* Upgrade layout/card repair: keep the five upgrade panels inside the grid */
+#page-upgrade .upgradeMain{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-areas:"ps ring ring pt" "mine mine pick pick";gap:12px!important;align-items:stretch;min-width:0}
+#page-upgrade .upgradeMain>*{min-width:0;max-width:100%;box-sizing:border-box}
+#page-upgrade .upgradeSources{grid-area:mine}
+#page-upgrade .upgradePercentBox{grid-area:ring}
+#page-upgrade .upgradeTargetBox{grid-area:pt}
+#page-upgrade .upPrevS{grid-area:ps}
+#page-upgrade .upPick{grid-area:pick;min-width:0;overflow:hidden}
+#page-upgrade .upgradeSourceList{grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));overflow-x:hidden}
+#page-upgrade .upgradeSourcePick{box-sizing:border-box;width:100%;min-width:0}
+#page-upgrade .upgradeSourcePick .upInfo{flex:1;min-width:0}
+#page-upgrade .upPrevS .upCard{width:100%;min-width:0;box-sizing:border-box}
+#page-upgrade .upgradeTargetCard{position:relative!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;width:100%;min-width:0;min-height:0!important;max-width:100%;padding:10px!important;overflow:hidden!important;text-align:left!important;border:1px solid #583b7d!important;border-bottom:3px solid var(--rarity,#555)!important;border-radius:8px!important;box-shadow:none!important;box-sizing:border-box}
+#page-upgrade .upgradeTargetCard .targetImg{position:relative!important;inset:auto!important;display:grid!important;place-items:center;flex:0 0 clamp(72px,34%,108px)!important;width:clamp(72px,34%,108px)!important;height:auto!important;min-height:0!important;aspect-ratio:1;overflow:hidden;border:0!important;border-radius:7px;background:#21172d!important}
+#page-upgrade .upgradeTargetCard .targetImg img{display:block;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
+#page-upgrade .upgradeTargetCard>div:not(.targetImg){position:relative!important;z-index:2;flex:1;min-width:0;width:auto!important;padding:0!important;text-align:left!important;overflow-wrap:anywhere}
+#page-upgrade .upgradeTargetCard:after{display:none!important}
+#page-upgrade .upgradeTargetCard b{font-size:13px;line-height:1.3}
+#page-upgrade .upgradeTargetCard small{display:block;margin-top:5px}
+#page-upgrade .upgradeTargetCard strong{display:block;margin-top:7px;font-size:14px}
+#page-upgrade .upPick .pickGrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,112px),1fr));min-width:0}
+#page-upgrade .upPick .pickTools>*{max-width:100%;box-sizing:border-box}
+@media(max-width:1100px){#page-upgrade .upgradeMain{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-areas:"ring ring" "ps pt" "mine mine" "pick pick";gap:10px!important}}
+@media(max-width:620px){#page-upgrade .upgradeMain{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"ring" "ps" "pt" "mine" "pick";gap:10px!important}#page-upgrade .upgradeSourceList{grid-template-columns:repeat(2,minmax(0,1fr))}#page-upgrade .upgradeTargetCard .targetImg{flex-basis:88px!important;width:88px!important}#page-upgrade .upPick .pickGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style></head><body>
 <div class="modeGate" id="modeGate"><div class="modeCard"><h1>Добро пожаловать в Burmaldep</h1><p class="modeLead">Выбери, как хочешь играть. Режим можно будет изменить позже.</p><div class="modeChoices"><button class="modeChoice" id="chooseOffline" type="button"><span class="modeGlyph">◌</span><strong>Офлайн</strong><span>Играй локально без подключения к аккаунту и сетевым функциям.</span></button><button class="modeChoice" id="chooseOnline" type="button"><span class="modeGlyph">◎</span><strong>Сетевой режим</strong><span>Обычная игра, аккаунт и синхронизация инвентаря.</span></button><button class="modeChoice helperChoice" id="chooseOptimized" type="button"><span class="modeGlyph">⚡</span><strong>Оптимизированная сеть</strong><span>Добровольный статус помощника. Без ручной настройки лимитов ресурсов.</span></button></div><p class="modeFine">Режим можно сменить позже. Участие не включается скрытно.</p></div></div>
 <div class="modeNotice" id="modeNotice"><div class="modeNoticeCard"><h2 id="modeNoticeTitle">Подключение к сети</h2><p id="modeNoticeText">В сетевом режиме Burmaldep передаёт на сервер необходимые данные аккаунта и прогресса. Устройство не обслуживает других игроков.</p><div class="modeNoticeActions"><button id="cancelOnline" type="button">Назад</button><button class="primary" id="confirmOnline" type="button">Продолжить</button></div></div></div>
