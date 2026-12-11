@@ -417,6 +417,14 @@ body::before{
  #page-upgrade .upgradeRing.bd-upgrade-spinning .upgradeRingArc{filter:drop-shadow(0 0 8px #35e77b)!important}
 }
 
+
+/* BURMALDEP_UPGRADE_EFFECTS_V2 — visible feedback tied to the rebuilt upgrade panel */
+#page-upgrade .upgradeRing.bd-upgrade-spinning{filter:drop-shadow(0 0 16px #36f58c) drop-shadow(0 0 34px #8b20ff);}
+#page-upgrade .upgradeRing.bd-upgrade-win{filter:drop-shadow(0 0 22px #35ef8b) drop-shadow(0 0 44px #35ef8b88);}
+#page-upgrade .upgradeRing.bd-upgrade-loss{filter:drop-shadow(0 0 18px #a33cff) drop-shadow(0 0 35px #a33cff77);}
+.bd-upgrade-spark{width:7px;height:7px;box-shadow:0 0 9px #b9ffcf,0 0 20px #35e77b,0 0 32px #35e77b99;}
+@keyframes bdUpgradeWin{0%{filter:brightness(1) scale(1)}25%{filter:brightness(2) scale(1.09) drop-shadow(0 0 36px #35e77b)}100%{filter:brightness(1) scale(1)}}
+@keyframes bdUpgradeLoss{0%{filter:brightness(1) translateX(0)}20%{filter:brightness(1.5) translateX(-3px) drop-shadow(0 0 25px #a33cff)}40%{transform:translateX(3px)}60%{transform:translateX(-2px)}100%{filter:brightness(1) translateX(0)}}
 </style><style>
 .pagePanel{background:linear-gradient(145deg,#171326,#100d1a);border:1px solid #392957;border-radius:14px;padding:14px;min-width:0}
 .pageHead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:11px;border-bottom:1px solid #302342}
@@ -1528,27 +1536,32 @@ var upgradeCustom=null;
 (function(){
  'use strict';
  try{
-  var ring=document.getElementById('upgradeRing');
-  if(!ring||typeof performUpgrade!=='function')return;
+  function getRing(){return document.getElementById('upgradeRing')}
+  if(!getRing()||typeof performUpgrade!=='function')return;
   var originalPerformUpgrade=performUpgrade;
   function clearSparks(){
-   ring.querySelectorAll('.bd-upgrade-spark').forEach(function(node){node.remove()});
+   var currentRing=getRing();
+   if(currentRing)currentRing.querySelectorAll('.bd-upgrade-spark').forEach(function(node){node.remove()});
   }
   function showResult(won){
-   ring.classList.remove('bd-upgrade-spinning','bd-upgrade-win','bd-upgrade-loss');
+   var currentRing=getRing();
+   if(!currentRing)return;
+   currentRing.classList.remove('bd-upgrade-spinning','bd-upgrade-win','bd-upgrade-loss');
    clearSparks();
-   ring.classList.add(won?'bd-upgrade-win':'bd-upgrade-loss');
-   for(var i=0;i<16;i++){
+   currentRing.classList.add(won?'bd-upgrade-win':'bd-upgrade-loss');
+   void currentRing.offsetWidth;
+   for(var i=0;i<20;i++){
     var spark=document.createElement('i');
     spark.className='bd-upgrade-spark';
-    spark.style.setProperty('--bd-angle',(i*22.5)+'deg');
-    spark.style.animationDelay=(i%4)*18+'ms';
-    ring.appendChild(spark);
+    spark.style.setProperty('--bd-angle',(i*18)+'deg');
+    spark.style.animationDelay=(i%5)*24+'ms';
+    currentRing.appendChild(spark);
    }
    window.setTimeout(function(){
-    ring.classList.remove('bd-upgrade-win','bd-upgrade-loss');
+    var latestRing=getRing();
+    if(latestRing)latestRing.classList.remove('bd-upgrade-win','bd-upgrade-loss');
     clearSparks();
-   },1050);
+   },1250);
   }
   performUpgrade=function(){
    if(upgradeSpinning)return;
@@ -1570,9 +1583,9 @@ var upgradeCustom=null;
     ring.classList.remove('bd-upgrade-spinning');
     showResult(won);
    }else{
-    ring.classList.add('bd-upgrade-spinning');
+    var currentRing=getRing();if(currentRing)currentRing.classList.add('bd-upgrade-spinning');
     window.setTimeout(function(){
-     ring.classList.remove('bd-upgrade-spinning');
+     var latestRing=getRing();if(latestRing)latestRing.classList.remove('bd-upgrade-spinning');
      showResult(won);
     },3500);
    }
