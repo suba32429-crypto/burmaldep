@@ -1542,7 +1542,7 @@ var upgradeCustom=null;
     var spark=document.createElement('i');
     spark.className='bd-upgrade-spark';
     spark.style.setProperty('--bd-angle',(i*22.5)+'deg');
-    spark.style.animationDelay((i%4)*18+'ms');
+    spark.style.animationDelay=(i%4)*18+'ms';
     ring.appendChild(spark);
    }
    window.setTimeout(function(){
