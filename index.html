@@ -359,6 +359,56 @@ button:not(:disabled):active{transform:scale(.97)}
 ::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:#3b2a55;border-radius:9px}::-webkit-scrollbar-thumb:hover{background:#5b3f86}::-webkit-scrollbar-track{background:transparent}
 input:focus,select:focus{border-color:#a678e6!important;box-shadow:0 0 0 3px #8b20ff33}
 
+/* ===== Мобильная компоновка и безопасная ширина ===== */
+@media(max-width:760px){
+ html,body{width:100%;max-width:100%;overflow-x:hidden}
+ .windowbar{padding-left:9px;padding-right:9px}
+ .app{width:100%;max-width:100%;min-width:0;padding:8px 8px calc(82px + env(safe-area-inset-bottom));gap:10px}
+ .left{width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:8px}
+ .profile{height:112px;min-width:0}
+ .onlinePanel,.leftFeedPanel{min-width:0;max-height:180px;overflow:hidden}
+ .balance{grid-column:1/-1;margin:0;min-width:0}
+ .center,.page,.page.active{width:100%;min-width:0;max-width:100%}
+ .topnav{width:100%;min-width:0;display:flex;flex-wrap:wrap;gap:8px;padding:8px}
+ .topnav>.tabs{display:none}
+ .accountTools{display:flex;flex-wrap:wrap;gap:5px;max-width:100%;min-width:0}
+ .topBalance{margin-left:auto;max-width:100%;font-size:12px}
+ .casePanel{width:100%;min-height:0;padding:10px}
+ .caseHead{min-width:0;gap:7px}
+ .caseName{min-width:0;flex:1}
+ .caseName>div:last-child{min-width:0}
+ .caseName h1{white-space:normal;overflow-wrap:anywhere}
+ .caseCost{flex:none}
+ .reelShell{width:100%;min-width:0;min-height:190px}
+ .reelLanes{min-width:0;max-height:420px}
+ .reelLanes.multi{grid-template-columns:minmax(0,1fr)}
+ .reelActions,.qtys,.openBtn{max-width:100%;min-width:0}
+ .popular,.inventoryPanel,.upgradeWrap{width:100%;min-width:0;padding:10px}
+ .invGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .upgradeGrid{grid-template-columns:minmax(0,1fr);gap:9px}
+ .upgradeItems{grid-template-columns:repeat(2,minmax(0,1fr));max-height:360px}
+ .pickTools{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pickGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .right{width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);padding:9px}
+ .modalBack,.authModalBack{padding:10px}
+ .modal,.authModal,.caseMenuDialog{width:100%;max-width:100%;max-height:calc(100dvh - 20px);overflow:auto}
+ .mobileBottomNav{padding-bottom:calc(7px + env(safe-area-inset-bottom))}
+}
+@media(max-width:420px){
+ .app{padding-left:6px;padding-right:6px}
+ .left{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:7px}
+ .profile{height:100px}
+ .balanceValue{font-size:19px}
+ .caseName h1{font-size:15px}
+ .caseThumb{width:48px;height:48px}
+ .caseCost{font-size:9px}
+ .caseCost b{font-size:12px}
+ .invGrid,.pickGrid,.upgradeItems{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .invCard .bigImg{height:105px}
+ .accountName{max-width:85px;overflow:hidden;text-overflow:ellipsis}
+ .mobileBottomNav button{min-height:48px}
+}
+
 </style><style>
 .pagePanel{background:linear-gradient(145deg,#171326,#100d1a);border:1px solid #392957;border-radius:14px;padding:14px;min-width:0}
 .pageHead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:11px;border-bottom:1px solid #302342}
@@ -1371,7 +1421,7 @@ if(cfg.fastUp&&!fastUpgrade)$('fastUpgradeToggle').click();
   if(cp&&cc)cp.appendChild(cc);
   var btn=document.getElementById('openCase'),t0=0;
   if(btn)btn.addEventListener('click',function(){if(revealing||state.balance<cases[state.caseId].price*qty)return;document.body.classList.add('opening');t0=Date.now()},true);
-  setInterval(function(){if(document.body.classList.contains('opening')&&!revealing&&Date.now()-t0>900)document.body.classList.remove('opening')},300);
+  setTimeout(function(){if(document.body.classList.contains('opening')&&!revealing)document.body.classList.remove('opening')},950);
  }catch(e){console.warn(e)}
 })();
 </script>
@@ -1391,6 +1441,15 @@ var upgradeCustom=null;
  pk.innerHTML='<div class="upgradeBoxHead"><b>Выберите предмет</b><small id="pickCount"></small></div><div class="pickTools"><input type="search" id="pickSearch" placeholder="Поиск…"><select id="pickRar"><option value="">Все редкости</option><option>Обычный</option><option>Редкий</option><option>Эпический</option><option>Легендарный</option><option>Секретный</option><option>Мифический</option></select><select id="pickSort"><option value="asc">Цена ↑</option><option value="desc">Цена ↓</option></select><input type="number" id="pickFrom" placeholder="от" min="0"><input type="number" id="pickTo" placeholder="до" min="0"></div><div class="pickGrid" id="pickGrid"></div><button type="button" class="pickMore" id="pickMore">Показать ещё</button>';
  main.appendChild(ps);main.appendChild(pk);
  var shown=60;
+ // Предварительная сортировка: не пересортировываем тысячи предметов при каждом вводе.
+ var pickSortedAsc=items.filter(function(x){return !x.missionReward}).slice().sort(function(a,b){return a.value-b.value});
+ var pickSortedDesc=items.filter(function(x){return !x.missionReward}).slice().sort(function(a,b){return b.value-a.value});
+ function pickFirstAbove(sorted,value,descending){
+  var lo=0,hi=sorted.length;
+  while(lo<hi){var mid=(lo+hi)>>1;if(descending?sorted[mid].value>value:sorted[mid].value<=value)lo=mid+1;else hi=mid;}
+  return lo;
+ }
+ var pickInputTimer=0;
  function updPrev(){var src=getUpgradeSource(),body=document.getElementById('upPrevBody');
   if(!src){body.innerHTML='';return}
   if(src.parts.length===1){var x=src.parts[0].item;body.innerHTML='<div class="upCard" style="--rarity:'+x.color+'"><div class="upPic">'+itemImg(x)+'</div><small>'+esc(x.rarity)+'</small><b>'+esc(x.name)+'</b><strong>'+money(x.value)+' БК</strong></div>'}
@@ -1399,14 +1458,15 @@ var upgradeCustom=null;
   if(!src){g.innerHTML='<div class="upgradePlaceholder" style="grid-column:1/-1;display:block!important">Выбери свой предмет в «Мои предметы», потом цель здесь.</div>';more.style.display='none';document.getElementById('pickCount').textContent='';return}
   var q=document.getElementById('pickSearch').value.trim().toLowerCase(),rar=document.getElementById('pickRar').value,desc=document.getElementById('pickSort').value==='desc',
    fr=Number(document.getElementById('pickFrom').value)||0,to=Number(document.getElementById('pickTo').value)||Infinity;
-  var list=items.filter(function(x){return !x.missionReward&&x.value>src.value&&x.value>=fr&&x.value<=to&&(!rar||x.rarity===rar)&&(!q||x.name.toLowerCase().indexOf(q)>-1)}).sort(function(a,b){return desc?b.value-a.value:a.value-b.value});
+  var pool=desc?pickSortedDesc:pickSortedAsc,start=desc?0:pickFirstAbove(pool,src.value,false);
+  var list=pool.slice(start).filter(function(x){return x.value>src.value&&x.value>=fr&&x.value<=to&&(!rar||x.rarity===rar)&&(!q||x.name.toLowerCase().indexOf(q)>-1)});
   document.getElementById('pickCount').textContent=list.length+' шт.';
   g.innerHTML=list.slice(0,shown).map(function(x){var ch=Math.min(92,src.value/x.value*150);return '<button type="button" class="pickCard'+(upgradeTargetId===x.id?' sel':'')+'" data-pick="'+x.id+'" style="--rarity:'+x.color+'"><span class="pi">'+itemImg(x)+'</span><i>'+ch.toFixed(1)+'%</i><em>'+money(x.value)+' БК</em><span class="nm">'+esc(x.name)+'</span></button>'}).join('')||'<div class="upgradePlaceholder" style="grid-column:1/-1;display:block!important">Ничего не найдено.</div>';
   more.style.display=list.length>shown?'':'none'}
  var _r=renderUpgrade;
  renderUpgrade=function(){_r();if(upgradeSpinning)return;try{updPrev();renderPick()}catch(e){console.warn(e)}};
  document.getElementById('pickGrid').addEventListener('click',function(e){var b=e.target.closest('[data-pick]');if(!b||upgradeSpinning)return;upgradeCustom=Number(b.dataset.pick);upgradeTargetId=upgradeCustom;renderUpgrade()});
- ['pickSearch','pickFrom','pickTo'].forEach(function(id){document.getElementById(id).addEventListener('input',function(){shown=60;renderPick()})});
+ ['pickSearch','pickFrom','pickTo'].forEach(function(id){document.getElementById(id).addEventListener('input',function(){shown=60;clearTimeout(pickInputTimer);pickInputTimer=setTimeout(renderPick,90)})});
  ['pickRar','pickSort'].forEach(function(id){document.getElementById(id).addEventListener('change',function(){shown=60;renderPick()})});
  document.getElementById('pickMore').addEventListener('click',function(){shown+=60;renderPick()});
  }catch(e){console.warn('v6',e)}
