@@ -359,56 +359,6 @@ button:not(:disabled):active{transform:scale(.97)}
 ::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:#3b2a55;border-radius:9px}::-webkit-scrollbar-thumb:hover{background:#5b3f86}::-webkit-scrollbar-track{background:transparent}
 input:focus,select:focus{border-color:#a678e6!important;box-shadow:0 0 0 3px #8b20ff33}
 
-/* ===== Мобильная компоновка и безопасная ширина ===== */
-@media(max-width:760px){
- html,body{width:100%;max-width:100%;overflow-x:hidden}
- .windowbar{padding-left:9px;padding-right:9px}
- .app{width:100%;max-width:100%;min-width:0;padding:8px 8px calc(82px + env(safe-area-inset-bottom));gap:10px}
- .left{width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:8px}
- .profile{height:112px;min-width:0}
- .onlinePanel,.leftFeedPanel{min-width:0;max-height:180px;overflow:hidden}
- .balance{grid-column:1/-1;margin:0;min-width:0}
- .center,.page,.page.active{width:100%;min-width:0;max-width:100%}
- .topnav{width:100%;min-width:0;display:flex;flex-wrap:wrap;gap:8px;padding:8px}
- .topnav>.tabs{display:none}
- .accountTools{display:flex;flex-wrap:wrap;gap:5px;max-width:100%;min-width:0}
- .topBalance{margin-left:auto;max-width:100%;font-size:12px}
- .casePanel{width:100%;min-height:0;padding:10px}
- .caseHead{min-width:0;gap:7px}
- .caseName{min-width:0;flex:1}
- .caseName>div:last-child{min-width:0}
- .caseName h1{white-space:normal;overflow-wrap:anywhere}
- .caseCost{flex:none}
- .reelShell{width:100%;min-width:0;min-height:190px}
- .reelLanes{min-width:0;max-height:420px}
- .reelLanes.multi{grid-template-columns:minmax(0,1fr)}
- .reelActions,.qtys,.openBtn{max-width:100%;min-width:0}
- .popular,.inventoryPanel,.upgradeWrap{width:100%;min-width:0;padding:10px}
- .invGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
- .upgradeGrid{grid-template-columns:minmax(0,1fr);gap:9px}
- .upgradeItems{grid-template-columns:repeat(2,minmax(0,1fr));max-height:360px}
- .pickTools{grid-template-columns:repeat(2,minmax(0,1fr))}
- .pickGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
- .right{width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);padding:9px}
- .modalBack,.authModalBack{padding:10px}
- .modal,.authModal,.caseMenuDialog{width:100%;max-width:100%;max-height:calc(100dvh - 20px);overflow:auto}
- .mobileBottomNav{padding-bottom:calc(7px + env(safe-area-inset-bottom))}
-}
-@media(max-width:420px){
- .app{padding-left:6px;padding-right:6px}
- .left{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:7px}
- .profile{height:100px}
- .balanceValue{font-size:19px}
- .caseName h1{font-size:15px}
- .caseThumb{width:48px;height:48px}
- .caseCost{font-size:9px}
- .caseCost b{font-size:12px}
- .invGrid,.pickGrid,.upgradeItems{grid-template-columns:repeat(2,minmax(0,1fr))}
- .invCard .bigImg{height:105px}
- .accountName{max-width:85px;overflow:hidden;text-overflow:ellipsis}
- .mobileBottomNav button{min-height:48px}
-}
-
 </style><style>
 .pagePanel{background:linear-gradient(145deg,#171326,#100d1a);border:1px solid #392957;border-radius:14px;padding:14px;min-width:0}
 .pageHead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:11px;border-bottom:1px solid #302342}
@@ -688,6 +638,59 @@ body::before{content:""!important;position:fixed!important;inset:-18%!important;
 #page-upgrade .upgradeTargetBox .upgradeTargetCard{box-shadow:inset 0 0 38px color-mix(in srgb,var(--rarity,#a64dff) 20%,transparent),0 0 18px color-mix(in srgb,var(--rarity,#a64dff) 18%,transparent)!important}
 @media(max-width:900px){#page-upgrade .upgradeRing{width:158px!important;height:158px!important}}
 @media(max-width:560px){#page-upgrade .upgradePercents{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important}#page-upgrade .upgradePercents button{font-size:12px!important;padding:7px 2px!important}}
+</style>
+<style>
+/* ===== Мобильная компоновка и безопасная ширина ===== */
+@media(max-width:760px){
+ html,body{width:100%;max-width:100%;overflow-x:hidden}
+ .windowbar{padding-left:9px;padding-right:9px}
+ .app{width:100%;max-width:100%;min-width:0;padding:8px 8px calc(82px + env(safe-area-inset-bottom));gap:10px}
+ .left{width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:8px}
+ .profile{height:112px;min-width:0}
+ .onlinePanel,.leftFeedPanel{min-width:0;max-height:180px;overflow:hidden}
+ .balance{grid-column:1/-1;margin:0;min-width:0}
+ .center,.page,.page.active{width:100%;min-width:0;max-width:100%}
+ .topnav{width:100%;min-width:0;display:flex;flex-wrap:wrap;gap:8px;padding:8px}
+ .topnav>.tabs{display:none}
+ .accountTools{display:flex;flex-wrap:wrap;gap:5px;max-width:100%;min-width:0}
+ .topBalance{margin-left:auto;max-width:100%;font-size:12px}
+ .casePanel{width:100%;min-height:0;padding:10px}
+ .caseHead{min-width:0;gap:7px}
+ .caseName{min-width:0;flex:1}
+ .caseName>div:last-child{min-width:0}
+ .caseName h1{white-space:normal;overflow-wrap:anywhere}
+ .caseCost{flex:none}
+ .reelShell{width:100%;min-width:0;min-height:190px}
+ .reelLanes{min-width:0;max-height:420px}
+ .reelLanes.multi{grid-template-columns:minmax(0,1fr)}
+ .reelActions,.qtys,.openBtn{max-width:100%;min-width:0}
+ .popular,.inventoryPanel,.upgradeWrap{width:100%;min-width:0;padding:10px}
+ .invGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .upgradeGrid{grid-template-columns:minmax(0,1fr);gap:9px}
+ .upgradeItems{grid-template-columns:repeat(2,minmax(0,1fr));max-height:360px}
+ .pickTools{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pickGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .right{width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);padding:9px}
+ .modalBack,.authModalBack{padding:10px}
+ .modal,.authModal,.caseMenuDialog{width:100%;max-width:100%;max-height:calc(100dvh - 20px);overflow:auto}
+ .mobileBottomNav{padding-bottom:calc(7px + env(safe-area-inset-bottom))}
+}
+@media(max-width:420px){
+ .app{padding-left:6px;padding-right:6px}
+ .left{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:7px}
+ .profile{height:100px}
+ .balanceValue{font-size:19px}
+ .caseName h1{font-size:15px}
+ .caseThumb{width:48px;height:48px}
+ .caseCost{font-size:9px}
+ .caseCost b{font-size:12px}
+ .invGrid,.pickGrid,.upgradeItems{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .invCard .bigImg{height:105px}
+ .accountName{max-width:85px;overflow:hidden;text-overflow:ellipsis}
+ .mobileBottomNav button{min-height:48px}
+}
+
+
 </style>
 </head><body>
 <div class="modeGate" id="modeGate"><div class="modeCard"><h1>Добро пожаловать в Burmaldep</h1><p class="modeLead">Выбери, как хочешь играть. Режим можно будет изменить позже.</p><div class="modeChoices"><button class="modeChoice" id="chooseOffline" type="button"><span class="modeGlyph">◌</span><strong>Офлайн</strong><span>Играй локально без подключения к аккаунту и сетевым функциям.</span></button><button class="modeChoice" id="chooseOnline" type="button"><span class="modeGlyph">◎</span><strong>Сетевой режим</strong><span>Обычная игра, аккаунт и синхронизация инвентаря.</span></button><button class="modeChoice helperChoice" id="chooseOptimized" type="button"><span class="modeGlyph">⚡</span><strong>Оптимизированная сеть</strong><span>Добровольный статус помощника. Без ручной настройки лимитов ресурсов.</span></button></div><p class="modeFine">Режим можно сменить позже. Участие не включается скрытно.</p></div></div>
@@ -1419,9 +1422,8 @@ if(cfg.fastUp&&!fastUpgrade)$('fastUpgradeToggle').click();
   if(wb&&tn)wb.appendChild(tn);
   var cp=document.querySelector('#page-cases .casePanel'),cc=document.querySelector('.caseContentsPanel');
   if(cp&&cc)cp.appendChild(cc);
-  var btn=document.getElementById('openCase'),t0=0;
-  if(btn)btn.addEventListener('click',function(){if(revealing||state.balance<cases[state.caseId].price*qty)return;document.body.classList.add('opening');t0=Date.now()},true);
-  setTimeout(function(){if(document.body.classList.contains('opening')&&!revealing)document.body.classList.remove('opening')},950);
+  var btn=document.getElementById('openCase');
+  if(btn)btn.addEventListener('click',function(){if(revealing||state.balance<cases[state.caseId].price*qty)return;document.body.classList.add('opening');setTimeout(function(){if(document.body.classList.contains('opening')&&!revealing)document.body.classList.remove('opening')},950)},true);
  }catch(e){console.warn(e)}
 })();
 </script>
