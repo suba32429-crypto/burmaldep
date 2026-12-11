@@ -1423,7 +1423,7 @@ if(cfg.fastUp&&!fastUpgrade)$('fastUpgradeToggle').click();
   var cp=document.querySelector('#page-cases .casePanel'),cc=document.querySelector('.caseContentsPanel');
   if(cp&&cc)cp.appendChild(cc);
   var btn=document.getElementById('openCase');
-  if(btn)btn.addEventListener('click',function(){if(revealing||state.balance<cases[state.caseId].price*qty)return;document.body.classList.add('opening');setTimeout(function(){if(document.body.classList.contains('opening')&&!revealing)document.body.classList.remove('opening')},950)},true);
+  if(btn)btn.addEventListener('click',function(){if(revealing||state.balance<cases[state.caseId].price*qty)return;document.body.classList.add('opening');var clearOpening=function(){if(!document.body.classList.contains('opening'))return;if(revealing){setTimeout(clearOpening,250);return}document.body.classList.remove('opening')};setTimeout(clearOpening,950)},true);
  }catch(e){console.warn(e)}
 })();
 </script>
