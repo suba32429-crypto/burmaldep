@@ -1,0 +1,8 @@
+{
+  "appId": "com.burmaldep.app",
+  "appName": "BURMALDEP",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}

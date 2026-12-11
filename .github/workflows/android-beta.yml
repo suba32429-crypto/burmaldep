@@ -1,16 +1,20 @@
-name: Build Burmaldep Android beta APK
+name: Build BURMALDEP Android app
 on:
   workflow_dispatch:
   push:
-    branches: [mobile-layout-preview]
+    branches: [main, feature/profile-live-feed, mobile-layout-preview]
     paths:
       - 'index.html'
+      - 'api/**'
       - 'capacitor.config.json'
       - 'burmaldep-avatar.jpg.b64'
       - 'assets/**'
+      - '*.jpg'
+      - '*.b64'
       - 'manifest.webmanifest'
-      - 'sw.js'
       - 'app-icon.svg'
+      - 'offline.html'
+      - 'sw.js'
       - '.github/workflows/android-beta.yml'
 jobs:
   build:
@@ -59,14 +63,14 @@ jobs:
           </adaptive-icon>
           EOF
           cp android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
-      - name: Build debug APK
+      - name: Build installable APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: Burmaldep-Android-Beta-APK
+          name: BURMALDEP-Android-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-      - name: Publish beta APK release
+      - name: Publish Android APK release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: beta-latest
