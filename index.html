@@ -359,6 +359,64 @@ button:not(:disabled):active{transform:scale(.97)}
 ::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:#3b2a55;border-radius:9px}::-webkit-scrollbar-thumb:hover{background:#5b3f86}::-webkit-scrollbar-track{background:transparent}
 input:focus,select:focus{border-color:#a678e6!important;box-shadow:0 0 0 3px #8b20ff33}
 
+
+/* BURMALDEP_VISUALS_V1 — лёгкая неоновая атмосфера без тяжёлых эффектов */
+body::before{
+ content:"";position:fixed;inset:-22%;z-index:0;pointer-events:none;
+ background:
+  radial-gradient(ellipse at 18% 24%,#7927c522 0,transparent 34%),
+  radial-gradient(ellipse at 82% 18%,#284bce20 0,transparent 32%),
+  radial-gradient(ellipse at 52% 82%,#b52cff18 0,transparent 38%);
+ filter:blur(24px);animation:bdAmbientFlow 28s ease-in-out infinite alternate;
+}
+.app{position:relative;z-index:1}
+@keyframes bdAmbientFlow{
+ 0%{transform:translate3d(-1.5%,0,0) scale(.98);opacity:.65}
+ 100%{transform:translate3d(1.5%,1%,0) scale(1.04);opacity:1}
+}
+.casePanel,.popular,.inventoryPanel,.upgradeWrap,.right,.left{
+ transition:border-color .25s ease,box-shadow .25s ease;
+}
+.casePanel:hover,.upgradeWrap:hover{
+ border-color:#563879;box-shadow:0 12px 38px #0005,0 0 22px #8b20ff0d;
+}
+#page-upgrade .upgradeRing{isolation:isolate;transition:filter .25s ease}
+#page-upgrade .upgradeRing::after{
+ content:"";position:absolute;inset:1px;border-radius:50%;border:1px solid #35e77b33;
+ box-shadow:0 0 18px #35e77b12,inset 0 0 18px #35e77b0b;
+ pointer-events:none;opacity:.7;
+}
+#page-upgrade .upgradeRing.bd-upgrade-spinning{
+ filter:drop-shadow(0 0 12px #35e77b88) drop-shadow(0 0 28px #a33cff66);
+ animation:bdUpgradePulse .72s ease-in-out infinite alternate;
+}
+#page-upgrade .upgradeRing.bd-upgrade-spinning .upgradeRingArc{
+ filter:drop-shadow(0 0 8px #35e77b) drop-shadow(0 0 20px #35e77b) drop-shadow(0 0 34px #a33cff99)!important;
+}
+#page-upgrade .upgradeRing.bd-upgrade-win{
+ animation:bdUpgradeWin .85s ease-out 1;
+}
+#page-upgrade .upgradeRing.bd-upgrade-loss{
+ animation:bdUpgradeLoss .65s ease-out 1;
+}
+.bd-upgrade-spark{
+ position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;
+ background:#b9ffcf;box-shadow:0 0 7px #35e77b,0 0 15px #35e77b;
+ pointer-events:none;z-index:5;transform:rotate(var(--bd-angle)) translateY(-84px) scale(.4);
+ animation:bdSparkOut .8s cubic-bezier(.12,.7,.25,1) forwards;
+}
+.bd-upgrade-loss .bd-upgrade-spark{background:#d7b4ff;box-shadow:0 0 7px #a33cff,0 0 15px #a33cff}
+@keyframes bdUpgradePulse{from{transform:scale(1);filter:drop-shadow(0 0 7px #35e77b66)}to{transform:scale(1.035);filter:drop-shadow(0 0 18px #35e77b99) drop-shadow(0 0 28px #a33cff66)}}
+@keyframes bdUpgradeWin{0%{filter:brightness(1)}35%{filter:brightness(1.8) drop-shadow(0 0 28px #35e77b)}100%{filter:brightness(1)}}
+@keyframes bdUpgradeLoss{0%{filter:brightness(1)}30%{filter:brightness(1.35) drop-shadow(0 0 22px #a33cff)}100%{filter:brightness(1)}}
+@keyframes bdSparkOut{0%{opacity:0;transform:rotate(var(--bd-angle)) translateY(-46px) scale(.3)}18%{opacity:1}100%{opacity:0;transform:rotate(var(--bd-angle)) translateY(-105px) scale(0)}}
+@media(prefers-reduced-motion:reduce){
+ body::before{animation:none}
+ .casePanel,.popular,.inventoryPanel,.upgradeWrap,.right,.left{transition:none}
+ #page-upgrade .upgradeRing.bd-upgrade-spinning{animation:none;filter:drop-shadow(0 0 12px #35e77b88)}
+ #page-upgrade .upgradeRing.bd-upgrade-spinning .upgradeRingArc{filter:drop-shadow(0 0 8px #35e77b)!important}
+}
+
 </style><style>
 .pagePanel{background:linear-gradient(145deg,#171326,#100d1a);border:1px solid #392957;border-radius:14px;padding:14px;min-width:0}
 .pageHead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:11px;border-bottom:1px solid #302342}
@@ -1465,4 +1523,62 @@ var upgradeCustom=null;
   if(document.readyState==='complete')start();else window.addEventListener('load',start,{once:true});
  }catch(e){console.warn('image warmup',e)}
 })();
-</script></body></html>
+</script>
+<script id="burmaldep-visual-effects">
+(function(){
+ 'use strict';
+ try{
+  var ring=document.getElementById('upgradeRing');
+  if(!ring||typeof performUpgrade!=='function')return;
+  var originalPerformUpgrade=performUpgrade;
+  function clearSparks(){
+   ring.querySelectorAll('.bd-upgrade-spark').forEach(function(node){node.remove()});
+  }
+  function showResult(won){
+   ring.classList.remove('bd-upgrade-spinning','bd-upgrade-win','bd-upgrade-loss');
+   clearSparks();
+   ring.classList.add(won?'bd-upgrade-win':'bd-upgrade-loss');
+   for(var i=0;i<16;i++){
+    var spark=document.createElement('i');
+    spark.className='bd-upgrade-spark';
+    spark.style.setProperty('--bd-angle',(i*22.5)+'deg');
+    spark.style.animationDelay((i%4)*18+'ms');
+    ring.appendChild(spark);
+   }
+   window.setTimeout(function(){
+    ring.classList.remove('bd-upgrade-win','bd-upgrade-loss');
+    clearSparks();
+   },1050);
+  }
+  performUpgrade=function(){
+   if(upgradeSpinning)return;
+   var source=getUpgradeSource();
+   var target=items[Number(upgradeTargetId)];
+   if(!source||!target||target.missionReward||target.value<=source.value){
+    return originalPerformUpgrade.apply(this,arguments);
+   }
+   var before=state.inventory.filter(function(id){return Number(id)===Number(target.id)}).length;
+   var beforeLength=state.inventory.length;
+   ring.classList.remove('bd-upgrade-win','bd-upgrade-loss');
+   clearSparks();
+   originalPerformUpgrade.apply(this,arguments);
+   var changed=state.inventory.length!==beforeLength ||
+    state.inventory.filter(function(id){return Number(id)===Number(target.id)}).length!==before;
+   if(!changed)return;
+   var won=state.inventory.filter(function(id){return Number(id)===Number(target.id)}).length>before;
+   if(fastUpgrade){
+    ring.classList.remove('bd-upgrade-spinning');
+    showResult(won);
+   }else{
+    ring.classList.add('bd-upgrade-spinning');
+    window.setTimeout(function(){
+     ring.classList.remove('bd-upgrade-spinning');
+     showResult(won);
+    },3500);
+   }
+  };
+ }catch(e){console.warn('Burmaldep visual effects:',e)}
+})();
+</script>
+
+</body></html>
