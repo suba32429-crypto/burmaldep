@@ -614,8 +614,8 @@ body::before{content:"";position:fixed;inset:-22%;z-index:-1;pointer-events:none
 </style>
 <style id="burmaldep-winter-upgrade-restoration">
 /* Зимняя атмосфера: снег поверх интерфейса, но без перехвата кликов */
-#burmaldep-snow-layer{position:fixed!important;inset:0!important;z-index:15!important;overflow:hidden!important;pointer-events:none!important;mix-blend-mode:screen}
-#burmaldep-snow-layer i{background:radial-gradient(circle at 35% 30%,#fff 0 35%,#e9f8ff 55%,#a9dfff 100%)!important;box-shadow:0 0 5px #dff8ff,0 0 11px #bdeaff88!important;will-change:transform}
+#burmaldep-snow-layer{position:fixed!important;inset:0!important;z-index:19!important;overflow:hidden!important;pointer-events:none!important;mix-blend-mode:screen!important;contain:strict!important}
+#burmaldep-snow-layer i{background:radial-gradient(circle at 35% 30%,#fff 0 35%,#e9f8ff 55%,#a9dfff 100%)!important;box-shadow:0 0 4px #dff8ff!important;will-change:transform;animation:burmalSnowFall var(--duration) linear var(--delay) infinite!important}
 body::before{content:""!important;position:fixed!important;inset:-18%!important;z-index:-1!important;pointer-events:none!important;background:radial-gradient(ellipse at 18% 20%,#42e9c52b 0,transparent 34%),radial-gradient(ellipse at 78% 12%,#648cff2b 0,transparent 38%),radial-gradient(ellipse at 52% 85%,#a43cff18 0,transparent 42%)!important;filter:blur(30px)!important;animation:burmalAurora 14s ease-in-out infinite alternate!important}
 @keyframes burmalAurora{0%{transform:translate3d(-2%,0,0) scale(1)}50%{transform:translate3d(1%,2%,0) scale(1.05)}100%{transform:translate3d(3%,-1%,0) scale(1.1)}}
 
@@ -1268,7 +1268,6 @@ $('cancelOnline').addEventListener('click',()=>$('modeNotice').classList.remove(
 $('confirmOnline').addEventListener('click',()=>{$('modeNotice').classList.remove('show');applyPlayMode(pendingMode);});
 const savedMode=localStorage.getItem(MODE_KEY);if(['offline','online','optimized'].includes(savedMode))applyPlayMode(savedMode);
 setInterval(()=>{if(!['online','optimized'].includes(localStorage.getItem(MODE_KEY)))return;if(apiToken()&&!currentPlayer)loadCurrentPlayer();else if(currentPlayer)refreshSharedData();else loadGameSettings();},60000);
-setInterval(()=>{if(['online','optimized'].includes(localStorage.getItem(MODE_KEY)))pingPresence();},60000);setInterval(()=>{if(!['online','optimized'].includes(localStorage.getItem(MODE_KEY)))return;if(apiToken()&&!currentPlayer)loadCurrentPlayer();else if(currentPlayer)refreshSharedData();else loadGameSettings();},60000);
 setInterval(()=>{if(['online','optimized'].includes(localStorage.getItem(MODE_KEY)))pingPresence();},60000);
 
 /* ===== Бонус, статистика, рейтинг, настройки (добавлено) ===== */
@@ -1461,7 +1460,7 @@ var upgradeCustom=null;
   var layer=document.getElementById('burmaldep-snow-layer');
   if(!layer){layer=document.createElement('div');layer.id='burmaldep-snow-layer';layer.setAttribute('aria-hidden','true');document.body.appendChild(layer)}
   if(layer.childElementCount)return;
-  var count=Math.min(180,Math.max(120,Math.floor(window.innerWidth/9)));
+  var count=window.matchMedia&&window.matchMedia("(max-width: 700px)").matches?34:58;
   for(var n=0;n<count;n++){var flake=document.createElement('i');flake.style.setProperty('--x',(Math.random()*100)+'vw');flake.style.setProperty('--size',(1.8+Math.random()*5)+'px');flake.style.setProperty('--alpha',(0.32+Math.random()*0.62).toFixed(2));flake.style.setProperty('--duration',(9+Math.random()*17)+'s');flake.style.setProperty('--delay',(-Math.random()*24)+'s');flake.style.setProperty('--drift',(-45+Math.random()*90)+'px');layer.appendChild(flake)}
  }catch(e){console.warn('winter effect',e)}
 })();
