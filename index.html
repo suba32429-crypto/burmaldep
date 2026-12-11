@@ -611,7 +611,35 @@ body::before{content:"";position:fixed;inset:-22%;z-index:-1;pointer-events:none
 @media(max-width:1100px){#page-upgrade .upgradeMain{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-areas:"ring ring" "ps pt" "mine mine" "pick pick";gap:10px!important}}
 @media(max-width:620px){#page-upgrade .upgradeMain{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"ring" "ps" "pt" "mine" "pick";gap:10px!important}#page-upgrade .upgradeSourceList{grid-template-columns:repeat(2,minmax(0,1fr))}#page-upgrade .upgradeTargetCard .targetImg{flex-basis:88px!important;width:88px!important}#page-upgrade .upPick .pickGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-</style></head><body>
+</style>
+<style id="burmaldep-winter-upgrade-restoration">
+/* Зимняя атмосфера: снег поверх интерфейса, но без перехвата кликов */
+#burmaldep-snow-layer{position:fixed!important;inset:0!important;z-index:15!important;overflow:hidden!important;pointer-events:none!important;mix-blend-mode:screen}
+#burmaldep-snow-layer i{background:radial-gradient(circle at 35% 30%,#fff 0 35%,#e9f8ff 55%,#a9dfff 100%)!important;box-shadow:0 0 5px #dff8ff,0 0 11px #bdeaff88!important;will-change:transform}
+body::before{content:""!important;position:fixed!important;inset:-18%!important;z-index:-1!important;pointer-events:none!important;background:radial-gradient(ellipse at 18% 20%,#42e9c52b 0,transparent 34%),radial-gradient(ellipse at 78% 12%,#648cff2b 0,transparent 38%),radial-gradient(ellipse at 52% 85%,#a43cff18 0,transparent 42%)!important;filter:blur(30px)!important;animation:burmalAurora 14s ease-in-out infinite alternate!important}
+@keyframes burmalAurora{0%{transform:translate3d(-2%,0,0) scale(1)}50%{transform:translate3d(1%,2%,0) scale(1.05)}100%{transform:translate3d(3%,-1%,0) scale(1.1)}}
+
+/* Апгрейдер: сохраняем компактную раскладку, возвращаем неоновое свечение */
+#page-upgrade .upgradeMain{gap:12px!important}
+#page-upgrade .upgradePercentBox{position:relative;overflow:visible;background:linear-gradient(155deg,#151b29f2,#100d1bf5)!important;border-color:#34435b!important;box-shadow:0 0 0 1px #37e78312,inset 0 0 34px #2cdd7810,0 8px 28px #0005}
+#page-upgrade .upgradeRing{width:178px!important;height:178px!important;margin:17px auto 16px!important;filter:drop-shadow(0 0 11px #27e87b38)}
+#page-upgrade .upgradeRing::before{content:"";position:absolute;inset:8px;border-radius:50%;background:radial-gradient(circle,#27e87b18 0, #9d43ff0d 48%,transparent 72%);filter:blur(12px);z-index:-1;pointer-events:none}
+#page-upgrade .upgradeRingTrack{stroke:#3a344b!important;filter:drop-shadow(0 0 5px #9a4dff55)}
+#page-upgrade .upgradeRingArc{stroke:#35e77b!important;filter:drop-shadow(0 0 5px #35e77b) drop-shadow(0 0 13px #35e77b99) drop-shadow(0 0 24px #a33cff66)!important;stroke-width:11!important}
+#page-upgrade .upgradeRingCenter b{color:#4cf08a!important;text-shadow:0 0 8px #35e77b99,0 0 22px #35e77b66!important}
+#page-upgrade .upgradeRingCenter small{color:#d2c3e9!important;text-shadow:0 0 8px #a94cff66}
+#page-upgrade .upgradePercentBox .upgradeBoxHead{color:#f5f1ff}
+#page-upgrade .upgradePercents{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+#page-upgrade .upgradePercents button{height:39px!important;min-height:39px!important;font-size:13px!important;border:1px solid #39415b!important;background:linear-gradient(145deg,#191d2d,#111522)!important}
+#page-upgrade .upgradePercents button.active{border-color:#35e77b!important;background:linear-gradient(120deg,#153b2a,#111d1a)!important;color:#55f493!important;box-shadow:0 0 0 1px #35e77b55,0 0 16px #35e77b33!important}
+#page-upgrade .upgradeDo{width:100%!important;max-width:none!important;margin:10px 0 0!important;background:linear-gradient(100deg,#35dc78,#159d51)!important;border:1px solid #58f59a!important;color:#06190e!important;box-shadow:0 0 10px #35e77b44,0 0 24px #35e77b22!important;letter-spacing:.5px}
+#page-upgrade .upgradeBox{box-shadow:inset 0 0 24px #a34cff08}
+#page-upgrade .upPrevS .upCard{box-shadow:inset 0 0 40px color-mix(in srgb,var(--rarity,#555) 18%,transparent),0 0 18px color-mix(in srgb,var(--rarity,#555) 14%,transparent)!important}
+#page-upgrade .upgradeTargetBox .upgradeTargetCard{box-shadow:inset 0 0 38px color-mix(in srgb,var(--rarity,#a64dff) 20%,transparent),0 0 18px color-mix(in srgb,var(--rarity,#a64dff) 18%,transparent)!important}
+@media(max-width:900px){#page-upgrade .upgradeRing{width:158px!important;height:158px!important}}
+@media(max-width:560px){#page-upgrade .upgradePercents{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important}#page-upgrade .upgradePercents button{font-size:12px!important;padding:7px 2px!important}}
+</style>
+</head><body>
 <div class="modeGate" id="modeGate"><div class="modeCard"><h1>Добро пожаловать в Burmaldep</h1><p class="modeLead">Выбери, как хочешь играть. Режим можно будет изменить позже.</p><div class="modeChoices"><button class="modeChoice" id="chooseOffline" type="button"><span class="modeGlyph">◌</span><strong>Офлайн</strong><span>Играй локально без подключения к аккаунту и сетевым функциям.</span></button><button class="modeChoice" id="chooseOnline" type="button"><span class="modeGlyph">◎</span><strong>Сетевой режим</strong><span>Обычная игра, аккаунт и синхронизация инвентаря.</span></button><button class="modeChoice helperChoice" id="chooseOptimized" type="button"><span class="modeGlyph">⚡</span><strong>Оптимизированная сеть</strong><span>Добровольный статус помощника. Без ручной настройки лимитов ресурсов.</span></button></div><p class="modeFine">Режим можно сменить позже. Участие не включается скрытно.</p></div></div>
 <div class="modeNotice" id="modeNotice"><div class="modeNoticeCard"><h2 id="modeNoticeTitle">Подключение к сети</h2><p id="modeNoticeText">В сетевом режиме Burmaldep передаёт на сервер необходимые данные аккаунта и прогресса. Устройство не обслуживает других игроков.</p><div class="modeNoticeActions"><button id="cancelOnline" type="button">Назад</button><button class="primary" id="confirmOnline" type="button">Продолжить</button></div></div></div>
 
@@ -1433,7 +1461,7 @@ var upgradeCustom=null;
   var layer=document.getElementById('burmaldep-snow-layer');
   if(!layer){layer=document.createElement('div');layer.id='burmaldep-snow-layer';layer.setAttribute('aria-hidden','true');document.body.appendChild(layer)}
   if(layer.childElementCount)return;
-  var count=Math.min(132,Math.max(88,Math.floor(window.innerWidth/12)));
+  var count=Math.min(180,Math.max(120,Math.floor(window.innerWidth/9)));
   for(var n=0;n<count;n++){var flake=document.createElement('i');flake.style.setProperty('--x',(Math.random()*100)+'vw');flake.style.setProperty('--size',(1.8+Math.random()*5)+'px');flake.style.setProperty('--alpha',(0.32+Math.random()*0.62).toFixed(2));flake.style.setProperty('--duration',(9+Math.random()*17)+'s');flake.style.setProperty('--delay',(-Math.random()*24)+'s');flake.style.setProperty('--drift',(-45+Math.random()*90)+'px');layer.appendChild(flake)}
  }catch(e){console.warn('winter effect',e)}
 })();
