@@ -557,12 +557,6 @@ body .reelShell:has(.reelLanes.multi) .pointer{display:none}
 .pMore{display:block;margin:18px auto;padding:10px 22px;background:#151927;border:1px solid #2b3350;border-radius:3px;color:#fff;cursor:pointer}
 @media(max-width:900px){.profGrid{grid-template-columns:1fr}}
 </style><style id="burmaldep-winter-layout-fix">
-body{isolation:isolate}
-body::before{content:"";position:fixed;inset:-22%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 18% 18%,#62f5d01c 0,transparent 34%),radial-gradient(ellipse at 78% 12%,#6b8dff20 0,transparent 36%),radial-gradient(ellipse at 52% 0%,#a7f8e71a 0,transparent 42%);filter:blur(24px);animation:burmalAurora 18s ease-in-out infinite alternate}
-@keyframes burmalAurora{0%{transform:translate3d(-2%,0,0) scale(1)}100%{transform:translate3d(2%,2%,0) scale(1.08)}}
-#burmaldep-snow-layer{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1}.app{position:relative;z-index:2}
-#burmaldep-snow-layer i{position:absolute;top:-12px;left:var(--x);width:var(--size);height:var(--size);border-radius:50%;background:#fff;opacity:var(--alpha);filter:drop-shadow(0 0 3px #dffaff);animation:burmalSnowFall var(--duration) linear var(--delay) infinite}
-@keyframes burmalSnowFall{to{transform:translate3d(var(--drift),110vh,0)}}
 .caseContentsPanel{width:100%;max-width:100%;min-width:0;overflow:hidden}
 .caseContentsList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));align-content:start;gap:7px;max-height:520px;overflow:auto;min-width:0}
 .caseContentRow{width:100%;min-width:0;max-width:100%;min-height:62px;gap:8px;overflow:hidden}
@@ -584,7 +578,7 @@ body::before{content:"";position:fixed;inset:-22%;z-index:-1;pointer-events:none
 #page-upgrade .upgradeDo{max-width:100%}
 @media(max-width:980px){#page-upgrade .upgradeMain{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#page-upgrade .upgradeTargetBox{grid-column:1/-1}}
 @media(max-width:620px){.caseContentsList{grid-template-columns:minmax(0,1fr);max-height:440px}#page-upgrade .upgradeMain{grid-template-columns:minmax(0,1fr)}#page-upgrade .upgradeTargetBox{grid-column:auto}#page-upgrade .upgradeSourceList{grid-template-columns:repeat(2,minmax(0,1fr))}#page-upgrade .upgradeFoot{align-items:stretch;flex-direction:column}#page-upgrade .upgradeDo{width:100%}}
-@media(prefers-reduced-motion:reduce){body::before,#burmaldep-snow-layer i{animation:none!important}}
+
 
 /* Upgrade layout/card repair: keep the five upgrade panels inside the grid */
 #page-upgrade .upgradeMain{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-areas:"ps ring ring pt" "mine mine pick pick";gap:12px!important;align-items:stretch;min-width:0}
@@ -614,11 +608,6 @@ body::before{content:"";position:fixed;inset:-22%;z-index:-1;pointer-events:none
 </style>
 <style id="burmaldep-winter-upgrade-restoration">
 /* Зимняя атмосфера: снег поверх интерфейса, но без перехвата кликов */
-#burmaldep-snow-layer{position:fixed!important;inset:0!important;z-index:19!important;overflow:hidden!important;pointer-events:none!important;mix-blend-mode:screen!important;contain:strict!important}
-#burmaldep-snow-layer i{background:radial-gradient(circle at 35% 30%,#fff 0 35%,#e9f8ff 55%,#a9dfff 100%)!important;box-shadow:0 0 4px #dff8ff!important;will-change:transform;animation:burmalSnowFall var(--duration) linear var(--delay) infinite!important}
-body::before{content:""!important;position:fixed!important;inset:-18%!important;z-index:-1!important;pointer-events:none!important;background:radial-gradient(ellipse at 18% 20%,#42e9c52b 0,transparent 34%),radial-gradient(ellipse at 78% 12%,#648cff2b 0,transparent 38%),radial-gradient(ellipse at 52% 85%,#a43cff18 0,transparent 42%)!important;filter:blur(30px)!important;animation:burmalAurora 14s ease-in-out infinite alternate!important}
-@keyframes burmalAurora{0%{transform:translate3d(-2%,0,0) scale(1)}50%{transform:translate3d(1%,2%,0) scale(1.05)}100%{transform:translate3d(3%,-1%,0) scale(1.1)}}
-
 /* Апгрейдер: сохраняем компактную раскладку, возвращаем неоновое свечение */
 #page-upgrade .upgradeMain{gap:12px!important}
 #page-upgrade .upgradePercentBox{position:relative;overflow:visible;background:linear-gradient(155deg,#151b29f2,#100d1bf5)!important;border-color:#34435b!important;box-shadow:0 0 0 1px #37e78312,inset 0 0 34px #2cdd7810,0 8px 28px #0005}
@@ -1453,16 +1442,6 @@ var upgradeCustom=null;
   $('pMore').addEventListener('click',function(){shown+=40;renderProfile()});
   document.querySelectorAll('[name=pFilt]').forEach(function(r){r.addEventListener('change',function(){shown=40;renderProfile()})});
  }catch(e){console.warn('v7',e)}
-})();
-</script><script id="burmaldep-winter-snow">
-(function(){
- try{
-  var layer=document.getElementById('burmaldep-snow-layer');
-  if(!layer){layer=document.createElement('div');layer.id='burmaldep-snow-layer';layer.setAttribute('aria-hidden','true');document.body.appendChild(layer)}
-  if(layer.childElementCount)return;
-  var count=window.matchMedia&&window.matchMedia("(max-width: 700px)").matches?34:58;
-  for(var n=0;n<count;n++){var flake=document.createElement('i');flake.style.setProperty('--x',(Math.random()*100)+'vw');flake.style.setProperty('--size',(1.8+Math.random()*5)+'px');flake.style.setProperty('--alpha',(0.32+Math.random()*0.62).toFixed(2));flake.style.setProperty('--duration',(9+Math.random()*17)+'s');flake.style.setProperty('--delay',(-Math.random()*24)+'s');flake.style.setProperty('--drift',(-45+Math.random()*90)+'px');layer.appendChild(flake)}
- }catch(e){console.warn('winter effect',e)}
 })();
 </script><script id="burmaldep-image-warmup">
 (function(){
