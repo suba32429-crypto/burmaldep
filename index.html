@@ -360,71 +360,45 @@ button:not(:disabled):active{transform:scale(.97)}
 input:focus,select:focus{border-color:#a678e6!important;box-shadow:0 0 0 3px #8b20ff33}
 
 
-/* BURMALDEP_VISUALS_V1 — лёгкая неоновая атмосфера без тяжёлых эффектов */
+/* BURMALDEP_VISUALS_V3 — эффекты без постоянной нагрузки на GPU */
 body::before{
- content:"";position:fixed;inset:-22%;z-index:0;pointer-events:none;
+ content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
  background:
-  radial-gradient(ellipse at 18% 24%,#7927c522 0,transparent 34%),
-  radial-gradient(ellipse at 82% 18%,#284bce20 0,transparent 32%),
-  radial-gradient(ellipse at 52% 82%,#b52cff18 0,transparent 38%);
- filter:blur(24px);animation:bdAmbientFlow 28s ease-in-out infinite alternate;
+  radial-gradient(ellipse at 18% 24%,#7927c51c 0,transparent 34%),
+  radial-gradient(ellipse at 82% 18%,#284bce18 0,transparent 32%),
+  radial-gradient(ellipse at 52% 82%,#b52cff12 0,transparent 38%);
 }
 .app{position:relative;z-index:1}
-@keyframes bdAmbientFlow{
- 0%{transform:translate3d(-1.5%,0,0) scale(.98);opacity:.65}
- 100%{transform:translate3d(1.5%,1%,0) scale(1.04);opacity:1}
-}
 .casePanel,.popular,.inventoryPanel,.upgradeWrap,.right,.left{
- transition:border-color .25s ease,box-shadow .25s ease;
+ transition:border-color .18s ease;
 }
-.casePanel:hover,.upgradeWrap:hover{
- border-color:#563879;box-shadow:0 12px 38px #0005,0 0 22px #8b20ff0d;
-}
-#page-upgrade .upgradeRing{isolation:isolate;transition:filter .25s ease}
+.casePanel:hover,.upgradeWrap:hover{border-color:#563879}
+#page-upgrade .upgradeRing{isolation:isolate}
 #page-upgrade .upgradeRing::after{
  content:"";position:absolute;inset:1px;border-radius:50%;border:1px solid #35e77b33;
- box-shadow:0 0 18px #35e77b12,inset 0 0 18px #35e77b0b;
  pointer-events:none;opacity:.7;
 }
 #page-upgrade .upgradeRing.bd-upgrade-spinning{
- filter:drop-shadow(0 0 12px #35e77b88) drop-shadow(0 0 28px #a33cff66);
  animation:bdUpgradePulse .72s ease-in-out infinite alternate;
 }
-#page-upgrade .upgradeRing.bd-upgrade-spinning .upgradeRingArc{
- filter:drop-shadow(0 0 8px #35e77b) drop-shadow(0 0 20px #35e77b) drop-shadow(0 0 34px #a33cff99)!important;
-}
-#page-upgrade .upgradeRing.bd-upgrade-win{
- animation:bdUpgradeWin .85s ease-out 1;
-}
-#page-upgrade .upgradeRing.bd-upgrade-loss{
- animation:bdUpgradeLoss .65s ease-out 1;
-}
+#page-upgrade .upgradeRing.bd-upgrade-spinning .upgradeRingArc{opacity:1!important}
+#page-upgrade .upgradeRing.bd-upgrade-win{animation:bdUpgradeWin .55s ease-out 1}
+#page-upgrade .upgradeRing.bd-upgrade-loss{animation:bdUpgradeLoss .45s ease-out 1}
 .bd-upgrade-spark{
- position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;
- background:#b9ffcf;box-shadow:0 0 7px #35e77b,0 0 15px #35e77b;
- pointer-events:none;z-index:5;transform:rotate(var(--bd-angle)) translateY(-84px) scale(.4);
- animation:bdSparkOut .8s cubic-bezier(.12,.7,.25,1) forwards;
+ position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;
+ background:#b9ffcf;pointer-events:none;z-index:5;
+ transform:rotate(var(--bd-angle)) translateY(-84px) scale(.4);
+ animation:bdSparkOut .65s ease-out forwards;
 }
-.bd-upgrade-loss .bd-upgrade-spark{background:#d7b4ff;box-shadow:0 0 7px #a33cff,0 0 15px #a33cff}
-@keyframes bdUpgradePulse{from{transform:scale(1);filter:drop-shadow(0 0 7px #35e77b66)}to{transform:scale(1.035);filter:drop-shadow(0 0 18px #35e77b99) drop-shadow(0 0 28px #a33cff66)}}
-@keyframes bdUpgradeWin{0%{filter:brightness(1)}35%{filter:brightness(1.8) drop-shadow(0 0 28px #35e77b)}100%{filter:brightness(1)}}
-@keyframes bdUpgradeLoss{0%{filter:brightness(1)}30%{filter:brightness(1.35) drop-shadow(0 0 22px #a33cff)}100%{filter:brightness(1)}}
+.bd-upgrade-loss .bd-upgrade-spark{background:#d7b4ff}
+@keyframes bdUpgradePulse{from{transform:scale(1);opacity:.86}to{transform:scale(1.025);opacity:1}}
+@keyframes bdUpgradeWin{0%{opacity:1;transform:scale(1)}35%{opacity:1;transform:scale(1.07)}100%{opacity:1;transform:scale(1)}}
+@keyframes bdUpgradeLoss{0%{transform:translateX(0)}25%{transform:translateX(-2px)}50%{transform:translateX(2px)}100%{transform:translateX(0)}}
 @keyframes bdSparkOut{0%{opacity:0;transform:rotate(var(--bd-angle)) translateY(-46px) scale(.3)}18%{opacity:1}100%{opacity:0;transform:rotate(var(--bd-angle)) translateY(-105px) scale(0)}}
 @media(prefers-reduced-motion:reduce){
- body::before{animation:none}
  .casePanel,.popular,.inventoryPanel,.upgradeWrap,.right,.left{transition:none}
- #page-upgrade .upgradeRing.bd-upgrade-spinning{animation:none;filter:drop-shadow(0 0 12px #35e77b88)}
- #page-upgrade .upgradeRing.bd-upgrade-spinning .upgradeRingArc{filter:drop-shadow(0 0 8px #35e77b)!important}
+ #page-upgrade .upgradeRing.bd-upgrade-spinning{animation:none}
 }
-
-
-/* BURMALDEP_UPGRADE_EFFECTS_V2 — visible feedback tied to the rebuilt upgrade panel */
-#page-upgrade .upgradeRing.bd-upgrade-spinning{filter:drop-shadow(0 0 16px #36f58c) drop-shadow(0 0 34px #8b20ff);}
-#page-upgrade .upgradeRing.bd-upgrade-win{filter:drop-shadow(0 0 22px #35ef8b) drop-shadow(0 0 44px #35ef8b88);}
-#page-upgrade .upgradeRing.bd-upgrade-loss{filter:drop-shadow(0 0 18px #a33cff) drop-shadow(0 0 35px #a33cff77);}
-.bd-upgrade-spark{width:7px;height:7px;box-shadow:0 0 9px #b9ffcf,0 0 20px #35e77b,0 0 32px #35e77b99;}
-@keyframes bdUpgradeWin{0%{filter:brightness(1) scale(1)}25%{filter:brightness(2) scale(1.09) drop-shadow(0 0 36px #35e77b)}100%{filter:brightness(1) scale(1)}}
-@keyframes bdUpgradeLoss{0%{filter:brightness(1) translateX(0)}20%{filter:brightness(1.5) translateX(-3px) drop-shadow(0 0 25px #a33cff)}40%{transform:translateX(3px)}60%{transform:translateX(-2px)}100%{filter:brightness(1) translateX(0)}}
 </style><style>
 .pagePanel{background:linear-gradient(145deg,#171326,#100d1a);border:1px solid #392957;border-radius:14px;padding:14px;min-width:0}
 .pageHead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:11px;border-bottom:1px solid #302342}
