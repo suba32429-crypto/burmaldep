@@ -4,9 +4,6 @@ on:
   push:
     branches:
       - suba-ai-research
-    paths:
-      - "suba-ai-lab/test_burmaldep.py"
-      - ".github/workflows/burmaldep-regression.yml"
   workflow_dispatch:
 
 permissions:
