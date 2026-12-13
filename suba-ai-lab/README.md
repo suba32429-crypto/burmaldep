@@ -78,6 +78,12 @@ python -m unittest -v test_model.py test_preprocessing.py test_train_pipeline.py
 
 GitHub Actions runs syntax compilation and these CPU smoke tests on the isolated research branch. A missing workflow run must not be reported as a passing test.
 
+## Test isolation and game-source protection
+
+The G1/V1 training and benchmark workflows use sparse checkout and place only `suba-ai-lab/` on the runner. The Burmaldep game source, frontend, API routes, and game assets are not checked out into the test workspace. Checkout credentials are not persisted. Workflow token permissions are limited to read-only contents and Actions artifact access.
+
+The benchmark is a local Python process that receives only the model checkpoint and tokenizer paths. It has no game-code integration, no game database connection, no browser automation, and no external model/API tools. It writes only benchmark reports. Artifact upload steps explicitly include only model checkpoints, tokenizer/metadata, ONNX model, and benchmark reports. Do not add broad workspace uploads such as `.`, `**/*`, or the whole repository to these workflows.
+
 ## Dialogue, reasoning, and language benchmark
 
 Run the new 18-case benchmark against each model checkpoint. It covers multi-turn context, follow-up instructions, ambiguity, arithmetic/pattern reasoning, deduction, uncertainty, and Russian, English, and Finnish prompts. The script saves raw generations as JSON and a Markdown checklist for human review; it deliberately does not invent an automatic quality score for open-ended answers.
