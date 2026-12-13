@@ -6,7 +6,7 @@ var KEY='burmald-ai-local-v1',saved={};
 try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
 var settings=Object.assign({consent:false,saveChats:true,memoryOn:false,memoryText:'',tier:'light',autoExit:true},saved.settings||{});if(settings.tier==='standard'||settings.tier==='maximum')settings.tier='normal';if(settings.tier!=='normal')settings.tier='light';
 var chats=Array.isArray(saved.chats)?saved.chats:[],activeId=chats[0]&&chats[0].id||null;
-var engine=null,engineModel='',busy=false,afkTimer=null,opened=false;var OLLAMA='http://127.0.0.1:11434';
+var engine=null,engineModel='',busy=false,afkTimer=null,opened=false,requestController=null;var OLLAMA='http://127.0.0.1:11434';
 var root=document.createElement('div');root.id='bdAiOverlay';root.setAttribute('aria-hidden','true');
 var style=document.createElement('style');
 style.textContent=[
@@ -136,18 +136,24 @@ c.messages.push({role:'user',content:text});if(c.title==='Новый чат')c.t
 var answer={role:'assistant',content:''};c.messages.push(answer);busy=true;document.getElementById('bdSend').disabled=true;setStatus('Суба Бурмалдец ИИ думает…');
 try{
 var msgs=[{role:'system',content:systemPrompt(mode)}].concat(c.messages.slice(-14).map(function(m){return {role:m.role,content:m.content.slice(0,7000)}}));
-var response=await fetch(OLLAMA+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:engineModel,messages:msgs,stream:true,options:{temperature:mode==='code'?0.25:0.8,num_predict:settings.tier==='normal'?1800:1100}})});
+requestController=new AbortController();var response=await fetch(OLLAMA+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},signal:requestController.signal,body:JSON.stringify({model:engineModel,messages:msgs,stream:true,options:{temperature:mode==='code'?0.25:0.8,num_predict:settings.tier==='normal'?1800:1100}})});
 if(!response.ok)throw new Error('Ollama HTTP '+response.status);if(!response.body)throw new Error('Потоковый ответ не поддерживается браузером');
 var reader=response.body.getReader(),decoder=new TextDecoder(),buffer='',box=document.getElementById('bdMessages'),wrap=document.createElement('article');wrap.className='bd-msg assistant';var who=document.createElement('div');who.className='bd-who';who.textContent='Суба Бурмалдец ИИ';var body=document.createElement('div');wrap.appendChild(who);wrap.appendChild(body);box.appendChild(wrap);
 while(true){var part=await reader.read();if(part.done)break;buffer+=decoder.decode(part.value,{stream:true});var lines=buffer.split('\n');buffer=lines.pop()||'';for(var i=0;i<lines.length;i++){if(!lines[i].trim())continue;var chunk=JSON.parse(lines[i]);if(chunk.error)throw new Error(chunk.error);if(chunk.message&&chunk.message.content)answer.content+=chunk.message.content}body.textContent=answer.content;box.scrollTop=box.scrollHeight}
 if(buffer.trim()){var last=JSON.parse(buffer);if(last.error)throw new Error(last.error);if(last.message&&last.message.content)answer.content+=last.message.content}
 paintBody(body,answer.content);setStatus('Ответ готов · локальная модель '+engineModel);persist();renderHistory();
 }catch(e){answer.content='Не удалось получить ответ: '+(e&&e.message?e.message:'ошибка генерации')+'\nПроверь, что Ollama запущен и модель установлена.';renderMessages();setStatus('Ошибка подключения или генерации.')}
-finally{busy=false;document.getElementById('bdSend').disabled=false;resetAfk()}
+finally{busy=false;requestController=null;document.getElementById('bdSend').disabled=false;if(opened)resetAfk()}
 }
 function resetAfk(){if(afkTimer)clearTimeout(afkTimer);if(opened&&settings.autoExit)afkTimer=setTimeout(function(){closeAI(true)},3600000)}
-function openAI(){opened=true;root.classList.add('bd-show');root.setAttribute('aria-hidden','false');if(!currentChat())makeChat();renderAll();resetAfk();if(!settings.consent)document.getElementById('bdConsent').classList.add('show');if(navigator.deviceMemory&&navigator.deviceMemory<=4)setStatus('Внимание: устройство сообщает о небольшом объёме памяти. Начни с лёгкого режима.');else if(!navigator.gpu)setStatus('WebGPU не поддерживается этим браузером. Локальная модель не запустится.')}
-async function closeAI(auto){opened=false;root.classList.remove('bd-show');root.setAttribute('aria-hidden','true');if(afkTimer)clearTimeout(afkTimer);if(busy&&engine&&typeof engine.interruptGenerate==='function'){try{engine.interruptGenerate()}catch(e){}}if(engine&&typeof engine.unload==='function'){try{await engine.unload()}catch(e){}}engine=null;engineModel='';busy=false;document.getElementById('bdSend').disabled=true;setStatus(auto?'ИИ автоматически закрыт после часа бездействия. Модель выгружена.':'ИИ закрыт · модель выгружена')}
+function openAI(){opened=true;root.classList.add('bd-show');root.setAttribute('aria-hidden','false');if(!currentChat())makeChat();renderAll();resetAfk();if(!settings.consent)document.getElementById('bdConsent').classList.add('show');if(navigator.deviceMemory&&navigator.deviceMemory<=4)setStatus('Устройство сообщает о небольшом объёме памяти. Рекомендуем начать с лёгкого режима.');}
+async function closeAI(auto){
+opened=false;root.classList.remove('bd-show');root.setAttribute('aria-hidden','true');if(afkTimer)clearTimeout(afkTimer);
+if(requestController){try{requestController.abort()}catch(e){}requestController=null}
+var oldModel=engineModel;engine=null;engineModel='';busy=false;document.getElementById('bdSend').disabled=true;
+if(oldModel){try{fetch(OLLAMA+'/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:oldModel,keep_alive:0})}).catch(function(){})}catch(e){}}
+setStatus(auto?'ИИ автоматически закрыт после часа бездействия. Запрос остановлен, модель выгружается.':'ИИ закрыт · запрос остановлен, модель выгружается.')
+}
 document.getElementById('bdNew').addEventListener('click',makeChat);
 document.getElementById('bdExit').addEventListener('click',function(){closeAI(false)});
 document.getElementById('bdLoad').addEventListener('click',function(){var c=currentChat();loadModel(c&&c.mode||'chat')});
