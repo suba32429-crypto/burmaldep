@@ -37,4 +37,8 @@ A 60–90 minute coding session can establish the project, implement and test an
 
 ## Current status
 
-Research workspace created on branch `suba-ai-research`. The original transformer architecture, G1/V1 configurations, from-scratch training script, validation/sample evaluator, dataset guidance, and architecture smoke tests are now in place. A local forward/backward smoke check on reduced test configurations passed. No trained weights or licensed training corpus are included yet, so neither version is ready for real conversation.
+Research workspace is isolated on branch `suba-ai-research`. The original transformer architecture, G1/V1 configurations, from-scratch training script, validation/sample evaluator, and architecture smoke tests are in place. A local forward/backward smoke check on reduced test configurations passed.
+
+An initial licensed-data preparation pipeline has now been added for OpenAssistant OASST1 (`prepare_oasst1.py`). It defaults to Russian and English, creates separate train/validation text files, and writes a source/license manifest. The dataset card declares Apache-2.0; review the upstream card and license again before redistribution or commercial release. No Burmaldep customer conversations or account data are used.
+
+No dataset has yet been downloaded into the repository and no model weights have been trained. Neither G1 nor V1 is ready for real conversation. Next steps are to run the preparation script in a suitable training environment, inspect the resulting counts and samples, then train and evaluate G1 before starting V1.
