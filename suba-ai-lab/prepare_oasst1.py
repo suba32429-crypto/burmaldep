@@ -58,6 +58,19 @@ def conversation_for(message: dict, by_id: dict, max_messages: int) -> list[dict
     return chain
 
 
+def root_conversation_id(message: dict, by_id: dict) -> str:
+    """Find the true root ID even when rendered context is truncated."""
+    current = message
+    seen = set()
+    while current.get("parent_id") in by_id:
+        message_id = current["message_id"]
+        if message_id in seen:
+            break
+        seen.add(message_id)
+        current = by_id[current["parent_id"]]
+    return current["message_id"]
+
+
 def render_conversation(chain: list[dict]) -> str:
     chunks = []
     for row in chain:
@@ -107,7 +120,7 @@ def main() -> None:
             continue
         chain = conversation_for(row, by_id, args.max_context_messages)
         if chain:
-            conversation_id = chain[0]["message_id"]
+            conversation_id = root_conversation_id(row, by_id)
             examples.append((conversation_id, row["message_id"], row["lang"],
                              render_conversation(chain)))
 
