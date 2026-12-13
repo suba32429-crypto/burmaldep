@@ -1,4 +1,4 @@
-const CACHE = "burmaldep-shell-v5";
+const CACHE = "burmaldep-shell-v6";
 const STATIC_FILES = ["/", "/manifest.webmanifest", "/app-icon.svg", "/offline.html"];
 
 self.addEventListener("install", event => {
