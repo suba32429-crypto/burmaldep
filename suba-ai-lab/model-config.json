@@ -5,7 +5,15 @@
   "tokenizer": {
     "type": "byte_level_bpe",
     "vocab_size": 8192,
-    "special_tokens": ["[PAD]", "[UNK]", "[BOS]", "[EOS]", "[USER]", "[ASSISTANT]", "[SYSTEM]"]
+    "special_tokens": [
+      "[PAD]",
+      "[UNK]",
+      "[BOS]",
+      "[EOS]",
+      "[USER]",
+      "[ASSISTANT]",
+      "[SYSTEM]"
+    ]
   },
   "profiles": {
     "g1": {
@@ -17,7 +25,8 @@
       "attention_heads": 8,
       "context_tokens": 1024,
       "max_generation_tokens": 256,
-      "priority": "low memory and responsive inference"
+      "priority": "low memory and responsive inference",
+      "power_label": "Мощность: 30 млн параметров"
     },
     "v1": {
       "display_name": "SUBA BURMALDEC AI V1",
@@ -28,15 +37,18 @@
       "attention_heads": 12,
       "context_tokens": 2048,
       "max_generation_tokens": 512,
-      "priority": "better language quality and reasoning than G1"
+      "priority": "better language quality and reasoning than G1",
+      "power_label": "Мощность: 107 млн параметров"
     }
   },
-  "deferred_profiles": ["maximum"],
+  "deferred_profiles": [
+    "maximum"
+  ],
   "training": {
     "optimizer": "AdamW",
     "default_learning_rate": 0.0003,
     "weight_decay": 0.1,
-    "gradient_clip_norm": 1.0,
+    "gradient_clip_norm": 1,
     "checkpoint_interval_steps": 500
   }
 }
