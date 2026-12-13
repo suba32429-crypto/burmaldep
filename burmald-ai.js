@@ -195,21 +195,25 @@ async function sendMessage(extra){
   if(mode==='code'){var code=document.getElementById('bdCode').value.trim();if(code&&text.indexOf(code)<0)text+='\n\nКод для анализа:\n'+String.fromCharCode(96).repeat(3)+'lua\n'+code+'\n'+String.fromCharCode(96).repeat(3)}
   c.messages.push({role:'user',content:text});if(c.title==='Новый чат')c.title=text.slice(0,38)+(text.length>38?'…':'');renderAll();
   answer={role:'assistant',content:''};c.messages.push(answer);setStatus('Суба Бурмалдец ИИ думает…');
-  var msgs=[{role:'system',content:systemPrompt(mode)}].concat(c.messages.slice(-14).map(function(m){return {role:m.role,content:m.content.slice(0,7000)}}));
+  var msgs=[{role:'system',content:systemPrompt(mode)}].concat(c.messages.slice(-8).map(function(m){return {role:m.role,content:m.content.slice(-3500)}}));
   var box=document.getElementById('bdMessages'),wrap=document.createElement('article');wrap.className='bd-msg assistant';
   var who=document.createElement('div');who.className='bd-who';who.textContent='Суба Бурмалдец ИИ';
-  var body=document.createElement('div');wrap.appendChild(who);wrap.appendChild(body);box.appendChild(wrap);
-  var stream=await engine.chat.completions.create({messages:msgs,stream:true,temperature:mode==='code'?0.25:0.72,max_tokens:settings.tier==='normal'?1200:700});
-  for await (var chunk of stream){
-   var delta=chunk.choices&&chunk.choices[0]&&chunk.choices[0].delta&&chunk.choices[0].delta.content;
-   if(delta)answer.content+=delta;
-   body.textContent=answer.content;box.scrollTop=box.scrollHeight;
-  }
-  paintBody(body,answer.content);setStatus('Ответ готов');persist();renderHistory();
+  var body=document.createElement('div');body.textContent='Думаю…';wrap.appendChild(who);wrap.appendChild(body);box.appendChild(wrap);box.scrollTop=box.scrollHeight;
+  var result=await engine.chat.completions.create({messages:msgs,stream:false,temperature:mode==='code'?0.25:0.72,max_tokens:settings.tier==='normal'?900:500});
+  var content=result&&result.choices&&result.choices[0]&&result.choices[0].message&&result.choices[0].message.content;
+  if(Array.isArray(content))content=content.map(function(part){return typeof part==='string'?part:(part&&part.text)||''}).join('');
+  if(typeof content!=='string'||!content.trim())throw new Error('ИИ завершил запрос, но не вернул текст ответа.');
+  answer.content=content;paintBody(body,content);setStatus('Ответ готов');persist();renderHistory();
  }catch(e){
-  var msg=e&&e.message?e.message:'ошибка генерации';
-  if(answer){answer.content='Не удалось получить ответ: '+msg.slice(0,220)+'\nПопробуй ещё раз. Если ошибка повторится, перезапусти ИИ.';renderMessages()}
-  setStatus('Ошибка ответа: '+msg.slice(0,180));
+  var msg='';
+  if(typeof e==='string')msg=e;
+  else if(e&&typeof e.message==='string'&&e.message)msg=e.message;
+  else if(e&&typeof e.toString==='function'&&e.toString()!=='[object Object]')msg=e.toString();
+  else{try{msg=JSON.stringify(e)}catch(x){msg='неизвестная ошибка'}}
+  if(!msg||msg==='{}'||msg==='null')msg='неизвестная ошибка генерации';
+  console.error('[Burmaldep AI generation]',e);
+  if(answer){answer.content='Не удалось получить ответ: '+msg.slice(0,320)+'\nПопробуй ещё раз. Если ошибка повторится, перезапусти ИИ.';renderMessages();persist()}
+  setStatus('Ошибка ответа: '+msg.slice(0,220));
  }finally{
   busy=false;sendBtn.disabled=false;
   if(opened)resetAfk();
