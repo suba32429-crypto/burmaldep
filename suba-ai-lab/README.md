@@ -10,20 +10,15 @@ This directory is an isolated research project. It does not modify the Burmaldep
 
 ## Actual goal
 
-Build an independently trained conversational language model and a browser inference client. The model should learn to understand prompts, keep conversational context, explain ideas, and answer in natural language. The two versions will share the tokenizer and model family but use different parameter budgets and context limits.
+Build an independently trained conversational language model and a browser inference client. The model should learn to understand prompts, keep conversational context, explain ideas, and answer in natural language.
 
 This is not a GPT-6 clone and must not be marketed as one. The target is to develop our own useful assistant, improving it through training, evaluation, and user testing.
 
 ## Important engineering reality
 
-A capable language model cannot be created by writing a chat interface or a few prompt rules. It requires:
-1. A tokenizer and transformer architecture.
-2. A large, legally usable training corpus.
-3. Significant compute for pretraining and evaluation.
-4. Iterative instruction tuning and safety testing.
-5. A browser inference runtime and optimized model weights.
+A capable language model requires a tokenizer, transformer architecture, a large rights-cleared corpus, significant compute, evaluation, instruction tuning, and a browser inference runtime. A chat interface or random transformer weights do not create a capable assistant.
 
-A 60–90 minute coding session can establish the project, implement and test an initial architecture, and create a training/evaluation pipeline. It cannot train a model with GPT-level knowledge or reasoning from random weights. Until real trained weights exist, the app must clearly report that the model is not ready rather than inventing answers.
+A 60–90 minute coding session can establish the project and its training pipeline; it cannot train a model with frontier-level knowledge or reasoning from random weights. Until trained weights and evaluation results exist, the app must clearly report that the model is not ready rather than inventing answers.
 
 ## Constraints
 
@@ -31,14 +26,60 @@ A 60–90 minute coding session can establish the project, implement and test an
 - No required local app installation for end users.
 - Browser-side inference is the target; model weights may be downloaded and cached by the browser.
 - Do not use the Burmaldep game database or alter game mechanics.
-- No hidden usage of the existing Qwen model as the new model's brain.
-- Keep the G1 and V1 model profiles separate.
+- No hidden usage of Qwen or another pretrained model as the new model's brain.
+- Keep G1 and V1 separate.
 - Keep the maximum profile out of scope until explicitly requested.
+- Do not use Burmaldep customer conversations or private messages as training data.
+
+## Data preparation
+
+The initial public conversational-data pipeline uses OpenAssistant OASST1. It defaults to Russian and English, follows parent links to retain multi-turn context, and writes separate training and validation files. Splitting is done by the root conversation ID so branches from the same conversation cannot land in both sets. A manifest records the dataset source, declared license, counts, and privacy boundary.
+
+The OASST1 dataset card declares Apache-2.0. Review the upstream dataset card and license again before redistribution or commercial release. OASST1 is a starting conversational dataset, not a sufficiently large general pretraining corpus for a capable model.
+
+From `suba-ai-lab/`, prepare the dataset with:
+
+```bash
+python prepare_oasst1.py --out data/oasst1 --languages ru en
+```
+
+This downloads the public dataset through Hugging Face Datasets. The generated data is not committed to this repository.
+
+## Training
+
+The trainer fits its tokenizer on the training file only, uses the separate validation file for periodic loss/perplexity checks, saves latest and best-validation checkpoints, and supports resuming. The vocabulary size is taken from the actual tokenizer output. A shorter context can be selected on limited-memory hardware.
+
+Example G1 run:
+
+```bash
+python train.py --profile g1 --corpus data/oasst1/train.txt --validation-corpus data/oasst1/validation.txt --out artifacts/g1 --steps 10000
+```
+
+Example V1 run with a reduced context to lower memory use:
+
+```bash
+python train.py --profile v1 --corpus data/oasst1/train.txt --validation-corpus data/oasst1/validation.txt --out artifacts/v1 --context-length 1024 --steps 10000
+```
+
+Run the held-out evaluator after training:
+
+```bash
+python evaluate.py --checkpoint artifacts/g1/g1-best.pt --corpus data/oasst1/validation.txt --tokenizer artifacts/g1/g1-tokenizer.json
+```
+
+These commands are pipeline examples, not evidence that training has already happened. OASST1 alone is not expected to produce a capable general assistant from random initialization.
+
+## Tests
+
+```bash
+python -m pip install -r requirements.txt
+python -m unittest -v test_model.py test_preprocessing.py test_train_pipeline.py
+```
+
+GitHub Actions runs syntax compilation and these CPU smoke tests on the isolated research branch. A missing workflow run must not be reported as a passing test.
 
 ## Current status
 
-Research workspace is isolated on branch `suba-ai-research`. The original transformer architecture, G1/V1 configurations, from-scratch training script, validation/sample evaluator, and architecture smoke tests are in place. A local forward/backward smoke check on reduced test configurations passed.
+The repository contains the original decoder-only transformer architecture, G1/V1 profiles, tokenizer/training code, held-out evaluator, multi-turn OASST1 preparation, and automated smoke-test definitions. The training pipeline has not yet been run against the full dataset in a suitable compute environment.
 
-An initial licensed-data preparation pipeline has now been added for OpenAssistant OASST1 (`prepare_oasst1.py`). It defaults to Russian and English, creates separate train/validation text files, and writes a source/license manifest. The dataset card declares Apache-2.0; review the upstream card and license again before redistribution or commercial release. No Burmaldep customer conversations or account data are used.
-
-No dataset has yet been downloaded into the repository and no model weights have been trained. Neither G1 nor V1 is ready for real conversation. Next steps are to run the preparation script in a suitable training environment, inspect the resulting counts and samples, then train and evaluate G1 before starting V1.
+No dataset has been downloaded into the repository and no trained model weights exist. Neither G1 nor V1 is ready for real user-facing conversation. Next technical milestone: execute data preparation, inspect counts and sample quality, run the tests, then train and evaluate G1 before beginning V1.
