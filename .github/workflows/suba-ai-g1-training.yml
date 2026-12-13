@@ -6,6 +6,7 @@ on:
       - suba-ai-research
     paths:
       - ".github/workflows/suba-ai-g1-training.yml"
+      - "suba-ai-lab/benchmark_conversations.py"
   workflow_dispatch:
     inputs:
       steps:
