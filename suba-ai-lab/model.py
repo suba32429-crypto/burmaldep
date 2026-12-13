@@ -100,8 +100,10 @@ class SubaLanguageModel(nn.Module):
         )
         self.final_norm = nn.LayerNorm(config.hidden_size)
         self.lm_head = nn.Linear(config.hidden_size, config.vocab_size, bias=False)
-        self.lm_head.weight = self.token_embedding.weight
         self.apply(self._init_weights)
+        # Tie weights after initialization so the shared embedding matrix is
+        # initialized exactly once.
+        self.lm_head.weight = self.token_embedding.weight
 
     @staticmethod
     def _init_weights(module: nn.Module) -> None:
