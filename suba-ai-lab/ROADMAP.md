@@ -24,7 +24,7 @@
 - [ ] Reject releases that hallucinate capabilities or fail basic conversation tests.
 
 ## Phase 4 — browser runtime
-- [ ] Export trained weights to a browser-supported format.
+- [x] Add an ONNX export script for trained checkpoints (export still needs a local dependency/runtime test).
 - [ ] Implement local browser inference and model caching.
 - [ ] Add progress, cancellation, memory checks, and low-resource fallbacks.
 - [ ] Test on desktop and mobile devices.
