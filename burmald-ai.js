@@ -7,6 +7,7 @@ try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
 var settings=Object.assign({consent:false,saveChats:true,memoryOn:false,memoryText:'',tier:'light',autoExit:true},saved.settings||{});if(settings.tier==='standard'||settings.tier==='maximum')settings.tier='normal';if(settings.tier!=='normal')settings.tier='light';
 var chats=Array.isArray(saved.chats)?saved.chats:[],activeId=chats[0]&&chats[0].id||null;
 var engine=null,engineModel='',engineWorker=null,busy=false,afkTimer=null,opened=false,requestController=null,webllm=null;var WEBLLM_URL='https://esm.run/@mlc-ai/web-llm@0.2.89';
+function terminateAIWorker(w){if(!w)return;try{w.terminate()}catch(e){}if(w.__bdObjectUrl){try{URL.revokeObjectURL(w.__bdObjectUrl)}catch(e){}}}
 var root=document.createElement('div');root.id='bdAiOverlay';root.setAttribute('aria-hidden','true');
 var style=document.createElement('style');
 style.textContent=[
@@ -131,10 +132,10 @@ async function loadModel(mode){
    var previousEngine=engine,previousWorker=engineWorker;
    engine=null;engineWorker=null;engineModel='';
    try{await previousEngine.unload()}catch(e){}
-   if(previousWorker)previousWorker.terminate();
+   if(previousWorker)terminateAIWorker(previousWorker);
   }
   if(!engine){
-   worker=new Worker('/burmald-ai-worker.js?v=20261214-worker1',{type:'module',name:'burmaldep-ai'});
+   var workerSource='import { WebWorkerMLCEngineHandler } from "https://esm.run/@mlc-ai/web-llm@0.2.89";\nconst handler = new WebWorkerMLCEngineHandler();\nself.onmessage = (event) => handler.onmessage(event);';var workerUrl=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'}));worker=new Worker(workerUrl,{type:'module',name:'burmaldep-ai'});worker.__bdObjectUrl=workerUrl;
    engineWorker=worker;
    worker.addEventListener('error',function(){if(opened)setStatus('Поток ИИ завершился с ошибкой. Попробуй перезапустить ИИ.')});
    var nextEngine=await webllm.CreateWebWorkerMLCEngine(worker,model,{
@@ -146,7 +147,7 @@ async function loadModel(mode){
    });
    if(!opened){
     try{await nextEngine.unload()}catch(e){}
-    worker.terminate();
+    terminateAIWorker(worker);
     if(engineWorker===worker)engineWorker=null;
     return false;
    }
@@ -156,7 +157,7 @@ async function loadModel(mode){
   setStatus('ИИ готов к работе');
   return true;
  }catch(e){
-  if(worker){try{worker.terminate()}catch(x){}}
+  if(worker){terminateAIWorker(worker);}
   if(engineWorker===worker)engineWorker=null;
   engine=null;engineModel='';
   var raw=e&&e.message?e.message:String(e||'неизвестная ошибка');
@@ -220,7 +221,7 @@ async function closeAI(auto){
  engine=null;engineWorker=null;engineModel='';busy=false;document.getElementById('bdSend').disabled=false;
  var cleanup=Promise.resolve();
  if(oldEngine){try{if(oldEngine.interruptGenerate)oldEngine.interruptGenerate();if(oldEngine.unload)cleanup=oldEngine.unload()}catch(e){}}
- if(oldWorker)cleanup.catch(function(){}).finally(function(){try{oldWorker.terminate()}catch(e){}});
+ if(oldWorker)cleanup.catch(function(){}).finally(function(){terminateAIWorker(oldWorker)});
  setStatus(auto?'ИИ автоматически закрыт после часа бездействия.':'ИИ закрыт.');
 }
 document.getElementById('bdNew').addEventListener('click',makeChat);
