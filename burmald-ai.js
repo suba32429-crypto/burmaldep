@@ -6,7 +6,7 @@ var KEY='burmald-ai-local-v1',saved={};
 try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
 var settings=Object.assign({consent:false,saveChats:true,memoryOn:false,memoryText:'',tier:'light',autoExit:true},saved.settings||{});if(settings.tier==='standard'||settings.tier==='maximum')settings.tier='normal';if(settings.tier!=='normal')settings.tier='light';
 var chats=Array.isArray(saved.chats)?saved.chats:[],activeId=chats[0]&&chats[0].id||null;
-var engine=null,engineModel='',engineWorker=null,busy=false,afkTimer=null,opened=false,requestController=null,webllm=null;var WEBLLM_URL='https://esm.run/@mlc-ai/web-llm@0.2.89';
+var engine=null,engineModel='',engineWorker=null,busy=false,afkTimer=null,opened=false,webllm=null;var WEBLLM_URL='https://esm.run/@mlc-ai/web-llm@0.2.89';
 function terminateAIWorker(w){if(!w)return;try{w.terminate()}catch(e){}if(w.__bdObjectUrl){try{URL.revokeObjectURL(w.__bdObjectUrl)}catch(e){}}}
 var root=document.createElement('div');root.id='bdAiOverlay';root.setAttribute('aria-hidden','true');
 var style=document.createElement('style');
@@ -137,14 +137,18 @@ async function loadModel(mode){
   if(!engine){
    var workerSource='import { WebWorkerMLCEngineHandler } from "https://esm.run/@mlc-ai/web-llm@0.2.89";\nconst handler = new WebWorkerMLCEngineHandler();\nself.onmessage = (event) => handler.onmessage(event);';var workerUrl=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'}));worker=new Worker(workerUrl,{type:'module',name:'burmaldep-ai'});worker.__bdObjectUrl=workerUrl;
    engineWorker=worker;
-   worker.addEventListener('error',function(){if(opened)setStatus('Поток ИИ завершился с ошибкой. Попробуй перезапустить ИИ.')});
-   var nextEngine=await webllm.CreateWebWorkerMLCEngine(worker,model,{
+   var workerFailed=new Promise(function(resolve,reject){
+    worker.addEventListener('error',function(event){reject(new Error(event.message||'Не удалось запустить отдельный поток ИИ.'))},{once:true});
+    worker.addEventListener('messageerror',function(){reject(new Error('Ошибка обмена данными с потоком ИИ.'))},{once:true});
+   });
+   var enginePromise=webllm.CreateWebWorkerMLCEngine(worker,model,{
     initProgressCallback:function(p){
      var pct=typeof p.progress==='number'?Math.max(0,Math.min(100,Math.round(p.progress*100))):0;
      document.getElementById('bdProgressBar').style.width=pct+'%';
      setStatus('Загрузка ИИ · '+pct+'%');
     }
    });
+   var nextEngine=await Promise.race([enginePromise,workerFailed]);
    if(!opened){
     try{await nextEngine.unload()}catch(e){}
     terminateAIWorker(worker);
@@ -192,7 +196,6 @@ async function sendMessage(extra){
   c.messages.push({role:'user',content:text});if(c.title==='Новый чат')c.title=text.slice(0,38)+(text.length>38?'…':'');renderAll();
   answer={role:'assistant',content:''};c.messages.push(answer);setStatus('Суба Бурмалдец ИИ думает…');
   var msgs=[{role:'system',content:systemPrompt(mode)}].concat(c.messages.slice(-14).map(function(m){return {role:m.role,content:m.content.slice(0,7000)}}));
-  requestController=new AbortController();
   var box=document.getElementById('bdMessages'),wrap=document.createElement('article');wrap.className='bd-msg assistant';
   var who=document.createElement('div');who.className='bd-who';who.textContent='Суба Бурмалдец ИИ';
   var body=document.createElement('div');wrap.appendChild(who);wrap.appendChild(body);box.appendChild(wrap);
@@ -208,7 +211,7 @@ async function sendMessage(extra){
   if(answer){answer.content='Не удалось получить ответ: '+msg.slice(0,220)+'\nПопробуй ещё раз. Если ошибка повторится, перезапусти ИИ.';renderMessages()}
   setStatus('Ошибка ответа: '+msg.slice(0,180));
  }finally{
-  busy=false;requestController=null;sendBtn.disabled=false;
+  busy=false;sendBtn.disabled=false;
   if(opened)resetAfk();
  }
 }
@@ -216,7 +219,6 @@ function resetAfk(){if(afkTimer)clearTimeout(afkTimer);if(opened&&settings.autoE
 function openAI(){opened=true;root.classList.add('bd-show');root.setAttribute('aria-hidden','false');if(!currentChat())makeChat();renderAll();resetAfk();if(!settings.consent)document.getElementById('bdConsent').classList.add('show');if(navigator.deviceMemory&&navigator.deviceMemory<=4)setStatus('Устройство сообщает о небольшом объёме памяти. Рекомендуем начать с лёгкого режима.');}
 async function closeAI(auto){
  opened=false;root.classList.remove('bd-show');root.setAttribute('aria-hidden','true');if(afkTimer)clearTimeout(afkTimer);
- if(requestController){try{requestController.abort()}catch(e){}requestController=null}
  var oldEngine=engine,oldWorker=engineWorker;
  engine=null;engineWorker=null;engineModel='';busy=false;document.getElementById('bdSend').disabled=false;
  var cleanup=Promise.resolve();
