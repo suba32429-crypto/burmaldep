@@ -6,8 +6,9 @@ import subprocess
 import tempfile
 import re
 import sys
+import os
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(os.environ.get('BURMALDEP_ROOT', Path(__file__).resolve().parents[1]))
 errors = []
 
 class PageParser(HTMLParser):
