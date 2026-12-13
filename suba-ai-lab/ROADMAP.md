@@ -10,7 +10,8 @@
 
 ## Phase 2 — data and training
 - [x] Select an initial rights-cleared conversational dataset (OASST1); a larger general pretraining corpus is still needed.
-- [x] Filter OASST1 and split by root conversation into train/validation files.\n- [ ] Run the full preparation job and inspect counts, duplicates, and sample quality.
+- [x] Filter OASST1 and split by root conversation into train/validation files.
+- [ ] Run the full preparation job and inspect counts, duplicates, and sample quality.
 - [x] Add deterministic tokenizer training from the training split only; save tokenizer with checkpoints.
 - [ ] Train G1 and measure validation loss and sample quality.
 - [ ] Train V1 only after G1's pipeline is stable.
