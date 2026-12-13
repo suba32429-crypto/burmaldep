@@ -80,7 +80,7 @@ GitHub Actions runs syntax compilation and these CPU smoke tests on the isolated
 
 ## Dialogue, reasoning, and language benchmark
 
-Run the new 14-case benchmark against each model checkpoint. It covers multi-turn context, follow-up instructions, ambiguity, arithmetic/pattern reasoning, deduction, uncertainty, and Russian, English, and Finnish prompts. The script saves raw generations as JSON and a Markdown checklist for human review; it deliberately does not invent an automatic quality score for open-ended answers.
+Run the new 18-case benchmark against each model checkpoint. It covers multi-turn context, follow-up instructions, ambiguity, arithmetic/pattern reasoning, deduction, uncertainty, and Russian, English, and Finnish prompts. The script saves raw generations as JSON and a Markdown checklist for human review; it deliberately does not invent an automatic quality score for open-ended answers.
 
 Example for G1:
 
