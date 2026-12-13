@@ -1,8 +1,8 @@
 """Prepare OASST1 conversation trees for SUBA training.
 
-Only public dataset rows are used. The script follows parent links to retain
-multi-turn context, then writes independent train/validation text examples.
-It never reads Burmaldep accounts, private messages, or production databases.
+Only public dataset rows are used. Parent links retain multi-turn context.
+Splitting by root conversation keeps branches from one conversation in one split.
+No Burmaldep accounts, private messages, or production databases are accessed.
 """
 from __future__ import annotations
 
@@ -21,43 +21,40 @@ DATASET_LICENSE = "Apache-2.0"
 DATASET_CARD = "https://huggingface.co/datasets/OpenAssistant/oasst1"
 
 
-def stable_split(message_id: str, validation_percent: int) -> str:
-    digest = hashlib.sha256(message_id.encode("utf-8")).digest()
+def stable_split(conversation_id: str, validation_percent: int) -> str:
+    digest = hashlib.sha256(conversation_id.encode("utf-8")).digest()
     bucket = int.from_bytes(digest[:4], "big") % 100
     return "validation" if bucket < validation_percent else "train"
 
 
-def conversation_for(message: dict, by_id: dict, max_turns: int) -> list[dict] | None:
-    """Return root-to-leaf context for one assistant message, if valid."""
+def conversation_for(message: dict, by_id: dict, max_messages: int) -> list[dict] | None:
+    """Return a valid root-to-leaf user/assistant chain ending in an assistant."""
     chain = []
     current = message
     seen = set()
-    while current:
+    while current and len(chain) < max_messages:
         message_id = current["message_id"]
         if message_id in seen:
             return None
         seen.add(message_id)
         chain.append(current)
-        if len(chain) > max_turns:
-            break
         parent_id = current.get("parent_id")
         current = by_id.get(parent_id) if parent_id else None
 
     chain.reverse()
-    if not chain or chain[-1]["role"] != "assistant":
-        return None
-    if not any(row["role"] == "prompter" for row in chain):
-        return None
-
-    # Drop a partial leading assistant fragment; keep only valid user/assistant turns.
     while chain and chain[0]["role"] != "prompter":
         chain.pop(0)
-    if not chain:
+    if not chain or chain[-1]["role"] != "assistant":
         return None
+    if len(chain) < 2:
+        return None
+
     for index, row in enumerate(chain):
         expected = "prompter" if index % 2 == 0 else "assistant"
         if row["role"] != expected:
             return None
+    if len({row["lang"] for row in chain}) != 1:
+        return None
     return chain
 
 
@@ -65,8 +62,8 @@ def render_conversation(chain: list[dict]) -> str:
     chunks = []
     for row in chain:
         role = "USER" if row["role"] == "prompter" else "ASSISTANT"
-        chunks.append(f"[{role}]\n{row['text'].strip()}")
-    return "\n".join(chunks) + "\n[END]\n\n"
+        chunks.append(f"[{role}]\\n{row['text'].strip()}")
+    return "\\n".join(chunks) + "\\n[END]\\n\\n"
 
 
 def main() -> None:
@@ -74,10 +71,8 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=Path("data/oasst1"))
     parser.add_argument("--languages", nargs="+", default=["ru", "en"])
     parser.add_argument("--validation-percent", type=int, default=5)
-    parser.add_argument(
-        "--max-examples", type=int, default=0,
-        help="Optional deterministic limit for a pipeline test; 0 means all.",
-    )
+    parser.add_argument("--max-examples", type=int, default=0,
+                        help="Optional deterministic limit for a pipeline test; 0 means all.")
     parser.add_argument("--max-context-messages", type=int, default=8)
     args = parser.parse_args()
 
@@ -95,14 +90,14 @@ def main() -> None:
         if row.get("lang") not in args.languages or row.get("deleted") is True:
             continue
         message_id = row.get("message_id")
-        text = (row.get("text") or "").strip()
+        message_text = (row.get("text") or "").strip()
         role = row.get("role")
-        if message_id and text and role in {"prompter", "assistant"}:
+        if message_id and message_text and role in {"prompter", "assistant"}:
             by_id[message_id] = {
                 "message_id": message_id,
                 "parent_id": row.get("parent_id"),
                 "role": role,
-                "text": text,
+                "text": message_text,
                 "lang": row.get("lang"),
             }
 
@@ -111,13 +106,12 @@ def main() -> None:
         if row["role"] != "assistant":
             continue
         chain = conversation_for(row, by_id, args.max_context_messages)
-        if not chain:
-            continue
-        if len({item["lang"] for item in chain}) != 1:
-            continue
-        examples.append((row["message_id"], row["lang"], render_conversation(chain)))
+        if chain:
+            conversation_id = chain[0]["message_id"]
+            examples.append((conversation_id, row["message_id"], row["lang"],
+                             render_conversation(chain)))
 
-    examples.sort(key=lambda item: item[0])
+    examples.sort(key=lambda item: (item[0], item[1]))
     if args.max_examples:
         examples = examples[:args.max_examples]
 
@@ -125,10 +119,11 @@ def main() -> None:
     validation_path = args.out / "validation.txt"
     counts = {"train": 0, "validation": 0}
     languages = defaultdict(int)
-    with train_path.open("w", encoding="utf-8") as train_file, \\
-         validation_path.open("w", encoding="utf-8") as validation_file:
-        for message_id, language, rendered in examples:
-            split = stable_split(message_id, args.validation_percent)
+    with train_path.open("w", encoding="utf-8") as train_file, validation_path.open(
+        "w", encoding="utf-8"
+    ) as validation_file:
+        for conversation_id, _message_id, language, rendered in examples:
+            split = stable_split(conversation_id, args.validation_percent)
             target = train_file if split == "train" else validation_file
             target.write(rendered)
             counts[split] += 1
@@ -153,13 +148,14 @@ def main() -> None:
         "examples": counts,
         "max_context_messages": args.max_context_messages,
         "validation_percent": args.validation_percent,
+        "split_unit": "root_conversation",
         "prepared_at_utc": datetime.now(timezone.utc).isoformat(),
         "outputs": {"train": train_path.name, "validation": validation_path.name},
         "privacy": "No Burmaldep user/customer conversations or account data are used.",
         "format": "Parent-linked multi-turn user/assistant context with explicit role markers.",
     }
     (args.out / "manifest.json").write_text(
-        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n",
         encoding="utf-8",
     )
     print(json.dumps(manifest, ensure_ascii=False, indent=2))
