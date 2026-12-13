@@ -1,8 +1,8 @@
-"""Prepare the openly licensed OpenAssistant OASST1 conversations for SUBA training.
+"""Prepare OASST1 conversation trees for SUBA training.
 
-Downloads the dataset through Hugging Face Datasets, keeps only selected languages,
-removes deleted/empty rows, and creates deterministic train/validation text files.
-It does not access Burmaldep accounts, messages, or production databases.
+Only public dataset rows are used. The script follows parent links to retain
+multi-turn context, then writes independent train/validation text examples.
+It never reads Burmaldep accounts, private messages, or production databases.
 """
 from __future__ import annotations
 
@@ -27,17 +27,64 @@ def stable_split(message_id: str, validation_percent: int) -> str:
     return "validation" if bucket < validation_percent else "train"
 
 
+def conversation_for(message: dict, by_id: dict, max_turns: int) -> list[dict] | None:
+    """Return root-to-leaf context for one assistant message, if valid."""
+    chain = []
+    current = message
+    seen = set()
+    while current:
+        message_id = current["message_id"]
+        if message_id in seen:
+            return None
+        seen.add(message_id)
+        chain.append(current)
+        if len(chain) > max_turns:
+            break
+        parent_id = current.get("parent_id")
+        current = by_id.get(parent_id) if parent_id else None
+
+    chain.reverse()
+    if not chain or chain[-1]["role"] != "assistant":
+        return None
+    if not any(row["role"] == "prompter" for row in chain):
+        return None
+
+    # Drop a partial leading assistant fragment; keep only valid user/assistant turns.
+    while chain and chain[0]["role"] != "prompter":
+        chain.pop(0)
+    if not chain:
+        return None
+    for index, row in enumerate(chain):
+        expected = "prompter" if index % 2 == 0 else "assistant"
+        if row["role"] != expected:
+            return None
+    return chain
+
+
+def render_conversation(chain: list[dict]) -> str:
+    chunks = []
+    for row in chain:
+        role = "USER" if row["role"] == "prompter" else "ASSISTANT"
+        chunks.append(f"[{role}]\n{row['text'].strip()}")
+    return "\n".join(chunks) + "\n[END]\n\n"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, default=Path("data/oasst1"))
     parser.add_argument("--languages", nargs="+", default=["ru", "en"])
     parser.add_argument("--validation-percent", type=int, default=5)
-    parser.add_argument("--max-examples", type=int, default=0,
-                        help="Optional limit for a small pipeline test; 0 means all.")
+    parser.add_argument(
+        "--max-examples", type=int, default=0,
+        help="Optional deterministic limit for a pipeline test; 0 means all.",
+    )
+    parser.add_argument("--max-context-messages", type=int, default=8)
     args = parser.parse_args()
 
     if not 1 <= args.validation_percent <= 20:
         raise ValueError("--validation-percent must be between 1 and 20.")
+    if args.max_examples < 0 or args.max_context_messages < 2:
+        raise ValueError("max-examples must be non-negative and max-context-messages at least 2.")
     args.out.mkdir(parents=True, exist_ok=True)
 
     print(f"Loading {DATASET_ID} (license declared by dataset card: {DATASET_LICENSE})")
@@ -45,9 +92,7 @@ def main() -> None:
 
     by_id = {}
     for row in dataset:
-        if row.get("lang") not in args.languages:
-            continue
-        if row.get("deleted") is True:
+        if row.get("lang") not in args.languages or row.get("deleted") is True:
             continue
         message_id = row.get("message_id")
         text = (row.get("text") or "").strip()
@@ -61,43 +106,38 @@ def main() -> None:
                 "lang": row.get("lang"),
             }
 
-    children = defaultdict(list)
+    examples = []
     for row in by_id.values():
-        children[row["parent_id"]].append(row)
+        if row["role"] != "assistant":
+            continue
+        chain = conversation_for(row, by_id, args.max_context_messages)
+        if not chain:
+            continue
+        if len({item["lang"] for item in chain}) != 1:
+            continue
+        examples.append((row["message_id"], row["lang"], render_conversation(chain)))
+
+    examples.sort(key=lambda item: item[0])
+    if args.max_examples:
+        examples = examples[:args.max_examples]
 
     train_path = args.out / "train.txt"
     validation_path = args.out / "validation.txt"
     counts = {"train": 0, "validation": 0}
     languages = defaultdict(int)
-
-    with train_path.open("w", encoding="utf-8") as train_file, \
+    with train_path.open("w", encoding="utf-8") as train_file, \\
          validation_path.open("w", encoding="utf-8") as validation_file:
-        # Keep each human prompt + assistant reply as its own clean training example.
-        for assistant in by_id.values():
-            if assistant["role"] != "assistant":
-                continue
-            parent = by_id.get(assistant["parent_id"])
-            if not parent or parent["role"] != "prompter":
-                continue
-            if parent["lang"] != assistant["lang"]:
-                continue
-
-            example_id = assistant["message_id"]
-            split = stable_split(example_id, args.validation_percent)
+        for message_id, language, rendered in examples:
+            split = stable_split(message_id, args.validation_percent)
             target = train_file if split == "train" else validation_file
-            target.write(
-                f"User: {parent['text']}\n"
-                f"Assistant: {assistant['text']}\n\n"
-            )
+            target.write(rendered)
             counts[split] += 1
-            languages[assistant["lang"]] += 1
-            if args.max_examples and sum(counts.values()) >= args.max_examples:
-                break
+            languages[language] += 1
 
     if counts["train"] == 0 or counts["validation"] == 0:
         raise RuntimeError(
-            "No usable examples were produced. Check dataset access, language filters, "
-            "and validation percentage."
+            "The selected examples did not produce both splits. Increase --max-examples "
+            "or check dataset access and language filters."
         )
 
     manifest = {
@@ -111,13 +151,12 @@ def main() -> None:
         ),
         "languages": dict(sorted(languages.items())),
         "examples": counts,
+        "max_context_messages": args.max_context_messages,
         "validation_percent": args.validation_percent,
         "prepared_at_utc": datetime.now(timezone.utc).isoformat(),
-        "outputs": {
-            "train": train_path.name,
-            "validation": validation_path.name,
-        },
+        "outputs": {"train": train_path.name, "validation": validation_path.name},
         "privacy": "No Burmaldep user/customer conversations or account data are used.",
+        "format": "Parent-linked multi-turn user/assistant context with explicit role markers.",
     }
     (args.out / "manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
