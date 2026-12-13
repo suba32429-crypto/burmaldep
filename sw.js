@@ -1,4 +1,4 @@
-const CACHE = "burmaldep-shell-v13";
+const CACHE = "burmaldep-shell-v14";
 const STATIC_FILES = ["/", "/manifest.webmanifest", "/app-icon.svg", "/offline.html"];
 
 self.addEventListener("install", event => {
@@ -35,15 +35,11 @@ self.addEventListener("fetch", event => {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE);
       const cached = await cache.match("/");
-      const refresh = networkAndUpdate(request, cache, "/").catch(() => null);
-
-      if (cached) {
-        event.waitUntil(refresh);
-        return cached;
+      try {
+        return await networkAndUpdate(request, cache, "/");
+      } catch {
+        if (cached) return cached;
       }
-
-      const fresh = await refresh;
-      if (fresh) return fresh;
       return (await cache.match("/offline.html")) || new Response("Нет подключения к интернету.", {
         status: 503,
         headers: { "Content-Type": "text/plain; charset=utf-8" }
@@ -57,13 +53,10 @@ self.addEventListener("fetch", event => {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE);
       const cached = await cache.match(request);
-      if (cached) {
-        event.waitUntil(networkAndUpdate(request, cache).catch(() => null));
-        return cached;
-      }
       try {
         return await networkAndUpdate(request, cache);
       } catch {
+        if (cached) return cached;
         return new Response("", { status: 504, statusText: "Offline asset unavailable" });
       }
     })());
