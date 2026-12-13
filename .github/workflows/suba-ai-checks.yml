@@ -34,4 +34,4 @@ jobs:
       - name: Compile Python files
         run: python -m compileall -q .
       - name: Run architecture smoke tests
-        run: python -m unittest -v test_model.py
+        run: python -m unittest -v test_model.py test_preprocessing.py
