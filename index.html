@@ -899,7 +899,7 @@ if(!cases[state.caseId])state.caseId=0;
 let qty=1,revealing=false,fastCaseOpen=false,fastUpgrade=false;let upgradeSourceIndexes=[];let multiItemUpgradeEnabled=true;let upgradePercent=75;let upgradeTargetId=null;let upgradeSpinAngle=0;let upgradeSpinning=false;const $=id=>document.getElementById(id);
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function money(n){return Math.round(n).toLocaleString('ru-RU')}
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).catch(()=>{}));}
 function save(){try{localStorage.setItem('burmaldep-live-state',JSON.stringify(state))}catch(e){notify('Браузер не смог сохранить изменения')}if(currentPlayer){scheduleBalanceSync();scheduleInventorySync()}}
 function playBurmaldepShow(target){
  return new Promise(resolve=>{
@@ -1568,6 +1568,6 @@ var upgradeCustom=null;
 })();
 </script>
 
-<script src="/burmald-ai.js?v=20261214-worker3" defer></script>
+<script src="/burmald-ai.js?v=20261214-worker4" defer></script>
 </body></html>
 <!-- BURMALDEP-ASSET-REFRESH-2026-12-12 -->
