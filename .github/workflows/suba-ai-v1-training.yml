@@ -74,9 +74,9 @@ jobs:
             --corpus data/oasst1/train.txt \
             --validation-corpus data/oasst1/validation.txt \
             --out artifacts/v1 \
-            --steps "${{ inputs.steps || '1000' }}" \
+            --steps "1000" \
             --batch-size 1 \
-            --context-length "${{ inputs.context_length || '512' }}" \
+            --context-length "512" \
             --eval-every 100 \
             --eval-batches 2 \
             --save-every 250 \
