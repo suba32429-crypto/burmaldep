@@ -1,0 +1,40 @@
+name: Burmaldep source regression tests
+
+on:
+  push:
+    branches:
+      - suba-ai-research
+    paths:
+      - "suba-ai-lab/test_burmaldep.py"
+      - ".github/workflows/burmaldep-regression.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-main-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Burmaldep main source
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: burmaldep-source
+      - name: Checkout test harness
+        uses: actions/checkout@v4
+        with:
+          ref: suba-ai-research
+          path: ai-research
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run read-only Burmaldep regression checks
+        env:
+          BURMALDEP_ROOT: ${{ github.workspace }}/burmaldep-source
+        run: python ai-research/suba-ai-lab/test_burmaldep.py
