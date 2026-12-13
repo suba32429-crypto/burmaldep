@@ -5,7 +5,7 @@ This directory is an isolated research project. It does not modify the Burmaldep
 ## Product names
 
 - **SUBA BURMALDEC AI G1** — lightweight model profile.
-- **SUBA BURMALDEC V1** — standard model profile.
+- **SUBA BURMALDEC AI V1** — standard model profile.
 - The maximum/powerful profile is explicitly postponed.
 
 ## Actual goal
