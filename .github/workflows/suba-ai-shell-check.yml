@@ -1,0 +1,25 @@
+name: SUBA AI shell syntax check
+
+on:
+  push:
+    branches:
+      - suba-ai-research
+    paths:
+      - burmald-ai.js
+      - .github/workflows/suba-ai-shell-check.yml
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout only the AI shell file
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: burmald-ai.js
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Check JavaScript syntax
+        run: node --check burmald-ai.js
