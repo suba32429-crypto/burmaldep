@@ -1,7 +1,7 @@
 """Unit tests for OASST1 tree formatting and split isolation."""
 import unittest
 
-from prepare_oasst1 import conversation_for, render_conversation, stable_split
+from prepare_oasst1 import conversation_for, render_conversation, root_conversation_id, stable_split
 
 
 class DatasetPreparationTests(unittest.TestCase):
@@ -34,6 +34,12 @@ class DatasetPreparationTests(unittest.TestCase):
         self.assertIn("[ASSISTANT]", rendered)
         self.assertIn("Как дела?", rendered)
         self.assertTrue(rendered.endswith("[END]" + chr(10) * 2))
+
+    def test_branches_resolve_to_same_root_split_key(self):
+        root_for_first = root_conversation_id(self.rows["answer"], self.rows)
+        root_for_second = root_conversation_id(self.rows["reply"], self.rows)
+        self.assertEqual(root_for_first, "root")
+        self.assertEqual(root_for_first, root_for_second)
 
     def test_split_is_deterministic_for_same_root(self):
         first = stable_split("root", 5)
