@@ -3,7 +3,7 @@
 ## Identity
 - Project: SUBA BURMALDEC AI
 - G1 display name: SUBA BURMALDEC AI G1
-- V1 display name: SUBA BURMALDEC V1
+- V1 display name: SUBA BURMALDEC AI V1
 - Maximum profile: postponed
 
 ## Design
