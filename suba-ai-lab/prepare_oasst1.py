@@ -62,8 +62,8 @@ def render_conversation(chain: list[dict]) -> str:
     chunks = []
     for row in chain:
         role = "USER" if row["role"] == "prompter" else "ASSISTANT"
-        chunks.append(f"[{role}]\\n{row['text'].strip()}")
-    return "\\n".join(chunks) + "\\n[END]\\n\\n"
+        chunks.append(f"[{role}]" + chr(10) + row["text"].strip())
+    return chr(10).join(chunks) + chr(10) + "[END]" + chr(10) * 2
 
 
 def main() -> None:
@@ -155,7 +155,7 @@ def main() -> None:
         "format": "Parent-linked multi-turn user/assistant context with explicit role markers.",
     }
     (args.out / "manifest.json").write_text(
-        json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(manifest, ensure_ascii=False, indent=2) + chr(10),
         encoding="utf-8",
     )
     print(json.dumps(manifest, ensure_ascii=False, indent=2))
