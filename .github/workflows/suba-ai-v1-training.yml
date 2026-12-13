@@ -52,7 +52,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install "tokenizers>=0.19"
+          python -m pip install "tokenizers>=0.19" onnx
 
       - name: Restore previous V1 checkpoint
         uses: actions/download-artifact@v4
@@ -88,7 +88,13 @@ jobs:
             --save-every 250 \
             "${RESUME_ARGS[@]}"
 
-      - name: Upload V1 checkpoint and tokenizer
+
+      - name: Export V1 model to ONNX for browser runtime
+        working-directory: suba-ai-lab
+        run: |
+          python export_onnx.py --checkpoint artifacts/v1/v1-best.pt --out artifacts/v1/v1.onnx --sample-length 16
+
+      - name: Upload V1 checkpoint, tokenizer and ONNX model
         uses: actions/upload-artifact@v4
         with:
           name: suba-burmaldec-ai-v1-checkpoint
@@ -97,5 +103,6 @@ jobs:
             suba-ai-lab/artifacts/v1/v1-latest.pt
             suba-ai-lab/artifacts/v1/v1-tokenizer.json
             suba-ai-lab/artifacts/v1/v1-metadata.json
+            suba-ai-lab/artifacts/v1/v1.onnx
           if-no-files-found: error
           retention-days: 30
