@@ -1,0 +1,90 @@
+name: SUBA BURMALDEC AI V1 training
+
+on:
+  workflow_dispatch:
+    inputs:
+      steps:
+        description: Total training steps (checkpoint resume supported)
+        required: true
+        default: "1000"
+      context_length:
+        description: Context length for the hosted CPU runner
+        required: true
+        default: "512"
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: suba-ai-v1-training
+  cancel-in-progress: false
+
+jobs:
+  train-v1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: suba-ai-research
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Download prepared public dataset
+        uses: actions/download-artifact@v4
+        with:
+          name: suba-oasst1-ru-en
+          repository: ${{ github.repository }}
+          run-id: 49166712671
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: suba-ai-lab/data/oasst1
+
+      - name: Install CPU training dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install "tokenizers>=0.19"
+
+      - name: Restore latest V1 checkpoint when available
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: suba-burmaldec-ai-v1-checkpoint
+          path: suba-ai-lab/artifacts/v1
+
+      - name: Train SUBA BURMALDEC AI V1
+        working-directory: suba-ai-lab
+        shell: bash
+        run: |
+          RESUME_ARGS=()
+          if [ -f artifacts/v1/v1-latest.pt ]; then
+            RESUME_ARGS=(--resume artifacts/v1/v1-latest.pt)
+          fi
+          python train.py \
+            --profile v1 \
+            --corpus data/oasst1/train.txt \
+            --validation-corpus data/oasst1/validation.txt \
+            --out artifacts/v1 \
+            --steps "${{ inputs.steps }}" \
+            --batch-size 1 \
+            --context-length "${{ inputs.context_length }}" \
+            --eval-every 100 \
+            --eval-batches 2 \
+            --save-every 250 \
+            "${RESUME_ARGS[@]}"
+
+      - name: Upload V1 checkpoint and tokenizer
+        uses: actions/upload-artifact@v4
+        with:
+          name: suba-burmaldec-ai-v1-checkpoint
+          path: |
+            suba-ai-lab/artifacts/v1/v1-best.pt
+            suba-ai-lab/artifacts/v1/v1-latest.pt
+            suba-ai-lab/artifacts/v1/v1-tokenizer.json
+            suba-ai-lab/artifacts/v1/v1-metadata.json
+          if-no-files-found: error
+          retention-days: 30
