@@ -126,7 +126,14 @@ def main() -> None:
 
     examples.sort(key=lambda item: (item[0], item[1]))
     if args.max_examples:
-        examples = examples[:args.max_examples]
+        if args.max_examples < 2:
+            raise ValueError("--max-examples must be at least 2 to retain both data splits.")
+        training_examples = [item for item in examples if stable_split(item[0], args.validation_percent) == "train"]
+        validation_examples = [item for item in examples if stable_split(item[0], args.validation_percent) == "validation"]
+        validation_limit = max(1, round(args.max_examples * args.validation_percent / 100))
+        training_limit = args.max_examples - validation_limit
+        examples = training_examples[:training_limit] + validation_examples[:validation_limit]
+        examples.sort(key=lambda item: (item[0], item[1]))
 
     train_path = args.out / "train.txt"
     validation_path = args.out / "validation.txt"
