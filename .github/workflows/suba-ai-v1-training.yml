@@ -94,6 +94,23 @@ jobs:
         run: |
           python export_onnx.py --checkpoint artifacts/v1/v1-best.pt --out artifacts/v1/v1.onnx --sample-length 16
 
+      - name: Run conversation, logic, language and Burmaldep knowledge benchmark
+        working-directory: suba-ai-lab
+        run: |
+          python benchmark_conversations.py \
+            --checkpoint artifacts/v1/v1-best.pt \
+            --tokenizer artifacts/v1/v1-tokenizer.json \
+            --output benchmark-results/v1 \
+            --max-new-tokens 96
+
+      - name: Upload V1 benchmark report
+        uses: actions/upload-artifact@v4
+        with:
+          name: suba-burmaldec-ai-v1-benchmark
+          path: suba-ai-lab/benchmark-results/v1/
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Upload V1 checkpoint, tokenizer and ONNX model
         uses: actions/upload-artifact@v4
         with:
