@@ -4,14 +4,14 @@
 - [x] Isolated research branch and workspace.
 - [x] Separate G1 and V1 model profiles.
 - [x] Original decoder-only transformer implementation.
-- [x] From-scratch next-token training pipeline.
-- [ ] Run CPU/GPU smoke tests in a Python environment with PyTorch.
+- [x] From-scratch next-token training pipeline with held-out validation, best/latest checkpoints, and resume support.
+- [ ] Execute the GitHub Actions smoke-test workflow and resolve any failures.
 - [ ] Measure exact parameter counts, memory use, and tokens/second.
 
 ## Phase 2 — data and training
-- [ ] Select a rights-cleared multilingual corpus.
-- [ ] Deduplicate, filter, and split training/validation data.
-- [ ] Establish a reproducible tokenizer.
+- [x] Select an initial rights-cleared conversational dataset (OASST1); a larger general pretraining corpus is still needed.
+- [x] Filter OASST1 and split by root conversation into train/validation files.\n- [ ] Run the full preparation job and inspect counts, duplicates, and sample quality.
+- [x] Add deterministic tokenizer training from the training split only; save tokenizer with checkpoints.
 - [ ] Train G1 and measure validation loss and sample quality.
 - [ ] Train V1 only after G1's pipeline is stable.
 - [ ] Record checkpoints, configuration, and evaluation results.
