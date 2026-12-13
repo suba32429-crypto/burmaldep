@@ -69,6 +69,7 @@ def main() -> None:
     parser.add_argument("--batch-size", type=int, default=4)
     parser.add_argument("--learning-rate", type=float, default=3e-4)
     parser.add_argument("--save-every", type=int, default=500)
+    parser.add_argument("--resume", type=Path, help="Resume from a saved checkpoint")
     args = parser.parse_args()
 
     if args.steps < 1 or args.batch_size < 1:
@@ -79,7 +80,14 @@ def main() -> None:
     args.out.mkdir(parents=True, exist_ok=True)
     config = PROFILES[args.profile]
     tokenizer_path = args.out / f"{args.profile}-tokenizer.json"
-    tokenizer = train_tokenizer(args.corpus, tokenizer_path, config.vocab_size)
+    if args.resume:
+        if not tokenizer_path.is_file():
+            raise FileNotFoundError(
+                f"Tokenizer not found for resume: {tokenizer_path}"
+            )
+        tokenizer = Tokenizer.from_file(str(tokenizer_path))
+    else:
+        tokenizer = train_tokenizer(args.corpus, tokenizer_path, config.vocab_size)
     token_ids = load_token_ids(args.corpus, tokenizer)
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -87,13 +95,23 @@ def main() -> None:
     optimizer = torch.optim.AdamW(
         model.parameters(), lr=args.learning_rate, betas=(0.9, 0.95), weight_decay=0.1
     )
+    start_step = 0
+    if args.resume:
+        checkpoint = torch.load(args.resume, map_location=device)
+        if checkpoint.get("profile") != args.profile:
+            raise ValueError("Checkpoint profile does not match --profile.")
+        model.load_state_dict(checkpoint["model_state"])
+        if "optimizer_state" in checkpoint:
+            optimizer.load_state_dict(checkpoint["optimizer_state"])
+        start_step = int(checkpoint.get("step", 0))
     print(
         f"Profile={args.profile} parameters={model.parameter_count():,} "
-        f"device={device} corpus_tokens={len(token_ids):,}"
+        f"device={device} corpus_tokens={len(token_ids):,} "
+        f"starting_step={start_step}"
     )
 
     model.train()
-    for step in range(1, args.steps + 1):
+    for step in range(start_step + 1, args.steps + 1):
         x, y = batches(token_ids, args.batch_size, config.context_size, device)
         _, loss = model(x, y)
         optimizer.zero_grad(set_to_none=True)
@@ -109,6 +127,7 @@ def main() -> None:
                 "profile": args.profile,
                 "config": config.__dict__,
                 "model_state": model.state_dict(),
+                "optimizer_state": optimizer.state_dict(),
                 "step": step,
                 "loss": float(loss.item()),
             }
