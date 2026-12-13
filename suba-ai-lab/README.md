@@ -78,6 +78,24 @@ python -m unittest -v test_model.py test_preprocessing.py test_train_pipeline.py
 
 GitHub Actions runs syntax compilation and these CPU smoke tests on the isolated research branch. A missing workflow run must not be reported as a passing test.
 
+## Dialogue, reasoning, and language benchmark
+
+Run the new 14-case benchmark against each model checkpoint. It covers multi-turn context, follow-up instructions, ambiguity, arithmetic/pattern reasoning, deduction, uncertainty, and Russian, English, and Finnish prompts. The script saves raw generations as JSON and a Markdown checklist for human review; it deliberately does not invent an automatic quality score for open-ended answers.
+
+Example for G1:
+
+```bash
+python benchmark_conversations.py --checkpoint artifacts/g1/g1-best.pt --tokenizer artifacts/g1/g1-tokenizer.json --output benchmark-results/g1
+```
+
+Example for V1:
+
+```bash
+python benchmark_conversations.py --checkpoint artifacts/v1/v1-best.pt --tokenizer artifacts/v1/v1-tokenizer.json --output benchmark-results/v1
+```
+
+Compare both reports using the same prompts and seed. Mark each checklist item as passed or failed only after reading the generated answer. A model passes the conversation beta gate only after it produces coherent answers across the dialogue cases, solves the reasoning cases accurately, follows the requested language, and does not fabricate information when context is missing. This benchmark is an initial quality gate, not proof of broad language proficiency.
+
 ## Current status
 
 The repository contains the original decoder-only transformer architecture, G1/V1 profiles, tokenizer/training code, held-out evaluator, multi-turn OASST1 preparation, and automated smoke-test definitions. G1 training ran and produced an experimental checkpoint, but its latest ONNX export failed because the workflow did not install `onnxscript`; the checkpoint was therefore not published as a complete browser artifact. The training job for V1 is still running. Existing automated tests are architecture/training smoke tests only: they check forward pass and token generation, not whether answers are coherent or logically correct. No end-to-end browser conversation test has passed, and neither model is ready to advertise as a working conversational beta. The workflows now install the missing ONNX export dependency; once they finish, the next gate is exporting both models, then running real Russian/English conversation and reasoning evaluations before public beta.
