@@ -1,0 +1,37 @@
+name: SUBA AI checks
+
+on:
+  push:
+    branches:
+      - suba-ai-research
+    paths:
+      - "suba-ai-lab/**"
+      - ".github/workflows/suba-ai-checks.yml"
+  pull_request:
+    paths:
+      - "suba-ai-lab/**"
+      - ".github/workflows/suba-ai-checks.yml"
+  workflow_dispatch:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: suba-ai-lab
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: suba-ai-lab/requirements.txt
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install tokenizers datasets
+      - name: Compile Python files
+        run: python -m compileall -q .
+      - name: Run architecture smoke tests
+        run: python -m unittest -v test_model.py
