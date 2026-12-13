@@ -29,6 +29,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: suba-ai-research
+          # Only the isolated AI workspace is present on the runner.
+          sparse-checkout: suba-ai-lab
+          sparse-checkout-cone-mode: true
+          persist-credentials: false
 
       - uses: actions/setup-python@v5
         with:
