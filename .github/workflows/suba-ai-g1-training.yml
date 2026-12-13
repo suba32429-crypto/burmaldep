@@ -12,7 +12,7 @@ on:
       steps:
         description: Total training steps (resume supported)
         required: true
-        default: "1000"
+        default: "3000"
 
 permissions:
   contents: read
@@ -55,15 +55,17 @@ jobs:
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
           python -m pip install "tokenizers>=0.19" onnx "onnxscript>=0.3"
 
-      - name: Restore previous G1 checkpoint
-        uses: actions/download-artifact@v4
+      - name: Restore latest successful G1 checkpoint
+        uses: dawidd6/action-download-artifact@v6
         continue-on-error: true
         with:
+          workflow: suba-ai-g1-training.yml
+          workflow_conclusion: success
+          branch: suba-ai-research
           name: suba-burmaldec-ai-g1-experimental
-          repository: ${{ github.repository }}
-          run-id: 49166953331
-          github-token: ${{ secrets.GITHUB_TOKEN }}
           path: suba-ai-lab/artifacts/g1
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          if_no_artifact_found: warn
 
       - name: Continue training SUBA BURMALDEC AI G1
         working-directory: suba-ai-lab
