@@ -4,8 +4,8 @@ This directory is an isolated research project. It does not modify the Burmaldep
 
 ## Product names
 
-- **SUBA BURMALDEC AI G1** — lightweight model profile.
-- **SUBA BURMALDEC AI V1** — standard model profile.
+- **SUBA BURMALDEC AI G1** — Мощность: 30 млн параметров.
+- **SUBA BURMALDEC AI V1** — Мощность: 107 млн параметров.
 - The maximum/powerful profile is explicitly postponed.
 
 ## Actual goal
@@ -80,6 +80,4 @@ GitHub Actions runs syntax compilation and these CPU smoke tests on the isolated
 
 ## Current status
 
-The repository contains the original decoder-only transformer architecture, G1/V1 profiles, tokenizer/training code, held-out evaluator, multi-turn OASST1 preparation, and automated smoke-test definitions. The training pipeline has not yet been run against the full dataset in a suitable compute environment.
-
-No dataset has been downloaded into the repository and no trained model weights exist. Neither G1 nor V1 is ready for real user-facing conversation. Next technical milestone: execute data preparation, inspect counts and sample quality, run the tests, then train and evaluate G1 before beginning V1.
+The repository contains the original decoder-only transformer architecture, G1/V1 profiles, tokenizer/training code, held-out evaluator, multi-turn OASST1 preparation, and automated smoke-test definitions. G1 training ran and produced an experimental checkpoint, but its latest ONNX export failed because the workflow did not install `onnxscript`; the checkpoint was therefore not published as a complete browser artifact. The training job for V1 is still running. Existing automated tests are architecture/training smoke tests only: they check forward pass and token generation, not whether answers are coherent or logically correct. No end-to-end browser conversation test has passed, and neither model is ready to advertise as a working conversational beta. The workflows now install the missing ONNX export dependency; once they finish, the next gate is exporting both models, then running real Russian/English conversation and reasoning evaluations before public beta.
