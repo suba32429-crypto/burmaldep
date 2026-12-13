@@ -7,6 +7,11 @@ on:
     paths:
       - ".github/workflows/suba-ai-g1-training.yml"
   workflow_dispatch:
+    inputs:
+      steps:
+        description: Total training steps (resume supported)
+        required: true
+        default: "1000"
 
 permissions:
   contents: read
@@ -19,7 +24,7 @@ concurrency:
 jobs:
   train-g1:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
         with:
@@ -45,20 +50,38 @@ jobs:
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
           python -m pip install "tokenizers>=0.19"
 
-      - name: Train SUBA BURMALDEC AI G1 from random initialization
+      - name: Restore previous G1 checkpoint
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: suba-burmaldec-ai-g1-experimental
+          repository: ${{ github.repository }}
+          run-id: 49166953331
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: suba-ai-lab/artifacts/g1
+
+      - name: Continue training SUBA BURMALDEC AI G1
         working-directory: suba-ai-lab
+        shell: bash
+        env:
+          TRAIN_STEPS: ${{ inputs.steps || '1000' }}
         run: |
+          RESUME_ARGS=()
+          if [ -f artifacts/g1/g1-latest.pt ] && [ -f artifacts/g1/g1-tokenizer.json ]; then
+            RESUME_ARGS=(--resume artifacts/g1/g1-latest.pt)
+          fi
           python train.py \
             --profile g1 \
             --corpus data/oasst1/train.txt \
             --validation-corpus data/oasst1/validation.txt \
             --out artifacts/g1 \
-            --steps 100 \
-            --batch-size 1 \
+            --steps "$TRAIN_STEPS" \
+            --batch-size 2 \
             --context-length 256 \
-            --eval-every 25 \
+            --eval-every 50 \
             --eval-batches 2 \
-            --save-every 100
+            --save-every 100 \
+            "${RESUME_ARGS[@]}"
 
       - name: Upload G1 checkpoint and tokenizer
         uses: actions/upload-artifact@v4
