@@ -1,6 +1,11 @@
 name: SUBA BURMALDEC AI V1 training
 
 on:
+  push:
+    branches:
+      - suba-ai-research
+    paths:
+      - ".github/workflows/suba-ai-v1-training.yml"
   workflow_dispatch:
     inputs:
       steps:
@@ -69,9 +74,9 @@ jobs:
             --corpus data/oasst1/train.txt \
             --validation-corpus data/oasst1/validation.txt \
             --out artifacts/v1 \
-            --steps "${{ inputs.steps }}" \
+            --steps "${{ inputs.steps || '1000' }}" \
             --batch-size 1 \
-            --context-length "${{ inputs.context_length }}" \
+            --context-length "${{ inputs.context_length || '512' }}" \
             --eval-every 100 \
             --eval-batches 2 \
             --save-every 250 \
