@@ -2,3 +2,4 @@ torch>=2.3
 tokenizers>=0.19
 onnx>=1.16
 datasets>=2.19
+onnxscript>=0.3
