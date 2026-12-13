@@ -20,7 +20,7 @@
       "priority": "low memory and responsive inference"
     },
     "v1": {
-      "display_name": "SUBA BURMALDEC V1",
+      "display_name": "SUBA BURMALDEC AI V1",
       "purpose": "standard conversational model",
       "parameters_approx": 106999296,
       "layers": 14,
