@@ -13,8 +13,8 @@
 - [x] Filter OASST1 and split by root conversation into train/validation files.
 - [ ] Run the full preparation job and inspect counts, duplicates, and sample quality.
 - [x] Add deterministic tokenizer training from the training split only; save tokenizer with checkpoints.
-- [ ] Train G1 and measure validation loss and sample quality.
-- [ ] Train V1 only after G1's pipeline is stable.
+- [ ] Train SUBA BURMALDEC AI G1 and measure validation loss and sample quality.
+- [ ] Train SUBA BURMALDEC AI V1 only after G1's pipeline is stable.
 - [ ] Record checkpoints, configuration, and evaluation results.
 
 ## Phase 3 — instruction tuning and evaluation
@@ -33,4 +33,4 @@
 
 ## Release gate
 
-Neither G1 nor V1 is considered ready until there are trained weights, reproducible evaluation results, and a browser test on real hardware. A randomly initialized transformer is not a conversational assistant.
+Neither SUBA BURMALDEC AI G1 nor SUBA BURMALDEC AI V1 is considered ready until there are trained weights, reproducible evaluation results, and a browser test on real hardware. A randomly initialized transformer is not a conversational assistant.
