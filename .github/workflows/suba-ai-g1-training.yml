@@ -71,7 +71,7 @@ jobs:
         working-directory: suba-ai-lab
         shell: bash
         env:
-          TRAIN_STEPS: ${{ inputs.steps || '1000' }}
+          TRAIN_STEPS: ${{ inputs.steps || '3000' }}
         run: |
           RESUME_ARGS=()
           if [ -f artifacts/g1/g1-latest.pt ] && [ -f artifacts/g1/g1-tokenizer.json ]; then
@@ -85,9 +85,9 @@ jobs:
             --steps "$TRAIN_STEPS" \
             --batch-size 2 \
             --context-length 256 \
-            --eval-every 50 \
-            --eval-batches 2 \
-            --save-every 100 \
+            --eval-every 250 \
+            --eval-batches 4 \
+            --save-every 250 \
             "${RESUME_ARGS[@]}"
 
 
