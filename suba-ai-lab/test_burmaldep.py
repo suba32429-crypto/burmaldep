@@ -23,9 +23,6 @@ class PageParser(HTMLParser):
         if tag == "script":
             self.in_script = True
             self.current = []
-            src = attrs.get("src")
-            if src:
-                self.local_refs.append(src)
         for key in ("src", "href"):
             value = attrs.get(key, "")
             if value and not value.startswith(("http://", "https://", "data:", "blob:", "#", "javascript:", "mailto:")):
