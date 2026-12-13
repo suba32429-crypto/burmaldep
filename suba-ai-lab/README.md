@@ -37,4 +37,4 @@ A 60–90 minute coding session can establish the project, implement and test an
 
 ## Current status
 
-Research workspace created on branch `suba-ai-research`. Architecture and training pipeline are the next implementation steps. No trained weights are included yet, so neither version is ready for real conversation.
+Research workspace created on branch `suba-ai-research`. The original transformer architecture, G1/V1 configurations, from-scratch training script, validation/sample evaluator, dataset guidance, and architecture smoke tests are now in place. A local forward/backward smoke check on reduced test configurations passed. No trained weights or licensed training corpus are included yet, so neither version is ready for real conversation.
