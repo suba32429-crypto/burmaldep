@@ -1,0 +1,45 @@
+name: SUBA AI dataset preparation
+
+on:
+  push:
+    branches:
+      - suba-ai-research
+    paths:
+      - "suba-ai-lab/prepare_oasst1.py"
+      - "suba-ai-lab/DATASET_SOURCES.md"
+      - ".github/workflows/suba-ai-data.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: suba-ai-research
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dataset tooling
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "datasets>=2.19"
+      - name: Download and prepare public OASST1 data
+        working-directory: suba-ai-lab
+        run: |
+          python prepare_oasst1.py --out data/oasst1 --languages ru en
+      - name: Upload prepared dataset and manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: suba-oasst1-ru-en
+          path: |
+            suba-ai-lab/data/oasst1/train.txt
+            suba-ai-lab/data/oasst1/validation.txt
+            suba-ai-lab/data/oasst1/manifest.json
+          if-no-files-found: error
+          retention-days: 14
