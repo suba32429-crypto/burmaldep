@@ -9,9 +9,9 @@ on:
   workflow_dispatch:
     inputs:
       steps:
-        description: Total training steps (checkpoint resume supported)
+        description: Total training steps (resume supported)
         required: true
-        default: "1000"
+        default: "2000"
       context_length:
         description: Context length for the hosted CPU runner
         required: true
@@ -54,19 +54,25 @@ jobs:
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
           python -m pip install "tokenizers>=0.19"
 
-      - name: Restore latest V1 checkpoint when available
+      - name: Restore previous V1 checkpoint
         uses: actions/download-artifact@v4
         continue-on-error: true
         with:
           name: suba-burmaldec-ai-v1-checkpoint
+          repository: ${{ github.repository }}
+          run-id: 49168149010
+          github-token: ${{ secrets.GITHUB_TOKEN }}
           path: suba-ai-lab/artifacts/v1
 
-      - name: Train SUBA BURMALDEC AI V1
+      - name: Continue training SUBA BURMALDEC AI V1
         working-directory: suba-ai-lab
         shell: bash
+        env:
+          TRAIN_STEPS: ${{ inputs.steps || '2000' }}
+          CONTEXT_LENGTH: ${{ inputs.context_length || '512' }}
         run: |
           RESUME_ARGS=()
-          if [ -f artifacts/v1/v1-latest.pt ]; then
+          if [ -f artifacts/v1/v1-latest.pt ] && [ -f artifacts/v1/v1-tokenizer.json ]; then
             RESUME_ARGS=(--resume artifacts/v1/v1-latest.pt)
           fi
           python train.py \
@@ -74,9 +80,9 @@ jobs:
             --corpus data/oasst1/train.txt \
             --validation-corpus data/oasst1/validation.txt \
             --out artifacts/v1 \
-            --steps "1000" \
+            --steps "$TRAIN_STEPS" \
             --batch-size 1 \
-            --context-length "512" \
+            --context-length "$CONTEXT_LENGTH" \
             --eval-every 100 \
             --eval-batches 2 \
             --save-every 250 \
