@@ -1,0 +1,34 @@
+{
+  "project": "SUBA BURMALDEC AI",
+  "format_version": 1,
+  "tokenizer": {
+    "type": "byte_fallback_bpe",
+    "vocab_size_target": 8192,
+    "special_tokens": ["<pad>", "<bos>", "<eos>", "<user>", "<assistant>", "<system>"]
+  },
+  "profiles": {
+    "g1": {
+      "display_name": "SUBA BURMALDEC AI G1",
+      "purpose": "lightweight conversational model",
+      "parameters_target": 30000000,
+      "layers": 6,
+      "hidden_size": 512,
+      "attention_heads": 8,
+      "context_tokens": 1024,
+      "max_generation_tokens": 256,
+      "priority": "low memory and responsive inference"
+    },
+    "v1": {
+      "display_name": "SUBA BURMALDEC V1",
+      "purpose": "standard conversational model",
+      "parameters_target": 100000000,
+      "layers": 10,
+      "hidden_size": 640,
+      "attention_heads": 10,
+      "context_tokens": 2048,
+      "max_generation_tokens": 512,
+      "priority": "better language quality and reasoning than G1"
+    }
+  },
+  "deferred_profiles": ["maximum"]
+}
