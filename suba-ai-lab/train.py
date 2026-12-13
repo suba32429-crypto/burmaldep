@@ -84,7 +84,8 @@ def main() -> None:
     )
     parser.add_argument("--out", type=Path, default=Path("artifacts"))
     parser.add_argument("--steps", type=int, default=10000, help="Total target step, including resumed steps")
-    parser.add_argument("--batch-size", type=int, default=4)
+    parser.add_argument("--batch-size", type=int, default=None)
+    parser.add_argument("--context-length", type=int, help="Optional shorter context for limited-memory hardware")
     parser.add_argument("--learning-rate", type=float, default=3e-4)
     parser.add_argument("--save-every", type=int, default=500)
     parser.add_argument("--eval-every", type=int, default=100)
@@ -92,6 +93,7 @@ def main() -> None:
     parser.add_argument("--resume", type=Path, help="Resume from a saved checkpoint")
     args = parser.parse_args()
 
+    args.batch_size = args.batch_size or (1 if args.profile == "v1" else 2)
     if min(args.steps, args.batch_size, args.save_every, args.eval_every, args.eval_batches) < 1:
         raise ValueError("steps, batch-size, save-every, eval-every and eval-batches must be positive")
     if not args.corpus.is_file():
@@ -115,7 +117,10 @@ def main() -> None:
         tokenizer = train_tokenizer(args.corpus, tokenizer_path, base_config.vocab_size)
 
     actual_vocab_size = tokenizer.get_vocab_size()
-    config = replace(base_config, vocab_size=actual_vocab_size)
+    context_size = args.context_length or base_config.context_size
+    if context_size < 32 or context_size > base_config.context_size:
+        raise ValueError(f"context-length must be between 32 and {base_config.context_size}")
+    config = replace(base_config, vocab_size=actual_vocab_size, context_size=context_size)
     train_ids = encode_corpus(args.corpus, tokenizer, "Training")
     validation_ids = encode_corpus(validation_path, tokenizer, "Validation")
     if max(train_ids.max().item(), validation_ids.max().item()) >= config.vocab_size:
@@ -167,6 +172,20 @@ def main() -> None:
                 device, args.eval_batches,
             )
             print(f"step={step} validation_loss={validation_loss:.4f} perplexity={perplexity:.2f}")
+            if validation_loss < best_validation:
+                best_validation = validation_loss
+                best_checkpoint = {
+                    "profile": args.profile,
+                    "config": config.__dict__,
+                    "model_state": model.state_dict(),
+                    "optimizer_state": optimizer.state_dict(),
+                    "step": step,
+                    "train_loss": float(loss.item()),
+                    "best_validation_loss": best_validation,
+                }
+                best_path = args.out / f"{args.profile}-best.pt"
+                torch.save(best_checkpoint, best_path)
+                print(f"new_best_validation={best_validation:.4f} saved={best_path}")
 
         if step % args.save_every == 0 or step == args.steps:
             checkpoint = {
@@ -183,21 +202,7 @@ def main() -> None:
             torch.save(checkpoint, args.out / f"{args.profile}-latest.pt")
             print(f"saved={path}")
 
-        if validation_loss is not None and validation_loss < best_validation:
-            best_validation = validation_loss
-            checkpoint = {
-                "profile": args.profile,
-                "config": config.__dict__,
-                "model_state": model.state_dict(),
-                "optimizer_state": optimizer.state_dict(),
-                "step": step,
-                "train_loss": float(loss.item()),
-                "best_validation_loss": best_validation,
-            }
-            best_path = args.out / f"{args.profile}-best.pt"
-            torch.save(checkpoint, best_path)
-            print(f"new_best_validation={best_validation:.4f} saved={best_path}")
-
+    
     metadata = {
         "profile": args.profile,
         "parameter_count": model.parameter_count(),
