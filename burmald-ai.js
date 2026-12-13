@@ -207,13 +207,13 @@ async function sendMessage(extra){
   renderAll();setStatus('Суба Бурмалдец ИИ думает…');
   var history=c.messages.slice(0,-1).filter(function(m){return m&&(m.role==='user'||m.role==='assistant')&&typeof m.content==='string'&&m.content.trim()&&!m.content.startsWith('Не удалось получить ответ:')});
   while(history.length&&history[history.length-1].role!=='assistant')history.pop();
-  var msgs=[{role:'system',content:systemPrompt(mode)}].concat(history.slice(-4).map(function(m){return {role:m.role,content:m.content.slice(0,1800)}}),[{role:'user',content:text.slice(0,2200)}]);
+  var msgs=[{role:'system',content:systemPrompt(mode)}].concat(history.slice(-2).map(function(m){return {role:m.role,content:m.content.slice(0,1000)}}),[{role:'user',content:text.slice(0,2200)}]);
   var box=document.getElementById('bdMessages');
   thinking=document.createElement('article');thinking.className='bd-msg assistant';
   var who=document.createElement('div');who.className='bd-who';who.textContent='Суба Бурмалдец ИИ';
   var body=document.createElement('div');body.textContent='Думаю…';
   thinking.appendChild(who);thinking.appendChild(body);box.appendChild(thinking);box.scrollTop=box.scrollHeight;
-  var generationPromise=engine.chat.completions.create({messages:msgs,stream:false,temperature:mode==='code'?0.25:0.72,max_tokens:settings.tier==='normal'?512:256});
+  var generationPromise=engine.chat.completions.create({messages:msgs,stream:false,temperature:mode==='code'?0.25:0.65,max_tokens:mode==='code'?384:(settings.tier==='normal'?192:96)});
   var generationTimer;
   var result=await Promise.race([generationPromise,new Promise(function(_,reject){generationTimer=setTimeout(function(){try{if(engine&&engine.interruptGenerate)engine.interruptGenerate()}catch(e){}reject(new Error('Генерация остановлена: превышено ограничение в 120 секунд. Попробуй более короткий запрос или лёгкий режим.'))},120000)})]).finally(function(){clearTimeout(generationTimer)});
   var content=result&&result.choices&&result.choices[0]&&result.choices[0].message&&result.choices[0].message.content;
