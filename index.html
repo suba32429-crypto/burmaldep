@@ -1358,8 +1358,8 @@ async function tradeAction(id,action){
  catch(e){notify(e.message||'Не удалось выполнить действие');await refreshTrades().catch(()=>{})}
 }
 async function refreshTrades(){
- if(!currentPlayer)return;
  const root=$('tradesList');if(!root)return;
+ if(!currentPlayer){root.innerHTML='<div class="feedEmpty">Чтобы пользоваться обменами, войди в аккаунт Burmaldep.</div>';return}
  try{
   const data=await apiRequest('trades'),trades=data.trades||[];
   const previous=tradeKnownStatuses;
