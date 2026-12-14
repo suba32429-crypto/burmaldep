@@ -1255,12 +1255,13 @@ async function authenticate(mode){
   notify(mode==='register'?'Аккаунт создан!':'Ты вошёл в аккаунт');
   await loadAccountBalance(mode==='register');
   if(mode==='register')await syncAccountInventory();else await loadAccountInventory();
+  await refreshTrades();
   await refreshSharedData();
  }catch(e){$('authHint').textContent=e.message;}
 }
 async function loadCurrentPlayer(){
  if(!apiToken()){updateAccountUI();return}
- try{const data=await apiRequest('me');currentPlayer=data.user;applyMultiItemUpgradeSetting(data.user.multi_item_upgrade_enabled);updateAccountUI();await syncOptimizedMode();renderMissionProgress();await loadAccountBalance(false);await loadAccountInventory();await refreshSharedData();await pingPresence();}
+ try{const data=await apiRequest('me');currentPlayer=data.user;applyMultiItemUpgradeSetting(data.user.multi_item_upgrade_enabled);updateAccountUI();await syncOptimizedMode();renderMissionProgress();await loadAccountBalance(false);await loadAccountInventory();await refreshTrades();await refreshSharedData();await pingPresence();}
  catch(e){
   if(e.status===401){localStorage.removeItem(AUTH_KEY);currentPlayer=null;}
   updateAccountUI();
