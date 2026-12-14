@@ -320,3 +320,4 @@ document.addEventListener('keydown',function(e){if(e.key!=='Escape'||!opened)ret
 if(!settings.saveChats&&chats.length){chats=[];activeId=null}
 renderAll();persist();
 })();
+// Deployment refresh: publish the latest D1 prompt, context selection, and sampling fixes.
