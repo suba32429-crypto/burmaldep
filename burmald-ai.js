@@ -246,7 +246,18 @@ async function sendMessage(extra){
   renderAll();setStatus('Суба Бурмалдец ИИ думает…');
   var history=c.messages.slice(0,-1).filter(function(m){return m&&(m.role==='user'||m.role==='assistant')&&typeof m.content==='string'&&m.content.trim()&&!m.content.startsWith('Не удалось получить ответ:')});
   while(history.length&&history[history.length-1].role!=='assistant')history.pop();
-  var msgs=[{role:'system',content:systemPrompt(mode)}].concat(history.slice(-9).map(function(m){return {role:m.role,content:m.content}}),[{role:'user',content:text}]);
+  var contextBudget=9000,contextUsed=0,contextMessages=[];
+   for(var hi=history.length-1;hi>=0;hi--){
+    var hm=history[hi],hc=hm.content||'';
+    if(contextUsed+hc.length>contextBudget){
+     var remaining=contextBudget-contextUsed;
+     if(remaining>240)contextMessages.unshift({role:hm.role,content:hc.slice(-remaining)});
+     break;
+    }
+    contextMessages.unshift({role:hm.role,content:hc});
+    contextUsed+=hc.length;
+   }
+   var msgs=[{role:'system',content:systemPrompt(mode)}].concat(contextMessages,[{role:'user',content:text}]);
   var box=document.getElementById('bdMessages');
   thinking=document.createElement('article');thinking.className='bd-msg assistant';
   var who=document.createElement('div');who.className='bd-who';who.textContent='Суба Бурмалдец ИИ';
