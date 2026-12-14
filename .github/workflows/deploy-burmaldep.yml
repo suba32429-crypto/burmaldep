@@ -1,0 +1,36 @@
+name: Deploy Burmaldep to Cloudflare
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'burmald-ai.js'
+      - 'sw.js'
+      - 'index.html'
+      - 'wrangler.jsonc'
+      - 'manifest.webmanifest'
+      - 'app-icon.svg'
+      - 'offline.html'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: burmaldep-production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout production source
+        uses: actions/checkout@v4
+
+      - name: Deploy static assets and Worker configuration
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy --config wrangler.jsonc
