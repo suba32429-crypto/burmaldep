@@ -1311,6 +1311,7 @@ $('tradeCreateClose').addEventListener('click',()=>$('tradeCreateModal').classLi
 $('tradeCreateSubmit').addEventListener('click',submitTradeOffer);
 $('tradesRefresh').addEventListener('click',refreshTrades);
 document.querySelector('[data-page="trades"]')?.addEventListener('click',()=>{refreshTrades();if(tradeRefreshTimer)clearInterval(tradeRefreshTimer);tradeRefreshTimer=setInterval(()=>{if($('page-trades')?.classList.contains('active'))refreshTrades();else{clearInterval(tradeRefreshTimer);tradeRefreshTimer=null}},1500)});
+document.querySelector('#mobileBottomNav [data-mobile-page="trades"]')?.addEventListener('click',()=>{refreshTrades();if(tradeRefreshTimer)clearInterval(tradeRefreshTimer);tradeRefreshTimer=setInterval(()=>{if($('page-trades')?.classList.contains('active'))refreshTrades();else{clearInterval(tradeRefreshTimer);tradeRefreshTimer=null}},1500)});
 
 function tradePickHtml(items,side){
  if(!items.length)return '<div class="feedEmpty">Нет доступных предметов.</div>';
