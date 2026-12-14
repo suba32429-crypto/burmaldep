@@ -246,7 +246,7 @@ async function sendMessage(extra){
   renderAll();setStatus('Суба Бурмалдец ИИ думает…');
   var history=c.messages.slice(0,-1).filter(function(m){return m&&(m.role==='user'||m.role==='assistant')&&typeof m.content==='string'&&m.content.trim()&&!m.content.startsWith('Не удалось получить ответ:')});
   while(history.length&&history[history.length-1].role!=='assistant')history.pop();
-  var msgs=[{role:'system',content:systemPrompt(mode)}].concat(history.slice(-99).map(function(m){return {role:m.role,content:m.content}}),[{role:'user',content:text}]);
+  var msgs=[{role:'system',content:systemPrompt(mode)}].concat(history.slice(-9).map(function(m){return {role:m.role,content:m.content}}),[{role:'user',content:text}]);
   var box=document.getElementById('bdMessages');
   thinking=document.createElement('article');thinking.className='bd-msg assistant';
   var who=document.createElement('div');who.className='bd-who';who.textContent='Суба Бурмалдец ИИ';
