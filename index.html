@@ -815,14 +815,14 @@ body .reelShell:has(.reelLanes.multi) .pointer{display:none}
   <div class="upgradeCatalogPreview" id="upgradeCatalogPreview"><span>Выбери предмет в каталоге</span></div>
  </section>
 </div></section><section class="page" id="page-daily"><div class="pagePanel"><div class="pageHead"><div><h1>Ежедневная награда</h1><small id="dailyInfo"></small></div><button class="btnSm" id="dailyClaim">Забрать</button></div><div class="dailyRow" id="dailyRow"></div><div class="finePrint" style="text-align:left">Заходи каждый день: награда растёт до 7-го дня и потом начинается заново. Пропустишь день, и серия сбросится. Только виртуальные БК.</div></div></section>
-<section class="page" id="page-stats"><div class="pagePanel"><div class="pageHead"><div><h1>Статистика</h1><small>Считается с момента, когда эта функция появилась, и хранится в браузере</small></div><button class="btnGhost" id="statsReset">Сбросить</button></div><div class="statGrid" id="statGrid"></div><div class="chartBox"><div class="sectionHead" style="margin:0 0 6px"><h2 style="font-size:14px">Баланс</h2><small id="chartNote" style="color:var(--muted)"></small></div><div id="chartHost"></div></div></div></section>
+<section class="page" id="page-stats"><div class="pagePanel"><div class="pageHead"><div><h1>Статистика</h1><small>Твоя игровая статистика за всё время</small></div><button class="btnGhost" id="statsReset">Сбросить</button></div><div class="statGrid" id="statGrid"></div><div class="chartBox"><div class="sectionHead" style="margin:0 0 6px"><h2 style="font-size:14px">Баланс</h2><small id="chartNote" style="color:var(--muted)"></small></div><div id="chartHost"></div></div></div></section>
 <section class="page" id="page-top"><div class="pagePanel"><div class="pageHead"><div><h1>Рейтинг игроков</h1><small>По балансу БК. Нажми на игрока, чтобы открыть профиль</small></div><button class="btnGhost" id="topRefresh">Обновить</button></div><div id="topList"><div class="onlineEmpty">Загрузка…</div></div></div></section>
 <section class="page" id="page-profile"><div class="prof">
 <h1 class="profTitle">ПРОФИЛЬ</h1>
 <div class="profGrid">
  <div class="profCol">
   <div class="pCard"><div class="pHead"><svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7zM12 4.3l6.6 3.7L12 11.7 5.4 8zM5 9.7l6 3.4v7l-6-3.3zm14 0v7l-6 3.3v-7z"/></svg><div><b>ОТКРЫТИЯ</b><small>Кейсы</small></div></div><div class="pNums"><div><i>Открыто</i><strong id="pOpened">0</strong></div><div><i>Боссов</i><strong id="pBosses">0</strong></div></div><div class="pLine">ПОТРАЧЕНО <b id="pSpent">0 БК</b></div></div>
-  <div class="pCard"><div class="pHead"><svg viewBox="0 0 24 24"><path d="M12 3 4 11h4v3h8v-3h4zM12 9l8 8h-4v3H8v-3H4z"/></svg><div><b>СТАТИСТИКА</b><small>Аккаунта</small></div></div><div class="pNums"><div><i>Время в игре</i><strong id="pPlay" style="font-size:20px">0</strong></div><div><i>Предметов</i><strong id="pItemsCount">0</strong></div></div><div class="pLine">ИНВЕНТАРЬ СТОИТ <b id="pInvValue">0 БК</b></div></div>
+  <div class="pCard"><div class="pHead"><svg viewBox="0 0 24 24"><path d="M12 3 4 11h4v3h8v-3h4zM12 9l8 8h-4v3H8v-3H4z"/></svg><div><b>СТАТИСТИКА</b><small>Аккаунта</small></div></div><div class="pNums"><div><i>Время в игре</i><strong id="pPlay" style="font-size:20px">0</strong></div><div><i>Кейсов открыто</i><strong id="pCases">0</strong></div></div><div class="pLine">АПГРЕЙДЕРОВ <b id="pUpSpins">0</b> · ТРЕЙДОВ <b id="pTrades">0</b></div></div>
  </div>
  <div class="profCol">
   <div class="pCard pMain">
@@ -1364,6 +1364,9 @@ async function refreshTrades(){
   const data=await apiRequest('trades'),trades=data.trades||[];
   const previous=tradeKnownStatuses;
   tradeKnownStatuses=new Map(trades.map(t=>[t.id,t.status]));
+  const st=stats();let tradeStatsChanged=false;
+  trades.forEach(t=>{if(t.status==='completed'&&!st.tradeIds.includes(String(t.id))){st.tradeIds.push(String(t.id));st.trades++;tradeStatsChanged=true;}});
+  if(tradeStatsChanged){save();if($('page-stats')?.classList.contains('active'))renderStats();}
   if(trades.some(t=>t.status==='completed'&&previous.get(t.id)!=='completed'))await loadAccountInventory();
   if(!trades.length){root.innerHTML='<div class="feedEmpty">Пока нет предложений обмена.</div>';return}
   root.innerHTML=trades.map(t=>{
@@ -1486,7 +1489,8 @@ function saveCfg(){try{localStorage.setItem(CFG_KEY,JSON.stringify(cfg))}catch(e
 function stats(){
  if(!state.stats||typeof state.stats!=='object')state.stats={};
  const s=state.stats;
- for(const k of ['opened','spent','won','bosses','upW','upL'])if(typeof s[k]!=='number')s[k]=0;
+ for(const k of ['opened','spent','won','bosses','upW','upL','casesOpened','upSpins','trades'])if(typeof s[k]!=='number')s[k]=0;
+ if(!Array.isArray(s.tradeIds))s.tradeIds=[];
  if(!Array.isArray(s.hist))s.hist=[];if(!Array.isArray(s.recent))s.recent=[];if(!s.best)s.best=null;
  return s;
 }
@@ -1499,31 +1503,27 @@ function statTick(){
 const _showResults=showResults;
 showResults=function(winners,cost){
  _showResults(winners,cost);
- try{const s=stats();s.opened+=winners.length;s.spent+=cost;
+ try{const s=stats();s.opened+=winners.length;s.casesOpened+=winners.length;s.spent+=cost;
  winners.forEach(x=>{s.won+=x.value;if(x.boss||/Босс/.test(x.name))s.bosses++;if(!s.best||x.value>s.best.value)s.best={name:x.name,value:x.value,color:x.color};});
  statTick();save();}catch(e){}
 };
 function statUpgrade(win,sourceValue,target){
- const s=stats();if(win){s.upW++;if(!s.best||target.value>s.best.value)s.best={name:target.name,value:target.value,color:target.color}}else s.upL++;save();
+ const s=stats();s.upSpins++;if(win){s.upW++;if(!s.best||target.value>s.best.value)s.best={name:target.name,value:target.value,color:target.color}}else s.upL++;save();
 }
 const _updateBalance=updateBalance;
 updateBalance=function(){_updateBalance();try{statTick()}catch(e){}};
 
 
 function renderStats(){
- const s=stats(),net=s.won-s.spent,ups=s.upW+s.upL;
+ const s=stats(),play=currentPlayer?Number(currentPlayer.total_play_seconds)||0:0;
  const tile=(l,v,c='')=>'<div class="statTile"><small>'+l+'</small><b class="'+c+'">'+v+'</b></div>';
- $('statGrid').innerHTML=tile('Открыто предметов',money(s.opened))+tile('Потрачено',money(s.spent)+' БК')+tile('Выбито на сумму',money(s.won)+' БК')
- +tile('Итог по кейсам',(net>0?'+':'')+money(net)+' БК',net>0?'pos':net<0?'neg':'')
- +tile('Лучший дроп',s.best?'<span style="color:'+s.best.color+'">'+esc(s.best.name)+'</span>':'—')+tile('Боссов выбито',money(s.bosses))
- +tile('Апгрейды',s.upW+' / '+s.upL)+tile('Побед в апгрейде',ups?Math.round(s.upW/ups*100)+'%':'—');
- const h=s.hist;
- if(h.length<2){$('chartHost').innerHTML='<div class="onlineEmpty">Пока мало данных: поиграй немного.</div>';$('chartNote').textContent=''}
- else{const W=600,H=110,mn=Math.min(...h.map(x=>x[1])),mx=Math.max(...h.map(x=>x[1])),sp=(mx-mn)||1;
- const pts=h.map((x,i)=>(i/(h.length-1)*W).toFixed(1)+','+(H-6-(x[1]-mn)/sp*(H-14)).toFixed(1)).join(' ');
- $('chartHost').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><polyline points="'+pts+'" fill="none" stroke="#a64dff" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>';
- $('chartNote').textContent='от '+money(mn)+' до '+money(mx)+' БК'}
-
+ $('statGrid').innerHTML=tile('Время в игре',formatPlaytime(play))
+ +tile('Удачные апгрейды',money(s.upW),'pos')
+ +tile('Неудачные апгрейды',money(s.upL),'neg')
+ +tile('Кейсов открыто',money(s.casesOpened||s.opened))
+ +tile('Прокруток апгрейдера',money(s.upSpins))
+ +tile('Количество трейдов',money(s.trades));
+ $('chartHost').innerHTML='';$('chartNote').textContent='';
 }
 $('statsReset').addEventListener('click',()=>{if(confirm('Сбросить статистику? Баланс и предметы не изменятся.')){state.stats={};save();renderStats()}});
 /* ежедневная награда */
@@ -1640,7 +1640,7 @@ var upgradeCustom=null;
    $('pBalance').textContent=money(state.balance)+' БК';
    $('pOpened').textContent=money(s.opened);$('pBosses').textContent=money(s.bosses);$('pSpent').textContent=money(s.spent)+' БК';
    var inv=state.inventory.reduce(function(a,id){return a+(items[id]?items[id].value:0)},0);
-   $('pPlay').textContent=formatPlaytime(cp.total_play_seconds||0);$('pItemsCount').textContent=state.inventory.length;$('pInvValue').textContent=money(inv)+' БК';
+   $('pPlay').textContent=formatPlaytime(cp.total_play_seconds||0);$('pCases').textContent=money(s.casesOpened||s.opened);$('pUpSpins').textContent=money(s.upSpins);$('pTrades').textContent=money(s.trades);$('pItemsCount').textContent=state.inventory.length;$('pInvValue').textContent=money(inv)+' БК';
    var ups=s.upW+s.upL;$('pUpW').textContent=s.upW;$('pUpL').textContent=s.upL;$('pWinRate').textContent=ups?Math.round(s.upW/ups*100)+'%':'—';
    $('pWon').textContent=money(s.won);var net=s.won-s.spent;$('pNet').textContent=(net>0?'+':'')+money(net);$('pNet').style.color=net>=0?'#4be37f':'#ff7a8c';
    var b=$('pBest');
@@ -1747,5 +1747,32 @@ var upgradeCustom=null;
 </script>
 
 
+<style id="upgrade-layout-cleanup">
+@media(min-width:901px){
+ #page-upgrade .upgradeMain{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-areas:"ps ring ring pt" "mine mine pick pick";gap:12px!important;align-items:stretch}
+ #page-upgrade .upPrevS{grid-area:ps;min-width:0}#page-upgrade .upgradePercentBox{grid-area:ring;min-width:0;display:flex;flex-direction:column;align-items:stretch}
+ #page-upgrade .upgradeTargetBox{grid-area:pt;min-width:0}#page-upgrade .upgradeSources{grid-area:mine;min-width:0}#page-upgrade .upPick{grid-area:pick;min-width:0}
+}
+#page-upgrade .upgradePercentBox .upgradeRing{width:184px;height:184px;max-width:100%;margin:12px auto 14px;flex:none}
+#page-upgrade .upgradePercentBox .upgradePercents{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#page-upgrade .upgradePercentBox .upgradePercents button{height:42px;min-height:42px;font-size:13px}
+#page-upgrade .upgradePercentBox .upgradeDo{width:100%;max-width:none;margin:10px 0 0}
+#page-upgrade .upPrev .upCard,#page-upgrade .upgradeTargetBox .upgradeTargetCard{width:100%;min-width:0;min-height:230px;height:230px;box-sizing:border-box}
+#page-upgrade .upPrev .upCard .upPic,#page-upgrade .upgradeTargetBox .upgradeTargetCard .targetImg{min-width:0;width:100%;height:130px;min-height:130px;flex:0 0 130px}
+#page-upgrade .upPrev .upCard .upPic img,#page-upgrade .upgradeTargetBox .upgradeTargetCard .targetImg img{width:100%;height:100%;max-height:130px;object-fit:contain}
+#page-upgrade .upgradeSourceList{grid-template-columns:repeat(4,minmax(0,1fr));max-height:370px}
+#page-upgrade .upgradeSources .upgradeSourcePick{min-width:0;align-items:flex-start}
+#page-upgrade .upPick .pickGrid{grid-template-columns:repeat(auto-fill,minmax(116px,1fr));max-height:370px}
+#page-upgrade .pickCard{height:138px;min-width:0}
+#page-upgrade .upPick .pickTools{display:grid;grid-template-columns:minmax(120px,1fr) auto auto 70px 70px;gap:7px}
+#page-upgrade .upPick .pickTools input,#page-upgrade .upPick .pickTools select{width:100%;min-width:0}
+@media(max-width:900px){#page-upgrade .upgradeMain{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-areas:"ps pt" "ring ring" "mine mine" "pick pick"!important}#page-upgrade .upgradeSourceList{grid-template-columns:repeat(3,minmax(0,1fr))}#page-upgrade .upPick .pickTools{display:flex}}
+@media(max-width:560px){#page-upgrade .upgradeMain{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"ps" "ring" "pt" "mine" "pick"!important}#page-upgrade .upgradeSourceList{grid-template-columns:repeat(2,minmax(0,1fr))}#page-upgrade .upgradePercentBox .upgradeRing{width:164px;height:164px}#page-upgrade .upgradePercentBox .upgradePercents{grid-template-columns:repeat(4,minmax(0,1fr))}#page-upgrade .upPick .pickTools{display:flex;flex-direction:row}}
+#page-stats .statGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#page-stats .statTile{min-width:0;min-height:104px;padding:17px;background:linear-gradient(145deg,#19152a,#11101b);border:1px solid #392957;border-radius:12px;display:flex;flex-direction:column;justify-content:center;gap:9px}
+#page-stats .statTile small{color:#aaa0bd;font-size:12px;font-weight:800}#page-stats .statTile b{font-size:24px;line-height:1.2;overflow-wrap:anywhere}
+#page-stats .statTile b.pos{color:#4be37f}#page-stats .statTile b.neg{color:#ff7a8c}#page-stats .chartBox{display:none!important}
+@media(max-width:650px){#page-stats .statGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#page-stats .statTile{min-height:88px;padding:12px}#page-stats .statTile b{font-size:19px}}
+</style>
 </body></html>
 <!-- BURMALDEP-ASSET-REFRESH-2026-12-12 -->
