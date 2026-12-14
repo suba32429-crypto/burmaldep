@@ -1774,5 +1774,34 @@ var upgradeCustom=null;
 #page-stats .statTile b.pos{color:#4be37f}#page-stats .statTile b.neg{color:#ff7a8c}#page-stats .chartBox{display:none!important}
 @media(max-width:650px){#page-stats .statGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#page-stats .statTile{min-height:88px;padding:12px}#page-stats .statTile b{font-size:19px}}
 </style>
+
+<style id="upgrade-layout-final-fix">
+@media(min-width:901px){
+ #page-upgrade .upgradeMain{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)!important;
+  grid-template-areas:"ps ring ring pt" "mine mine pick pick"!important;
+  gap:12px!important;align-items:stretch!important
+ }
+ #page-upgrade .upPrevS,#page-upgrade .upgradePercentBox,#page-upgrade .upgradeTargetBox,
+ #page-upgrade .upgradeSources,#page-upgrade .upPick{min-width:0!important;width:100%;box-sizing:border-box}
+}
+#page-upgrade .upgradePercentBox .upgradeRing{
+ width:184px!important;height:184px!important;max-width:100%!important;
+ margin:10px auto 12px!important;flex:0 0 184px!important
+}
+#page-upgrade .upgradePercentBox{display:flex!important;flex-direction:column!important;justify-content:flex-start!important}
+#page-upgrade .upgradePercentBox .upgradePercents{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+#page-upgrade .upgradePercentBox .upgradeDo{width:100%!important;margin:10px 0 0!important;box-sizing:border-box}
+#page-upgrade .upPrev .upCard,#page-upgrade .upgradeTargetBox .upgradeTargetCard{width:100%!important;max-width:100%!important;box-sizing:border-box}
+#page-upgrade .upPick .pickGrid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))!important;align-content:start}
+#page-upgrade .pickCard{min-width:0!important;width:100%!important;box-sizing:border-box}
+@media(max-width:900px){
+ #page-upgrade .upgradePercentBox .upgradeRing{width:176px!important;height:176px!important;flex-basis:176px!important}
+}
+@media(max-width:560px){
+ #page-upgrade .upgradePercentBox .upgradeRing{width:160px!important;height:160px!important;flex-basis:160px!important}
+}
+</style>
+
 </body></html>
 <!-- BURMALDEP-ASSET-REFRESH-2026-12-12 -->
