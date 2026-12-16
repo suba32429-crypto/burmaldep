@@ -2366,3 +2366,38 @@ var upgradeCustom=null;
  #page-upgrade .upPrev .upCard strong{top:34px!important;left:8px!important}
 }
 </style>
+
+
+<style id="upgrade-source-card-final-layout">
+/* Left-align the rarity and price inside the source card and let the photo fill the card. */
+#page-upgrade .upPrev .upCard{
+ position:relative!important;
+ text-align:left!important;
+}
+#page-upgrade .upPrev .upCard small,
+#page-upgrade .upPrev .upCard strong{
+ left:12px!important;
+ right:auto!important;
+ text-align:left!important;
+ align-self:flex-start!important;
+}
+#page-upgrade .upPrev .upCard small{top:12px!important}
+#page-upgrade .upPrev .upCard strong{top:40px!important}
+#page-upgrade .upPrev .upCard .upPic{
+ inset:0!important;
+ width:100%!important;
+ height:100%!important;
+}
+#page-upgrade .upPrev .upCard .upPic img{
+ width:100%!important;
+ height:100%!important;
+ max-width:none!important;
+ max-height:none!important;
+ object-fit:cover!important;
+ object-position:center!important;
+}
+@media(max-width:560px){
+ #page-upgrade .upPrev .upCard small{top:10px!important;left:10px!important}
+ #page-upgrade .upPrev .upCard strong{top:37px!important;left:10px!important}
+}
+</style>
