@@ -1984,6 +1984,36 @@ var upgradeCustom=null;
 #page-upgrade #upgradeRing .upgradeRingCenter{position:absolute!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important}
 #page-upgrade #upgradeRing .upgradePointerOrbit{position:absolute!important;inset:0!important;pointer-events:none!important}
 </style>
+
+<style id="upgrader-left-side-match-right">
+/* Left selected-item preview: same image layer, rarity frame, gradient and text hierarchy as the target card. */
+#page-upgrade .upPrev .upCard{position:relative!important;display:flex!important;flex-direction:column!important;justify-content:flex-end!important;align-items:stretch!important;min-height:290px!important;height:100%!important;padding:0!important;gap:5px!important;overflow:hidden!important;text-align:center!important;border:2px solid var(--rarity,#9b6bff)!important;border-bottom:4px solid var(--rarity,#9b6bff)!important;border-radius:12px!important;background:#100d1b!important}
+#page-upgrade .upPrev .upCard .upPic{position:absolute!important;inset:0!important;z-index:0!important;display:block!important;width:100%!important;height:100%!important;min-height:0!important;flex:none!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;overflow:hidden!important}
+#page-upgrade .upPrev .upCard .upPic img{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center!important}
+#page-upgrade .upPrev .upCard:after{content:"";position:absolute!important;inset:35% 0 0!important;z-index:1!important;pointer-events:none!important;background:linear-gradient(180deg,transparent 0%,rgba(9,8,16,.22) 35%,rgba(8,7,14,.96) 100%)!important}
+#page-upgrade .upPrev .upCard .upCardInfo{position:relative!important;z-index:2!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-end!important;gap:0!important;width:100%!important;margin:0!important;padding:0 10px 12px!important;box-sizing:border-box!important;text-align:center!important}
+#page-upgrade .upPrev .upCard .upCardInfo b{display:block!important;width:100%!important;margin:0!important;padding:0!important;color:#fff!important;font-size:16px!important;line-height:1.25!important;text-shadow:0 2px 6px #000!important;overflow-wrap:anywhere!important}
+#page-upgrade .upPrev .upCard .upCardInfo small{display:block!important;align-self:center!important;width:max-content!important;max-width:calc(100% - 20px)!important;margin:0 0 7px!important;padding:4px 9px!important;border:1px solid var(--rarity,#9b6bff)!important;border-radius:999px!important;background:rgba(10,8,18,.78)!important;color:var(--rarity,#c7a5ff)!important;font-size:12px!important;font-weight:900!important}
+#page-upgrade .upPrev .upCard .upCardInfo strong{display:block!important;width:100%!important;margin:7px 0 0!important;padding:0!important;color:#ffb34f!important;font-size:19px!important;font-weight:1000!important;text-shadow:0 2px 6px #000!important}
+#page-upgrade .upPrev .upCard .upMulti{position:relative!important;z-index:2!important;display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:100%!important}
+#page-upgrade .upPrev .upCard .upMulti img{width:30%!important;height:auto!important;max-height:70%!important;object-fit:contain!important}
+
+/* Inventory source choices: use the same large-artwork card language as the target side. */
+#page-upgrade .upgradeSourceList{grid-template-columns:repeat(auto-fill,minmax(125px,1fr))!important;gap:10px!important}
+#page-upgrade .upgradeSourcePick{position:relative!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-end!important;min-width:0!important;height:158px!important;min-height:158px!important;padding:0!important;overflow:hidden!important;text-align:center!important;border:1px solid var(--rarity,#9b6bff)!important;border-bottom:3px solid var(--rarity,#9b6bff)!important;border-radius:9px!important;background:#100d1b!important}
+#page-upgrade .upgradeSourcePick .upImg{position:absolute!important;inset:0!important;z-index:0!important;display:block!important;width:100%!important;height:100%!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;overflow:hidden!important}
+#page-upgrade .upgradeSourcePick .upImg img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important}
+#page-upgrade .upgradeSourcePick:after{content:"";position:absolute!important;inset:35% 0 0!important;z-index:1!important;pointer-events:none!important;background:linear-gradient(180deg,transparent,rgba(8,7,14,.96))!important}
+#page-upgrade .upgradeSourcePick .upInfo{position:relative!important;z-index:2!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-end!important;gap:3px!important;width:100%!important;min-width:0!important;padding:7px 6px 8px!important;box-sizing:border-box!important;text-align:center!important}
+#page-upgrade .upgradeSourcePick .upInfo b{display:block!important;width:100%!important;margin:0!important;color:#fff!important;font-size:11px!important;line-height:1.2!important;text-shadow:0 2px 6px #000!important;overflow-wrap:anywhere!important}
+#page-upgrade .upgradeSourcePick .upInfo small{display:block!important;width:max-content!important;max-width:100%!important;margin:0 0 2px!important;padding:2px 6px!important;border:1px solid var(--rarity,#9b6bff)!important;border-radius:999px!important;background:#090812c9!important;color:var(--rarity,#c7a5ff)!important;font-size:9px!important;font-weight:900!important}
+#page-upgrade .upgradeSourcePick .upInfo em{display:block!important;margin:2px 0 0!important;color:#ffb34f!important;font-size:12px!important;font-style:normal!important;font-weight:1000!important;text-shadow:0 2px 6px #000!important}
+#page-upgrade .upgradeSourcePick.selected{border-color:#46e07a!important;box-shadow:0 0 0 2px #46e07a inset,0 0 16px #46e07a55!important}
+#page-upgrade .upgradeSourcePick.protected{opacity:.55!important}
+@media(max-width:900px){#page-upgrade .upPrev .upCard{min-height:250px!important}#page-upgrade .upgradeSourceList{grid-template-columns:repeat(auto-fill,minmax(115px,1fr))!important}}
+@media(max-width:560px){#page-upgrade .upPrev .upCard{min-height:230px!important}#page-upgrade .upgradeSourcePick{height:148px!important;min-height:148px!important}}
+</style>
+
 </body></html>
 <!-- BURMALDEP-ASSET-REFRESH-2026-12-12 -->
 
