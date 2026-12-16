@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "burmaldep",
+  "account_id": "b31024cecb6b3cec78f9d89c9384f551",
   "compatibility_date": "2026-12-08",
   "observability": { "enabled": true },
   "assets": {
