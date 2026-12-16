@@ -1111,19 +1111,31 @@ $('goInventory').addEventListener('click',()=>switchPage('inventory'));
 const _dropCache={};
 function dropPlan(caseId){
  if(_dropCache[caseId])return _dropCache[caseId];
- const pool=getDropPool(caseId),P=cases[caseId].price,base=[1,.25,.06,.015,.004];
- const groups=rarities.slice(0,5).map((r,k)=>{const l=pool.filter(x=>x.rarity===r);return {k,items:l,mean:l.length?l.reduce((a,x)=>a+x.value,0)/l.length:0,base:base[k]}}).filter(g=>g.items.length);
- const ev=sc=>{let w=0,e=0;for(const g of groups){const x=g.base*Math.pow(sc,g.k);w+=x;e+=x*g.mean}return e/w};
- let lo=0,hi=1e5;const target=1.15*P;
- if(ev(hi)<target)lo=hi;else if(ev(0)>=target)lo=0;else for(let n=0;n<60;n++){const m=(lo+hi)/2;if(ev(m)<target)lo=m;else hi=m}
- const sc=lo;groups.forEach(g=>g.w=g.base*Math.pow(sc,g.k));
- return _dropCache[caseId]={groups,total:groups.reduce((a,g)=>a+g.w,0)};
+ const pool=getDropPool(caseId),price=cases[caseId]?.price||1;
+ const rarityOdds={'Обычный':72,'Редкий':20,'Эпический':6,'Легендарный':1.7,'Секретный':0.3,'Мифический':0.03};
+ const groups=rarities.map(r=>({rarity:r,items:pool.filter(x=>x.rarity===r)})).filter(g=>g.items.length);
+ const entries=[];
+ for(const group of groups){
+  const perItemBase=rarityOdds[group.rarity]||0.01;
+  for(const item of group.items){
+   const ratio=Math.max(0.000001,item.value/price);
+   const distance=Math.log(ratio)/0.9;
+   let priceFit=Math.exp(-0.5*distance*distance);
+   if(ratio>2)priceFit=Math.max(0.015,priceFit);
+   if(ratio<0.5)priceFit=Math.max(0.03,priceFit);
+   entries.push({item,weight:(perItemBase/group.items.length)*priceFit});
+  }
+ }
+ const total=entries.reduce((sum,x)=>sum+x.weight,0);
+ return _dropCache[caseId]={entries,total};
 }
 function drawDrop(caseId){
- const chosenCase=cases[caseId],pool=getDropPool(caseId);if(!pool.length)return null;if(chosenCase?.mythicOnly)return pool[Math.floor(Math.random()*pool.length)];
- const plan=dropPlan(caseId);if(!plan.groups.length||!(plan.total>0))return pool[Math.floor(Math.random()*pool.length)];
- let roll=Math.random()*plan.total,sel=plan.groups[plan.groups.length-1];for(const g of plan.groups){roll-=g.w;if(roll<0){sel=g;break}}
- return sel.items[Math.floor(Math.random()*sel.items.length)];
+ const chosenCase=cases[caseId],pool=getDropPool(caseId);if(!pool.length)return null;
+ if(chosenCase?.mythicOnly)return pool[Math.floor(Math.random()*pool.length)];
+ const plan=dropPlan(caseId);if(!plan.entries.length||!(plan.total>0))return pool[Math.floor(Math.random()*pool.length)];
+ let roll=Math.random()*plan.total;
+ for(const entry of plan.entries){roll-=entry.weight;if(roll<0)return entry.item}
+ return plan.entries[plan.entries.length-1].item;
 }
 function openCaseCore(){
  if(revealing)return;const cost=cases[state.caseId].price*qty;if(state.balance<cost){notify('Недостаточно БК! Нужно '+money(cost)+' БК, у тебя '+money(state.balance)+' БК.');return}
@@ -1131,7 +1143,7 @@ function openCaseCore(){
  const winners=Array.from({length:qty},()=>drawDrop(state.caseId));if(winners.some(x=>!x)){notify('Не удалось собрать предметы для этого кейса.');return}
  state.balance-=cost;save();updateBalance();revealing=true;const lanes=$('reelLanes');lanes.classList.toggle('multi',qty>=5);lanes.classList.toggle('mega',qty>=25);lanes.innerHTML='';const laneNodes=[];
  for(let n=0;n<qty;n++){const lane=document.createElement('div');lane.className='lane';lane.innerHTML='<div class="laneLabel">ПОЛОСА '+(n+1)+' / '+qty+'</div><div class="laneWindow"><div class="laneTrack"></div></div>';const track=lane.querySelector('.laneTrack'),before=Array.from({length:18},()=>reelPool[Math.floor(Math.random()*reelPool.length)]),after=Array.from({length:4},()=>reelPool[Math.floor(Math.random()*reelPool.length)]);track.innerHTML=before.map(x=>reelCard(x)).join('')+reelCard(winners[n],true)+after.map(x=>reelCard(x)).join('');lanes.appendChild(lane);laneNodes.push({lane,track,targetIndex:18})}
- $('openCase').textContent='КЕЙС ОТКРЫВАЕТСЯ…';$('openCase').disabled=true;const spinDuration=fastCaseOpen?90:1850,finishDelay=fastCaseOpen?120:2050;
+ $('openCase').textContent='КЕЙС ОТКРЫВАЕТСЯ…';$('openCase').disabled=true;const spinDuration=fastCaseOpen?90:5000,finishDelay=fastCaseOpen?120:5200;
  if(!fastCaseOpen)requestAnimationFrame(()=>requestAnimationFrame(()=>{for(const lane of laneNodes){const selected=lane.track.querySelector('.reelCard.selected'),win=lane.track.parentElement;lane.track.style.direction='ltr';lane.track.style.flexDirection='row';lane.track.style.transition='none';lane.track.style.transform='translateX(0px)';const offset=selected.offsetLeft+selected.offsetWidth/2-win.clientWidth/2;lane.track.getBoundingClientRect();lane.track.style.transition='transform '+spinDuration+'ms cubic-bezier(.11,.76,.1,1)';lane.track.style.transform='translateX(-'+Math.max(0,offset)+'px)'}}));
  setTimeout(()=>{winners.forEach(x=>{state.inventory.unshift(x.id);state.favoriteSlots.unshift(false)});state.openingCount+=qty;save();renderInventoryPeek();$('caseProgress').textContent='Открыто предметов: '+state.openingCount+' · выпало: '+winners.length;laneNodes.forEach(x=>x.lane.classList.add('winner'));showResults(winners,cost);revealing=false;updateOpenButton()},finishDelay);
 }
@@ -2070,4 +2082,53 @@ var upgradeCustom=null;
 #page-upgrade .upgradePointerOrbit{transform:rotate(0deg);transform-origin:50% 50%!important;transition:none;inset:0!important;z-index:5!important;will-change:transform}
 #page-upgrade .upgradePointerArrow{top:-3px!important;left:calc(50% - 9px)!important}
 @media(max-width:560px){#page-upgrade .upgradeRing{width:190px!important;height:190px!important}}
+
+/* Left selected-item preview: match the clean right target-card composition.
+   Deliberately scoped to the source preview; the right card is untouched. */
+#page-upgrade .upPrev .upCard{
+ display:grid!important;
+ grid-template-columns:112px minmax(0,1fr)!important;
+ grid-template-rows:auto auto auto!important;
+ align-items:center!important;
+ justify-content:stretch!important;
+ gap:5px 12px!important;
+ min-height:150px!important;
+ height:auto!important;
+ padding:10px 12px!important;
+ text-align:left!important;
+ border:1px solid #583b7d!important;
+ border-bottom:3px solid var(--rarity,#555)!important;
+ border-radius:8px!important;
+ box-shadow:none!important;
+}
+#page-upgrade .upPrev .upCard .upPic{
+ grid-column:1!important;grid-row:1 / 4!important;
+ width:112px!important;height:112px!important;min-height:112px!important;
+ min-width:112px!important;flex:none!important;
+ display:grid!important;place-items:center!important;
+ background:#21172d!important;border-radius:7px!important;overflow:hidden!important;
+}
+#page-upgrade .upPrev .upCard .upPic img{
+ width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
+ object-fit:contain!important;
+}
+#page-upgrade .upPrev .upCard small{
+ grid-column:2!important;grid-row:1!important;
+ display:block!important;align-self:end!important;margin:0!important;
+ color:var(--rarity,#b77cff)!important;font-size:11px!important;font-weight:900!important;
+}
+#page-upgrade .upPrev .upCard b{
+ grid-column:2!important;grid-row:2!important;
+ display:block!important;align-self:center!important;min-width:0!important;
+ font-size:14px!important;line-height:1.3!important;overflow-wrap:anywhere!important;
+}
+#page-upgrade .upPrev .upCard strong{
+ grid-column:2!important;grid-row:3!important;
+ display:block!important;align-self:start!important;margin:0!important;
+ color:#ffb04a!important;font-size:16px!important;
+}
+@media(max-width:560px){
+ #page-upgrade .upPrev .upCard{grid-template-columns:96px minmax(0,1fr)!important;min-height:130px!important}
+ #page-upgrade .upPrev .upCard .upPic{width:96px!important;height:96px!important;min-width:96px!important;min-height:96px!important}
+}
 </style>
