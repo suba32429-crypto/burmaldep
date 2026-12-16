@@ -1971,6 +1971,19 @@ var upgradeCustom=null;
 }
 </style>
 
+
+<style id="upgrade-wheel-alignment-repair">
+/* Align the decorative outer rim with the actual SVG track. */
+#page-upgrade #upgradeRing{position:relative!important;display:block!important;box-sizing:border-box!important}
+#page-upgrade #upgradeRing::after{inset:7px!important;border-radius:50%!important;pointer-events:none!important}
+#page-upgrade #upgradeRing>svg{
+ display:block!important;width:100%!important;height:100%!important;
+ transform-box:view-box!important;transform-origin:50% 50%!important;
+ pointer-events:none!important;overflow:visible!important;
+}
+#page-upgrade #upgradeRing .upgradeRingCenter{position:absolute!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important}
+#page-upgrade #upgradeRing .upgradePointerOrbit{position:absolute!important;inset:0!important;pointer-events:none!important}
+</style>
 </body></html>
 <!-- BURMALDEP-ASSET-REFRESH-2026-12-12 -->
 
