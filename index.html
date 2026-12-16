@@ -1984,6 +1984,55 @@ var upgradeCustom=null;
 #page-upgrade #upgradeRing .upgradeRingCenter{position:absolute!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important}
 #page-upgrade #upgradeRing .upgradePointerOrbit{position:absolute!important;inset:0!important;pointer-events:none!important}
 </style>
+
+<style id="restore-right-small-upgrade-cards">
+/* Restore the right-side target selection to its original compact item cards. */
+#page-upgrade .upPick .pickGrid{
+ display:grid!important;
+ grid-template-columns:repeat(auto-fill,minmax(112px,1fr))!important;
+ gap:8px!important;max-height:430px!important;align-content:start!important;
+}
+#page-upgrade .upPick .pickCard{
+ position:relative!important;display:block!important;
+ width:100%!important;height:138px!important;min-height:138px!important;
+ padding:0!important;box-sizing:border-box!important;text-align:left!important;
+ overflow:hidden!important;color:#fff!important;
+ background:linear-gradient(165deg,#1b2030,#12151f)!important;
+ border:0!important;border-bottom:3px solid var(--rarity,#555)!important;
+ border-radius:2px!important;
+}
+#page-upgrade .upPick .pickCard .pi{
+ position:absolute!important;inset:6px 6px 46px!important;
+ display:grid!important;place-items:center!important;
+ width:auto!important;height:auto!important;overflow:hidden!important;
+ border-radius:0!important;background:transparent!important;
+}
+#page-upgrade .upPick .pickCard .pi img{
+ width:100%!important;height:100%!important;object-fit:contain!important;
+}
+#page-upgrade .upPick .pickCard em{
+ position:absolute!important;left:0!important;bottom:36px!important;
+ display:block!important;width:auto!important;max-width:100%!important;
+ padding:1px 7px!important;border-radius:0 3px 0 0!important;
+ background:#ffffff14!important;color:#ffb04a!important;font-size:11px!important;
+}
+#page-upgrade .upPick .pickCard i{
+ position:absolute!important;right:5px!important;top:5px!important;z-index:2!important;
+ font-style:normal!important;font-size:10px!important;font-weight:800!important;
+ color:#4be37f!important;background:#0008!important;padding:1px 5px!important;border-radius:3px!important;
+}
+#page-upgrade .upPick .pickCard .nm{
+ position:absolute!important;left:7px!important;right:5px!important;bottom:5px!important;
+ display:block!important;grid-column:auto!important;grid-row:auto!important;
+ width:auto!important;min-width:0!important;max-height:26px!important;
+ overflow:hidden!important;font-size:10.5px!important;line-height:1.2!important;
+}
+#page-upgrade .upPick .pickCard.sel{
+ border-bottom-color:#46e07a!important;box-shadow:0 0 0 2px #46e07a inset!important;
+}
+@media(max-width:900px){#page-upgrade .upPick .pickGrid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))!important}}
+@media(max-width:560px){#page-upgrade .upPick .pickGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+</style>
 </body></html>
 <!-- BURMALDEP-ASSET-REFRESH-2026-12-12 -->
 
