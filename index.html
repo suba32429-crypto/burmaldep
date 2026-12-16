@@ -1062,7 +1062,7 @@ function performUpgrade(){
  const chance=Math.min(0.92,source.value/target.value*1.5),win=Math.random()<chance,span=chance*360,landingAngle=win?180+(Math.random()-0.5)*span:span/2+Math.random()*(360-span),base=Math.floor(upgradeSpinAngle/360)*360;
  let finishAngle=base+1800+landingAngle;if(finishAngle<=upgradeSpinAngle)finishAngle+=1800;
  const lostName=source.parts.map(x=>x.item.name).join(', '),indices=source.indices.slice().sort((a,b)=>b-a);try{statUpgrade(win,source.value,target)}catch(e){}upgradeSpinning=true;
- const button=$('upgradeDo'),pointer=$('upgradePointerOrbit'),ring=$('upgradeRing').querySelector('svg');ring.style.transformBox='view-box';ring.style.transformOrigin='70px 70px';button.disabled=true;button.textContent='СОХРАНЯЕМ РЕЗУЛЬТАТ…';
+ const button=$('upgradeDo'),pointer=$('upgradePointerOrbit'),ring=$('upgradeRing').querySelector('svg');button.disabled=true;button.textContent='СОХРАНЯЕМ РЕЗУЛЬТАТ…';
  document.querySelectorAll('[data-up-source],[data-up-percent],#upgradeTargetSelect').forEach(control=>{control.disabled=true});
  for(const index of indices){state.inventory.splice(index,1);state.favoriteSlots.splice(index,1)}if(win){state.inventory.unshift(target.id);state.favoriteSlots.unshift(false)}
  upgradeSourceIndexes=[];upgradeTargetId=null;try{localStorage.setItem(UPGRADE_SYNC_KEY,'1')}catch(e){}save();renderInventoryPeek();
@@ -2002,7 +2002,7 @@ var upgradeCustom=null;
 
 <style id="upgrade-symmetric-wheel-v2">
 #page-upgrade .upgradeRing{width:218px!important;height:218px!important}
-#page-upgrade .upgradeRing svg{transform:rotate(-90deg)!important;transform-origin:50% 50%!important;transition:none;will-change:transform}
+#page-upgrade .upgradeRing svg{transform:rotate(-90deg);transform-box:view-box!important;transform-origin:50% 50%!important;transition:none;will-change:transform}
 #page-upgrade .upgradeRing svg.spinning{filter:drop-shadow(0 0 12px #35e77b88)}
 #page-upgrade .upgradeRingArc{stroke-dasharray:376.99!important;stroke-linecap:butt!important;transition:stroke-dashoffset .2s ease,transform .2s ease!important}
 #page-upgrade .upgradePointerOrbit{transform:none!important;transition:none!important;inset:0!important;z-index:5!important}
