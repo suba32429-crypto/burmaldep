@@ -756,6 +756,9 @@ body .reelShell:has(.reelLanes.multi) .pointer{display:none}
 #page-upgrade .upgradeTargetBox .upgradeTargetCard{box-shadow:inset 0 0 38px color-mix(in srgb,var(--rarity,#a64dff) 20%,transparent),0 0 18px color-mix(in srgb,var(--rarity,#a64dff) 18%,transparent)!important}
 @media(max-width:900px){#page-upgrade .upgradeRing{width:158px!important;height:158px!important}}
 @media(max-width:560px){#page-upgrade .upgradePercents{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important}#page-upgrade .upgradePercents button{font-size:12px!important;padding:7px 2px!important}}
+
+/* Restore visible rotation of the upgrade wheel; keep the pointer fixed. */
+#page-upgrade #upgradeRing>svg{transform-box:view-box!important;transform-origin:70px 70px!important;will-change:transform}
 </style>
 </head><body>
 <div class="modeGate" id="modeGate"><div class="modeCard"><h1>Добро пожаловать в Burmaldep</h1><p class="modeLead">Выбери, как хочешь играть. Режим можно будет изменить позже.</p><div class="modeChoices"><button class="modeChoice" id="chooseOffline" type="button"><span class="modeGlyph">◌</span><strong>Офлайн</strong><span>Играй локально без подключения к аккаунту и сетевым функциям.</span></button><button class="modeChoice" id="chooseOnline" type="button"><span class="modeGlyph">◎</span><strong>Сетевой режим</strong><span>Обычная игра, аккаунт и синхронизация инвентаря.</span></button><button class="modeChoice helperChoice" id="chooseOptimized" type="button"><span class="modeGlyph">⚡</span><strong>Оптимизированная сеть</strong><span>Добровольный статус помощника. Без ручной настройки лимитов ресурсов.</span></button></div><p class="modeFine">Режим можно сменить позже. Участие не включается скрытно.</p></div></div>
@@ -1059,13 +1062,13 @@ function performUpgrade(){
  const chance=Math.min(0.92,source.value/target.value*1.5),win=Math.random()<chance,span=chance*360,landingAngle=win?180+(Math.random()-0.5)*span:span/2+Math.random()*(360-span),base=Math.floor(upgradeSpinAngle/360)*360;
  let finishAngle=base+1800+landingAngle;if(finishAngle<=upgradeSpinAngle)finishAngle+=1800;
  const lostName=source.parts.map(x=>x.item.name).join(', '),indices=source.indices.slice().sort((a,b)=>b-a);try{statUpgrade(win,source.value,target)}catch(e){}upgradeSpinning=true;
- const button=$('upgradeDo'),pointer=$('upgradePointerOrbit'),ring=$('upgradeRing').querySelector('svg');button.disabled=true;button.textContent='СОХРАНЯЕМ РЕЗУЛЬТАТ…';
+ const button=$('upgradeDo'),pointer=$('upgradePointerOrbit'),ring=$('upgradeRing').querySelector('svg');ring.style.transformBox='view-box';ring.style.transformOrigin='70px 70px';button.disabled=true;button.textContent='СОХРАНЯЕМ РЕЗУЛЬТАТ…';
  document.querySelectorAll('[data-up-source],[data-up-percent],#upgradeTargetSelect').forEach(control=>{control.disabled=true});
  for(const index of indices){state.inventory.splice(index,1);state.favoriteSlots.splice(index,1)}if(win){state.inventory.unshift(target.id);state.favoriteSlots.unshift(false)}
  upgradeSourceIndexes=[];upgradeTargetId=null;try{localStorage.setItem(UPGRADE_SYNC_KEY,'1')}catch(e){}save();renderInventoryPeek();
  if(currentPlayer){clearTimeout(inventorySyncTimer);syncAccountInventory().then(()=>localStorage.removeItem(UPGRADE_SYNC_KEY)).catch(e=>console.warn('Результат апгрейда сохранён локально; синхронизация повторится при загрузке:',e.message))}
  const finish=()=>{upgradeSpinning=false;ring.classList.remove('spinning');button.textContent='Запустить апгрейд';button.disabled=false;renderUpgrade();if(win&&chance<=0.125&&target.value>1000000){button.disabled=true;playBurmaldepShow(target).then(()=>{notify('МЕГА-ВЫИГРЫШ! '+target.name+' добавлен в инвентарь.');button.disabled=false})}else notify(win?'Выиграл! '+target.name+' добавлен.':'Не повезло: потеряны предметы: '+lostName)};
- if(fastUpgrade){ring.style.transition='none';ring.style.transform='rotate(0deg)';upgradeSpinAngle=0;finish()}else{button.textContent='КОЛЕСО КРУТИТСЯ…';ring.style.transition='none';ring.style.transform='rotate('+upgradeSpinAngle+'deg)';void ring.getBoundingClientRect();ring.style.transition='transform 3.45s cubic-bezier(.08,.72,.12,1)';ring.classList.add('spinning');requestAnimationFrame(()=>requestAnimationFrame(()=>{ring.style.transform='rotate('+finishAngle+'deg)'}));setTimeout(()=>{upgradeSpinAngle=finishAngle;finish()},3500)}
+ if(fastUpgrade){ring.style.transition='none';ring.style.transform='rotate(0deg)';upgradeSpinAngle=0;finish()}else{button.textContent='КОЛЕСО КРУТИТСЯ…';ring.style.transition='none';ring.style.transform='rotate('+upgradeSpinAngle+'deg)';void ring.getBoundingClientRect();ring.style.transition='transform 3.45s cubic-bezier(.08,.72,.12,1)';ring.style.willChange='transform';ring.classList.add('spinning');requestAnimationFrame(()=>requestAnimationFrame(()=>{ring.style.transform='rotate('+finishAngle+'deg)'}));setTimeout(()=>{upgradeSpinAngle=finishAngle;finish()},3500)}
 }
 document.querySelectorAll('[data-up-percent]').forEach(button=>button.addEventListener('click',()=>{if(upgradeSpinning)return;upgradePercent=Number(button.dataset.upPercent);upgradeTargetId=null;renderUpgrade()}));
 
