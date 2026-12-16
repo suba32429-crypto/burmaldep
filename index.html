@@ -767,15 +767,33 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .app{background:transparent!important}
 .left,.right{background:linear-gradient(180deg,rgba(18,15,32,.82),rgba(15,12,25,.86))!important}
 .casePanel,.popular,.inventoryPanel{background:linear-gradient(145deg,rgba(23,19,38,.82),rgba(16,13,26,.86))!important}
-/* Only the selected source card is changed; the target card on the right stays untouched. */
-#page-upgrade .upPrev .upCard{position:relative!important;overflow:hidden}
-#page-upgrade .upPrev .upCard .upPic{background:transparent!important;border:0!important;box-shadow:none!important}
-#page-upgrade .upPrev .upCard .upPic::before,
-#page-upgrade .upPrev .upCard .upPic::after{display:none!important;content:none!important}
-#page-upgrade .upPrev .upCard .upPic img{background:transparent!important;object-fit:contain!important}
-#page-upgrade .upPrev .upCard small{position:absolute!important;top:10px!important;left:11px!important;right:auto!important;z-index:2;margin:0!important;padding:0!important;background:transparent!important;text-align:left!important}
-#page-upgrade .upPrev .upCard strong{position:absolute!important;top:29px!important;left:11px!important;right:auto!important;z-index:2;margin:0!important;padding:0!important;background:transparent!important;text-align:left!important}
-#page-upgrade .upPrev .upCard b{position:relative;z-index:1;margin-top:auto}
+/* Source card mirrors the right target card: image left, all text inside on the right. */
+#page-upgrade .upPrevS .upCard{
+ position:relative!important;display:grid!important;
+ grid-template-columns:clamp(72px,34%,108px) minmax(0,1fr)!important;
+ grid-template-rows:auto auto auto!important;grid-template-areas:"pic rarity" "pic name" "pic price"!important;
+ align-items:center!important;align-content:center!important;justify-content:stretch!important;
+ gap:5px 12px!important;width:100%!important;min-width:0!important;max-width:100%!important;
+ min-height:0!important;height:auto!important;box-sizing:border-box!important;
+ padding:10px!important;overflow:hidden!important;text-align:left!important;
+ border:1px solid #583b7d!important;border-bottom:3px solid var(--rarity,#555)!important;
+ border-radius:8px!important;background:linear-gradient(120deg,#241638,#151020)!important;
+ box-shadow:inset 0 0 38px color-mix(in srgb,var(--rarity,#a64dff) 20%,transparent)!important
+}
+#page-upgrade .upPrevS .upCard .upPic{
+ grid-area:pic!important;position:relative!important;inset:auto!important;
+ display:grid!important;place-items:center!important;width:100%!important;height:auto!important;
+ min-width:0!important;min-height:0!important;aspect-ratio:1!important;flex:none!important;
+ overflow:hidden!important;border:0!important;border-radius:7px!important;background:#21172d!important
+}
+#page-upgrade .upPrevS .upCard .upPic img{
+ display:block!important;width:100%!important;height:100%!important;max-width:100%!important;
+ max-height:100%!important;object-fit:contain!important;background:transparent!important
+}
+#page-upgrade .upPrevS .upCard small{grid-area:rarity!important;position:static!important;display:block!important;min-width:0!important;margin:0!important;padding:0!important;text-align:left!important;color:var(--rarity)!important;font-size:10px!important;font-weight:900!important;overflow-wrap:anywhere!important}
+#page-upgrade .upPrevS .upCard b{grid-area:name!important;position:static!important;display:block!important;min-width:0!important;width:auto!important;margin:0!important;padding:0!important;text-align:left!important;font-size:13px!important;line-height:1.3!important;overflow-wrap:anywhere!important;text-shadow:none!important}
+#page-upgrade .upPrevS .upCard strong{grid-area:price!important;position:static!important;display:block!important;min-width:0!important;margin:0!important;padding:0!important;text-align:left!important;color:#ffb04a!important;font-size:14px!important;overflow-wrap:anywhere!important;text-shadow:none!important}
+#page-upgrade .upPrevS .upCard:after{display:none!important;content:none!important}
 </style>
 </head><body>
 <div class="modeGate" id="modeGate"><div class="modeCard"><h1>Добро пожаловать в Burmaldep</h1><p class="modeLead">Выбери, как хочешь играть. Режим можно будет изменить позже.</p><div class="modeChoices"><button class="modeChoice" id="chooseOffline" type="button"><span class="modeGlyph">◌</span><strong>Офлайн</strong><span>Играй локально без подключения к аккаунту и сетевым функциям.</span></button><button class="modeChoice" id="chooseOnline" type="button"><span class="modeGlyph">◎</span><strong>Сетевой режим</strong><span>Обычная игра, аккаунт и синхронизация инвентаря.</span></button><button class="modeChoice helperChoice" id="chooseOptimized" type="button"><span class="modeGlyph">⚡</span><strong>Оптимизированная сеть</strong><span>Добровольный статус помощника. Без ручной настройки лимитов ресурсов.</span></button></div><p class="modeFine">Режим можно сменить позже. Участие не включается скрытно.</p></div></div>
