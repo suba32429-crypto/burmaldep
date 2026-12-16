@@ -1610,8 +1610,8 @@ var upgradeCustom=null;
  var shown=60;
  function updPrev(){var src=getUpgradeSource(),body=document.getElementById('upPrevBody');
   if(!src){body.innerHTML='';return}
-  if(src.parts.length===1){var x=src.parts[0].item;body.innerHTML='<div class="upCard" style="--rarity:'+x.color+'"><div class="upPic">'+itemImg(x)+'</div><small>'+esc(x.rarity)+'</small><b>'+esc(x.name)+'</b><strong>'+money(x.value)+' БК</strong></div>'}
-  else{body.innerHTML='<div class="upCard" style="--rarity:#b26aff"><div class="upPic"><div class="upMulti">'+src.parts.slice(0,3).map(function(p){return itemImg(p.item)}).join('')+'</div></div><small>'+src.parts.length+' предм.</small><b>Объединённые предметы</b><strong>'+money(src.value)+' БК</strong></div>'}}
+  if(src.parts.length===1){var x=src.parts[0].item;body.innerHTML='<div class="upCard" style="--rarity:'+x.color+'"><div class="upPic">'+itemImg(x)+'</div><b>'+esc(x.name)+'</b><small>'+esc(x.rarity)+'</small><strong>'+money(x.value)+' БК</strong></div>'}
+  else{body.innerHTML='<div class="upCard" style="--rarity:#b26aff"><div class="upPic"><div class="upMulti">'+src.parts.slice(0,3).map(function(p){return itemImg(p.item)}).join('')+'</div></div><b>Объединённые предметы</b><small>'+src.parts.length+' предм.</small><strong>'+money(src.value)+' БК</strong></div>'}}
  function renderPick(){var src=getUpgradeSource(),g=document.getElementById('pickGrid'),more=document.getElementById('pickMore');
   if(!src){g.innerHTML='<div class="upgradePlaceholder" style="grid-column:1/-1;display:block!important">Выбери свой предмет в «Мои предметы», потом цель здесь.</div>';more.style.display='none';document.getElementById('pickCount').textContent='';return}
   var q=document.getElementById('pickSearch').value.trim().toLowerCase(),rar=document.getElementById('pickRar').value,desc=document.getElementById('pickSort').value==='desc',
