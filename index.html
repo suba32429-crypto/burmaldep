@@ -1610,15 +1610,15 @@ var upgradeCustom=null;
  var shown=60;
  function updPrev(){var src=getUpgradeSource(),body=document.getElementById('upPrevBody');
   if(!src){body.innerHTML='';return}
-  if(src.parts.length===1){var x=src.parts[0].item;body.innerHTML='<div class="upCard" style="--rarity:'+x.color+'"><div class="upPic">'+itemImg(x)+'</div><b>'+esc(x.name)+'</b><small>'+esc(x.rarity)+'</small><strong>'+money(x.value)+' БК</strong></div>'}
-  else{body.innerHTML='<div class="upCard" style="--rarity:#b26aff"><div class="upPic"><div class="upMulti">'+src.parts.slice(0,3).map(function(p){return itemImg(p.item)}).join('')+'</div></div><b>Объединённые предметы</b><small>'+src.parts.length+' предм.</small><strong>'+money(src.value)+' БК</strong></div>'}}
+  if(src.parts.length===1){var x=src.parts[0].item;body.innerHTML='<div class="upCard" style="--rarity:'+x.color+'"><div class="upPic">'+itemImg(x)+'</div><small>'+esc(x.rarity)+'</small><b>'+esc(x.name)+'</b><strong>'+money(x.value)+' БК</strong></div>'}
+  else{body.innerHTML='<div class="upCard" style="--rarity:#b26aff"><div class="upPic"><div class="upMulti">'+src.parts.slice(0,3).map(function(p){return itemImg(p.item)}).join('')+'</div></div><small>'+src.parts.length+' предм.</small><b>Объединённые предметы</b><strong>'+money(src.value)+' БК</strong></div>'}}
  function renderPick(){var src=getUpgradeSource(),g=document.getElementById('pickGrid'),more=document.getElementById('pickMore');
   if(!src){g.innerHTML='<div class="upgradePlaceholder" style="grid-column:1/-1;display:block!important">Выбери свой предмет в «Мои предметы», потом цель здесь.</div>';more.style.display='none';document.getElementById('pickCount').textContent='';return}
   var q=document.getElementById('pickSearch').value.trim().toLowerCase(),rar=document.getElementById('pickRar').value,desc=document.getElementById('pickSort').value==='desc',
    fr=Number(document.getElementById('pickFrom').value)||0,to=Number(document.getElementById('pickTo').value)||Infinity;
   var list=items.filter(function(x){return !x.missionReward&&x.value>src.value&&x.value>=fr&&x.value<=to&&(!rar||x.rarity===rar)&&(!q||x.name.toLowerCase().indexOf(q)>-1)}).sort(function(a,b){return desc?b.value-a.value:a.value-b.value});
   document.getElementById('pickCount').textContent=list.length+' шт.';
-  g.innerHTML=list.slice(0,shown).map(function(x){var ch=Math.min(92,src.value/x.value*150);return '<button type="button" class="pickCard'+(upgradeTargetId===x.id?' sel':'')+'" data-pick="'+x.id+'" style="--rarity:'+x.color+'"><span class="pi">'+itemImg(x)+'</span><i>'+ch.toFixed(1)+'%</i><em>'+money(x.value)+' БК</em><span class="nm">'+esc(x.name)+'</span></button>'}).join('')||'<div class="upgradePlaceholder" style="grid-column:1/-1;display:block!important">Ничего не найдено.</div>';
+  g.innerHTML=list.slice(0,shown).map(function(x){var ch=Math.min(92,src.value/x.value*150);return '<button type="button" class="pickCard'+(upgradeTargetId===x.id?' sel':'')+'" data-pick="'+x.id+'" style="--rarity:'+x.color+'"><span class="pi">'+itemImg(x)+'</span><small class="pickRarity">'+esc(x.rarity)+'</small><i>'+ch.toFixed(1)+'%</i><span class="nm">'+esc(x.name)+'</span><em>'+money(x.value)+' БК</em></button>'}).join('')||'<div class="upgradePlaceholder" style="grid-column:1/-1;display:block!important">Ничего не найдено.</div>';
   more.style.display=list.length>shown?'':'none'}
  var _r=renderUpgrade;
  renderUpgrade=function(){_r();if(upgradeSpinning)return;try{updPrev();renderPick()}catch(e){console.warn(e)}};
@@ -2021,4 +2021,72 @@ var upgradeCustom=null;
 #page-upgrade .upgradePointerOrbit{transform:rotate(0deg);transform-origin:50% 50%!important;transition:none;inset:0!important;z-index:5!important;will-change:transform}
 #page-upgrade .upgradePointerArrow{top:-3px!important;left:calc(50% - 9px)!important}
 @media(max-width:560px){#page-upgrade .upgradeRing{width:190px!important;height:190px!important}}
+</style>
+
+<style id="upgrade-card-rarity-and-picker-polish">
+/* Selected source: rarity sits above the name, matching the target preview hierarchy. */
+#page-upgrade .upPrev .upCard>small{
+ order:0!important;margin-top:auto!important;margin-bottom:5px!important;
+}
+/* Target picker: restore image-led cards, with rarity at the top and value/name clearly grouped. */
+#page-upgrade .upPick .pickGrid{
+ grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important;
+ gap:10px!important;max-height:410px!important;padding:3px!important;
+}
+#page-upgrade .upPick .pickCard{
+ position:relative!important;display:flex!important;flex-direction:column!important;
+ justify-content:flex-end!important;align-items:stretch!important;
+ height:190px!important;min-height:190px!important;padding:0!important;
+ overflow:hidden!important;border:1px solid var(--rarity,#9b6bff)!important;
+ border-bottom:3px solid var(--rarity,#9b6bff)!important;border-radius:11px!important;
+ background:#100d1b!important;
+ box-shadow:inset 0 0 22px color-mix(in srgb,var(--rarity,#9b6bff) 15%,transparent)!important;
+}
+#page-upgrade .upPick .pickCard .pi{
+ position:absolute!important;inset:0!important;z-index:0!important;
+ width:100%!important;height:100%!important;display:block!important;
+ border-radius:0!important;background:transparent!important;overflow:hidden!important;
+}
+#page-upgrade .upPick .pickCard .pi img{
+ width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;
+}
+#page-upgrade .upPick .pickCard:after{
+ content:"";position:absolute;inset:32% 0 0;z-index:1;pointer-events:none;
+ background:linear-gradient(180deg,transparent 0%,rgba(8,7,14,.32) 35%,rgba(8,7,14,.97) 100%);
+}
+#page-upgrade .upPick .pickCard .pickRarity{
+ position:absolute!important;z-index:2!important;top:8px!important;left:8px!important;
+ display:block!important;width:max-content!important;max-width:calc(100% - 55px)!important;
+ padding:4px 8px!important;border:1px solid var(--rarity,#9b6bff)!important;
+ border-radius:999px!important;background:rgba(9,8,16,.82)!important;
+ color:var(--rarity,#d4b8ff)!important;font-size:10px!important;font-weight:900!important;
+}
+#page-upgrade .upPick .pickCard i{
+ position:absolute!important;z-index:2!important;top:8px!important;right:8px!important;
+ font-size:10px!important;padding:4px 6px!important;border-radius:7px!important;
+ color:#5df28d!important;background:rgba(5,8,10,.82)!important;
+}
+#page-upgrade .upPick .pickCard .nm{
+ position:relative!important;z-index:2!important;left:auto!important;right:auto!important;bottom:auto!important;
+ display:block!important;margin:0 10px 3px!important;max-height:32px!important;min-height:0!important;
+ overflow:hidden!important;color:#fff!important;font-size:12px!important;font-weight:900!important;
+ line-height:1.2!important;text-shadow:0 2px 6px #000!important;
+}
+#page-upgrade .upPick .pickCard em{
+ position:relative!important;z-index:2!important;left:auto!important;bottom:auto!important;
+ display:block!important;width:max-content!important;max-width:calc(100% - 20px)!important;
+ margin:0 10px 10px!important;padding:3px 0!important;background:none!important;
+ color:#ffbd62!important;font-size:12px!important;font-style:normal!important;font-weight:950!important;
+}
+#page-upgrade .upPick .pickCard.sel{
+ border-color:#53ed8b!important;box-shadow:0 0 0 2px #53ed8b inset,0 0 18px #42e98255!important;
+}
+@media(max-width:900px){
+ #page-upgrade .upPick .pickGrid{grid-template-columns:repeat(auto-fill,minmax(145px,1fr))!important}
+}
+@media(max-width:560px){
+ #page-upgrade .upPick .pickGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #page-upgrade .upPick .pickCard{height:170px!important;min-height:170px!important}
+ #page-upgrade .upPick .pickCard .nm{font-size:11px!important}
+}
 </style>
