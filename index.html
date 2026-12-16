@@ -2464,3 +2464,60 @@ var upgradeCustom=null;
  #page-upgrade #upPrevBody > .upgradeTargetCard strong{font-size:13px!important}
 }
 </style>
+
+<style id="upgrade-source-card-top-stack-correction">
+/* Source preview: image fills the card; name at the top, rarity and price stacked below at upper-left. */
+#page-upgrade #upPrevBody > .upgradeTargetCard{
+ position:relative!important;display:block!important;width:100%!important;
+ height:160px!important;min-height:160px!important;padding:0!important;
+ overflow:hidden!important;border-radius:10px!important;
+ border:1px solid #583b7d!important;border-bottom:3px solid var(--rarity,#9b6bff)!important;
+ background:#171020!important;text-align:left!important;
+}
+#page-upgrade #upPrevBody > .upgradeTargetCard > .targetImg{
+ position:absolute!important;inset:0!important;z-index:0!important;
+ display:block!important;width:100%!important;height:100%!important;
+ min-width:0!important;min-height:0!important;margin:0!important;
+ border-radius:inherit!important;background:#171020!important;overflow:hidden!important;
+}
+#page-upgrade #upPrevBody > .upgradeTargetCard > .targetImg > img{
+ display:block!important;width:100%!important;height:100%!important;
+ max-width:none!important;max-height:none!important;
+ object-fit:contain!important;object-position:center!important;
+}
+#page-upgrade #upPrevBody > .upgradeTargetCard > div:not(.targetImg){
+ position:absolute!important;z-index:2!important;top:8px!important;left:10px!important;right:10px!important;
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+ justify-content:flex-start!important;gap:4px!important;
+ min-width:0!important;margin:0!important;padding:0!important;text-align:left!important;
+}
+#page-upgrade #upPrevBody > .upgradeTargetCard b{
+ display:block!important;width:100%!important;margin:0 0 3px!important;
+ color:#fff!important;font-size:14px!important;font-weight:950!important;
+ line-height:1.25!important;text-align:center!important;
+ text-shadow:0 2px 5px #000,0 0 9px #000!important;
+}
+#page-upgrade #upPrevBody > .upgradeTargetCard small{
+ display:block!important;align-self:flex-start!important;width:max-content!important;max-width:100%!important;
+ margin:0!important;padding:3px 8px!important;border-radius:5px!important;
+ border:1px solid var(--rarity,#9b6bff)!important;background:rgba(9,6,16,.88)!important;
+ color:var(--rarity,#d4b5ff)!important;font-size:11px!important;font-weight:900!important;
+ line-height:1.2!important;text-align:left!important;
+}
+#page-upgrade #upPrevBody > .upgradeTargetCard strong{
+ display:block!important;align-self:flex-start!important;width:max-content!important;max-width:100%!important;
+ margin:0!important;padding:3px 8px!important;border-radius:5px!important;
+ background:rgba(9,6,16,.88)!important;color:#ffcf68!important;
+ font-size:13px!important;font-weight:950!important;line-height:1.2!important;text-align:left!important;
+}
+#page-upgrade #upPrevBody > .upgradeTargetCard:after{display:none!important}
+#page-upgrade #upPrevBody > .upgradeTargetCard .upMulti{position:absolute!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:4px!important}
+#page-upgrade #upPrevBody > .upgradeTargetCard .upMulti img{width:30%!important;height:75%!important;max-width:30%!important;max-height:75%!important;object-fit:contain!important}
+@media(max-width:560px){
+ #page-upgrade #upPrevBody > .upgradeTargetCard{height:132px!important;min-height:132px!important}
+ #page-upgrade #upPrevBody > .upgradeTargetCard > div:not(.targetImg){top:6px!important;left:7px!important;right:7px!important;gap:3px!important}
+ #page-upgrade #upPrevBody > .upgradeTargetCard b{font-size:12px!important;margin-bottom:2px!important}
+ #page-upgrade #upPrevBody > .upgradeTargetCard small{font-size:10px!important;padding:2px 6px!important}
+ #page-upgrade #upPrevBody > .upgradeTargetCard strong{font-size:12px!important;padding:2px 6px!important}
+}
+</style>
