@@ -829,6 +829,17 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 }
 #page-upgrade .upPrevS #upPrevBody>.upgradeTargetCard b{display:block!important;width:100%!important;margin:0!important;padding:0!important;color:#fff!important;font-size:16px!important;line-height:1.25!important;overflow-wrap:anywhere!important;text-shadow:0 2px 6px #000!important}
 #page-upgrade .upPrevS #upPrevBody>.upgradeTargetCard strong{display:block!important;width:100%!important;margin:7px 0 0!important;padding:0!important;color:#ffb34f!important;font-size:19px!important;font-weight:1000!important;text-shadow:0 2px 6px #000!important}
+
+/* Put only the item name at the top of the left upgrader preview card. */
+#page-upgrade .upPrevS #upPrevBody>.upgradeTargetCard>div:not(.targetImg){
+ position:absolute!important;inset:0!important;display:flex!important;flex-direction:column!important;
+ justify-content:flex-end!important;padding:0 10px 12px!important;margin:0!important;
+}
+#page-upgrade .upPrevS #upPrevBody>.upgradeTargetCard>div:not(.targetImg)>b{
+ position:absolute!important;top:12px!important;left:10px!important;width:calc(100% - 20px)!important;
+ margin:0!important;padding:0!important;text-align:center!important;font-size:16px!important;
+ line-height:1.25!important;color:#fff!important;text-shadow:0 2px 7px #000,0 0 12px #000!important;
+}
 @media(max-width:560px){#page-upgrade .upPrevS #upPrevBody>.upgradeTargetCard{min-height:230px!important}}
 </style>
 </head><body>
