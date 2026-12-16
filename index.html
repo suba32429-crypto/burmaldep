@@ -1059,7 +1059,7 @@ function performUpgrade(){
  if(upgradeSpinning)return;const source=getUpgradeSource();if(!source){notify('Сначала выбери один или несколько предметов');return}
  const target=items[Number(upgradeTargetId)];if(!target||target.missionReward||target.value<=source.value){notify('Подходящий предмет-цель не найден');return}
  if(source.indices.some(index=>state.inventory[index]===undefined||state.favoriteSlots[index])){notify('Предмет защищён или инвентарь изменился. Выбери заново.');upgradeSourceIndexes=[];renderUpgrade();return}
- const chance=Math.min(0.92,source.value/target.value*1.5),win=Math.random()<chance,span=chance*360,landingAngle=win?180+(Math.random()-0.5)*span:span/2+Math.random()*(360-span),base=Math.floor(upgradeSpinAngle/360)*360;
+ const chance=Math.min(0.92,source.value/target.value*1.5),span=chance*360,landingAngle=Math.random()*360,win=landingAngle>=180-span/2&&landingAngle<=180+span/2,base=Math.floor(upgradeSpinAngle/360)*360;
  let finishAngle=base+1800+landingAngle;if(finishAngle<=upgradeSpinAngle)finishAngle+=1800;
  const lostName=source.parts.map(x=>x.item.name).join(', '),indices=source.indices.slice().sort((a,b)=>b-a);try{statUpgrade(win,source.value,target)}catch(e){}upgradeSpinning=true;
  const button=$('upgradeDo'),pointer=$('upgradePointerOrbit'),ring=$('upgradeRing').querySelector('svg');button.disabled=true;button.textContent='СОХРАНЯЕМ РЕЗУЛЬТАТ…';
