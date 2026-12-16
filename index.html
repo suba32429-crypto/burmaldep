@@ -760,6 +760,23 @@ body .reelShell:has(.reelLanes.multi) .pointer{display:none}
 /* Restore visible rotation of the upgrade wheel; keep the pointer fixed. */
 #page-upgrade #upgradeRing>svg{transform-box:view-box!important;transform-origin:70px 70px!important;will-change:transform}
 </style>
+<style id="burmaldep-update-2026-12-16">
+/* Background: keep the starfield visible behind translucent game panels. */
+body{position:relative;isolation:isolate;background:#080511 url('/burmaldep-stars.svg') center center / cover fixed no-repeat!important}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url('/burmaldep-stars.svg') center center / cover no-repeat;opacity:1}
+.app{background:transparent!important}
+.left,.right{background:linear-gradient(180deg,rgba(18,15,32,.82),rgba(15,12,25,.86))!important}
+.casePanel,.popular,.inventoryPanel{background:linear-gradient(145deg,rgba(23,19,38,.82),rgba(16,13,26,.86))!important}
+/* Only the selected source card is changed; the target card on the right stays untouched. */
+#page-upgrade .upPrev .upCard{position:relative!important;overflow:hidden}
+#page-upgrade .upPrev .upCard .upPic{background:transparent!important;border:0!important;box-shadow:none!important}
+#page-upgrade .upPrev .upCard .upPic::before,
+#page-upgrade .upPrev .upCard .upPic::after{display:none!important;content:none!important}
+#page-upgrade .upPrev .upCard .upPic img{background:transparent!important;object-fit:contain!important}
+#page-upgrade .upPrev .upCard small{position:absolute!important;top:10px!important;left:11px!important;right:auto!important;z-index:2;margin:0!important;padding:0!important;background:transparent!important;text-align:left!important}
+#page-upgrade .upPrev .upCard strong{position:absolute!important;top:29px!important;left:11px!important;right:auto!important;z-index:2;margin:0!important;padding:0!important;background:transparent!important;text-align:left!important}
+#page-upgrade .upPrev .upCard b{position:relative;z-index:1;margin-top:auto}
+</style>
 </head><body>
 <div class="modeGate" id="modeGate"><div class="modeCard"><h1>Добро пожаловать в Burmaldep</h1><p class="modeLead">Выбери, как хочешь играть. Режим можно будет изменить позже.</p><div class="modeChoices"><button class="modeChoice" id="chooseOffline" type="button"><span class="modeGlyph">◌</span><strong>Офлайн</strong><span>Играй локально без подключения к аккаунту и сетевым функциям.</span></button><button class="modeChoice" id="chooseOnline" type="button"><span class="modeGlyph">◎</span><strong>Сетевой режим</strong><span>Обычная игра, аккаунт и синхронизация инвентаря.</span></button><button class="modeChoice helperChoice" id="chooseOptimized" type="button"><span class="modeGlyph">⚡</span><strong>Оптимизированная сеть</strong><span>Добровольный статус помощника. Без ручной настройки лимитов ресурсов.</span></button></div><p class="modeFine">Режим можно сменить позже. Участие не включается скрытно.</p></div></div>
 <div class="modeNotice" id="modeNotice"><div class="modeNoticeCard"><h2 id="modeNoticeTitle">Подключение к сети</h2><p id="modeNoticeText">В сетевом режиме Burmaldep передаёт на сервер необходимые данные аккаунта и прогресса. Устройство не обслуживает других игроков.</p><div class="modeNoticeActions"><button id="cancelOnline" type="button">Назад</button><button class="primary" id="confirmOnline" type="button">Продолжить</button></div></div></div>
@@ -1119,10 +1136,14 @@ function dropPlan(caseId){
   const perItemBase=rarityOdds[group.rarity]||0.01;
   for(const item of group.items){
    const ratio=Math.max(0.000001,item.value/price);
-   const distance=Math.log(ratio)/0.9;
-   let priceFit=Math.exp(-0.5*distance*distance);
-   if(ratio>2)priceFit=Math.max(0.015,priceFit);
-   if(ratio<0.5)priceFit=Math.max(0.03,priceFit);
+   let priceFit;
+   if(ratio<0.25)priceFit=0.001;
+   else if(ratio<0.5)priceFit=0.012;
+   else if(ratio<0.8)priceFit=0.16;
+   else if(ratio<=1.25)priceFit=1;
+   else if(ratio<=2)priceFit=0.24;
+   else if(ratio<=5)priceFit=0.035;
+   else priceFit=0.004;
    entries.push({item,weight:(perItemBase/group.items.length)*priceFit});
   }
  }
