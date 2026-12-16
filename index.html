@@ -2121,53 +2121,71 @@ var upgradeCustom=null;
 @media(max-width:560px){#page-upgrade .upPick .pickGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 </style>
 
-<style id="upgrade-source-image-full-fit-final">
-/* Left selected item: show the complete original artwork without cropping. */
-#page-upgrade .upPrevS #upPrevBody > .upgradeTargetCard .targetImg{
-  position:relative!important;
-  inset:auto!important;
-  width:100%!important;
-  height:230px!important;
-  min-height:230px!important;
-  flex:0 0 230px!important;
-  overflow:hidden!important;
-  display:flex!important;
-  align-items:center!important;
-  justify-content:center!important;
-  background:#100d1b!important;
+<style id="upgrade-source-card-match-target-final">
+/* Left source card mirrors the right target card layout and sizing. */
+#page-upgrade .upPrevS{
+ display:flex!important;flex-direction:column!important;min-height:350px!important;
 }
-#page-upgrade .upPrevS #upPrevBody > .upgradeTargetCard .targetImg img{
-  display:block!important;
-  width:100%!important;
-  height:100%!important;
-  min-width:0!important;
-  min-height:0!important;
-  max-width:100%!important;
-  max-height:100%!important;
-  object-fit:contain!important;
-  object-position:center center!important;
+#page-upgrade #upPrevBody{
+ flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;
 }
-#page-upgrade .upPrevS #upPrevBody > .upgradeTargetCard .targetImg .upMulti{
-  width:100%!important;
-  height:100%!important;
-  display:flex!important;
-  align-items:center!important;
-  justify-content:center!important;
-  gap:8px!important;
+#page-upgrade #upPrevBody > .upgradeTargetCard{
+ position:relative!important;display:flex!important;flex:1 1 auto!important;
+ flex-direction:column!important;justify-content:flex-end!important;align-items:stretch!important;
+ width:100%!important;height:100%!important;min-height:290px!important;max-height:none!important;
+ padding:0!important;gap:5px!important;overflow:hidden!important;text-align:center!important;
+ border:2px solid var(--rarity,#9b6bff)!important;
+ border-bottom:4px solid var(--rarity,#9b6bff)!important;border-radius:12px!important;
+ background:#100d1b!important;
+ box-shadow:inset 0 0 34px color-mix(in srgb,var(--rarity,#9b6bff) 24%,transparent),0 0 16px color-mix(in srgb,var(--rarity,#9b6bff) 20%,transparent)!important;
 }
-#page-upgrade .upPrevS #upPrevBody > .upgradeTargetCard .targetImg .upMulti img{
-  width:auto!important;
-  height:auto!important;
-  max-width:31%!important;
-  max-height:85%!important;
-  object-fit:contain!important;
+#page-upgrade #upPrevBody > .upgradeTargetCard > .targetImg{
+ position:absolute!important;inset:0!important;z-index:0!important;
+ display:block!important;width:100%!important;height:100%!important;min-height:0!important;
+ flex:none!important;margin:0!important;border:0!important;border-radius:0!important;
+ background:#100d1b!important;overflow:hidden!important;
+}
+#page-upgrade #upPrevBody > .upgradeTargetCard > .targetImg > img{
+ display:block!important;width:100%!important;height:100%!important;
+ min-width:0!important;min-height:0!important;max-width:100%!important;max-height:100%!important;
+ object-fit:contain!important;object-position:center center!important;
+}
+#page-upgrade #upPrevBody > .upgradeTargetCard:after{
+ content:"";position:absolute;inset:35% 0 0;z-index:1;pointer-events:none;
+ background:linear-gradient(180deg,transparent 0%,rgba(9,8,16,.22) 35%,rgba(8,7,14,.96) 100%);
+}
+#page-upgrade #upPrevBody > .upgradeTargetCard > div:not(.targetImg){
+ position:relative!important;z-index:2!important;margin-left:10px!important;margin-right:10px!important;
+}
+#page-upgrade #upPrevBody > .upgradeTargetCard small{
+ align-self:center!important;width:max-content!important;max-width:calc(100% - 20px)!important;
+ padding:4px 9px!important;border:1px solid var(--rarity,#9b6bff)!important;
+ border-radius:999px!important;background:rgba(10,8,18,.78)!important;
+ color:var(--rarity,#c7a5ff)!important;font-size:12px!important;font-weight:900!important;
+}
+#page-upgrade #upPrevBody > .upgradeTargetCard b{
+ display:block!important;color:#fff!important;font-size:16px!important;line-height:1.25!important;
+ text-shadow:0 2px 6px #000!important;overflow-wrap:anywhere!important;
+}
+#page-upgrade #upPrevBody > .upgradeTargetCard strong{
+ display:block!important;margin-bottom:12px!important;color:#ffb34f!important;
+ font-size:19px!important;font-weight:1000!important;text-shadow:0 2px 6px #000!important;
+}
+#page-upgrade #upPrevBody > .upgradeTargetCard .upMulti{
+ position:absolute!important;inset:0!important;z-index:0!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;
+}
+#page-upgrade #upPrevBody > .upgradeTargetCard .upMulti img{
+ width:auto!important;height:auto!important;max-width:31%!important;max-height:80%!important;
+ object-fit:contain!important;object-position:center!important;
 }
 @media(max-width:900px){
-  #page-upgrade .upPrevS #upPrevBody > .upgradeTargetCard .targetImg{
-    height:190px!important;
-    min-height:190px!important;
-    flex-basis:190px!important;
-  }
+ #page-upgrade .upPrevS{min-height:300px!important}
+ #page-upgrade #upPrevBody > .upgradeTargetCard{min-height:250px!important}
+}
+@media(max-width:560px){
+ #page-upgrade .upPrevS{min-height:270px!important}
+ #page-upgrade #upPrevBody > .upgradeTargetCard{min-height:230px!important}
 }
 </style>
 
