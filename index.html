@@ -2816,3 +2816,28 @@ var upgradeCustom=null;
  #page-upgrade .upPrevS #upPrevBody > .upgradeTargetCard > div:not(.targetImg){padding:0 8px 9px!important}
 }
 </style>
+
+
+<style id="upgrade-source-card-no-black-strip">
+/* No black strip or gradient on the selected source card. Keep labels clean over the full image. */
+#page-upgrade .upPrevS #upPrevBody>.upgradeTargetCard:after{
+ content:none!important;display:none!important;background:none!important;
+}
+#page-upgrade .upPrevS #upPrevBody>.upgradeTargetCard{
+ background:transparent!important;
+}
+#page-upgrade .upPrevS #upPrevBody>.upgradeTargetCard>.targetImg{
+ padding:0!important;background:transparent!important;
+}
+#page-upgrade .upPrevS #upPrevBody>.upgradeTargetCard small,
+#page-upgrade .upPrevS #upPrevBody>.upgradeTargetCard strong{
+ background:transparent!important;background-color:transparent!important;
+ border:0!important;outline:0!important;border-radius:0!important;
+ box-shadow:none!important;padding:0!important;
+ text-align:left!important;left:12px!important;right:auto!important;
+ text-shadow:0 1px 3px #000,0 0 7px #000!important;
+}
+#page-upgrade .upPrevS #upPrevBody>.upgradeTargetCard small{top:12px!important}
+#page-upgrade .upPrevS #upPrevBody>.upgradeTargetCard strong{top:38px!important}
+</style>
+<!-- BURMALDEP-REMOVE-SOURCE-CARD-BLACK-STRIP -->
