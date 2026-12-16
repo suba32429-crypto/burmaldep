@@ -795,6 +795,42 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 #page-upgrade .upPrevS .upCard strong{grid-area:price!important;position:static!important;display:block!important;min-width:0!important;margin:0!important;padding:0!important;text-align:left!important;color:#ffb04a!important;font-size:14px!important;overflow-wrap:anywhere!important;text-shadow:none!important}
 #page-upgrade .upPrevS .upCard:after{display:none!important;content:none!important}
 </style>
+<style id="upgrade-source-cloned-target-card">
+/* Left preview uses the exact target-card markup and layout, with contain-fit artwork. */
+#page-upgrade .upPrevS #upPrevBody{display:flex!important;flex:1 1 auto!important;min-height:0!important;align-items:stretch!important}
+#page-upgrade .upPrevS #upPrevBody>.upgradeTargetCard{
+ position:relative!important;display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+ justify-content:flex-end!important;align-items:stretch!important;width:100%!important;height:100%!important;
+ min-height:290px!important;max-height:none!important;padding:0!important;gap:5px!important;
+ overflow:hidden!important;text-align:center!important;border:2px solid var(--rarity,#9b6bff)!important;
+ border-bottom:4px solid var(--rarity,#9b6bff)!important;border-radius:12px!important;background:#100d1b!important;
+ box-shadow:inset 0 0 34px color-mix(in srgb,var(--rarity,#9b6bff) 24%,transparent),0 0 16px color-mix(in srgb,var(--rarity,#9b6bff) 20%,transparent)!important
+}
+#page-upgrade .upPrevS #upPrevBody>.upgradeTargetCard>.targetImg{
+ position:absolute!important;inset:0!important;z-index:0!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ width:100%!important;height:100%!important;min-height:0!important;flex:none!important;margin:0!important;padding:12px!important;
+ border:0!important;border-radius:0!important;background:transparent!important;overflow:hidden!important;box-sizing:border-box!important
+}
+#page-upgrade .upPrevS #upPrevBody>.upgradeTargetCard>.targetImg>img{
+ display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
+ object-fit:contain!important;object-position:center!important
+}
+#page-upgrade .upPrevS #upPrevBody>.upgradeTargetCard>.targetImg .upMulti{position:relative!important;z-index:0!important;display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:100%!important;gap:6px!important}
+#page-upgrade .upPrevS #upPrevBody>.upgradeTargetCard>.targetImg .upMulti img{width:30%!important;height:auto!important;max-width:100%!important;max-height:70%!important;object-fit:contain!important}
+#page-upgrade .upPrevS #upPrevBody>.upgradeTargetCard:after{
+ content:""!important;position:absolute!important;inset:35% 0 0!important;z-index:1!important;pointer-events:none!important;
+ background:linear-gradient(180deg,transparent 0%,rgba(9,8,16,.22) 35%,rgba(8,7,14,.96) 100%)!important
+}
+#page-upgrade .upPrevS #upPrevBody>.upgradeTargetCard>div:not(.targetImg){position:relative!important;z-index:2!important;width:100%!important;box-sizing:border-box!important;padding:0 10px 12px!important;margin:0!important;text-align:center!important}
+#page-upgrade .upPrevS #upPrevBody>.upgradeTargetCard small{
+ display:block!important;align-self:center!important;width:max-content!important;max-width:calc(100% - 20px)!important;
+ margin:0 auto 5px!important;padding:4px 9px!important;border:1px solid var(--rarity,#9b6bff)!important;border-radius:999px!important;
+ background:rgba(10,8,18,.78)!important;color:var(--rarity,#c7a5ff)!important;font-size:12px!important;font-weight:900!important
+}
+#page-upgrade .upPrevS #upPrevBody>.upgradeTargetCard b{display:block!important;width:100%!important;margin:0!important;padding:0!important;color:#fff!important;font-size:16px!important;line-height:1.25!important;overflow-wrap:anywhere!important;text-shadow:0 2px 6px #000!important}
+#page-upgrade .upPrevS #upPrevBody>.upgradeTargetCard strong{display:block!important;width:100%!important;margin:7px 0 0!important;padding:0!important;color:#ffb34f!important;font-size:19px!important;font-weight:1000!important;text-shadow:0 2px 6px #000!important}
+@media(max-width:560px){#page-upgrade .upPrevS #upPrevBody>.upgradeTargetCard{min-height:230px!important}}
+</style>
 </head><body>
 <div class="modeGate" id="modeGate"><div class="modeCard"><h1>Добро пожаловать в Burmaldep</h1><p class="modeLead">Выбери, как хочешь играть. Режим можно будет изменить позже.</p><div class="modeChoices"><button class="modeChoice" id="chooseOffline" type="button"><span class="modeGlyph">◌</span><strong>Офлайн</strong><span>Играй локально без подключения к аккаунту и сетевым функциям.</span></button><button class="modeChoice" id="chooseOnline" type="button"><span class="modeGlyph">◎</span><strong>Сетевой режим</strong><span>Обычная игра, аккаунт и синхронизация инвентаря.</span></button><button class="modeChoice helperChoice" id="chooseOptimized" type="button"><span class="modeGlyph">⚡</span><strong>Оптимизированная сеть</strong><span>Добровольный статус помощника. Без ручной настройки лимитов ресурсов.</span></button></div><p class="modeFine">Режим можно сменить позже. Участие не включается скрытно.</p></div></div>
 <div class="modeNotice" id="modeNotice"><div class="modeNoticeCard"><h2 id="modeNoticeTitle">Подключение к сети</h2><p id="modeNoticeText">В сетевом режиме Burmaldep передаёт на сервер необходимые данные аккаунта и прогресса. Устройство не обслуживает других игроков.</p><div class="modeNoticeActions"><button id="cancelOnline" type="button">Назад</button><button class="primary" id="confirmOnline" type="button">Продолжить</button></div></div></div>
@@ -1661,8 +1697,8 @@ var upgradeCustom=null;
  var shown=60;
  function updPrev(){var src=getUpgradeSource(),body=document.getElementById('upPrevBody');
   if(!src){body.innerHTML='';return}
-  if(src.parts.length===1){var x=src.parts[0].item;body.innerHTML='<div class="upCard" style="--rarity:'+x.color+'"><div class="upPic">'+itemImg(x)+'</div><small>'+esc(x.rarity)+'</small><b>'+esc(x.name)+'</b><strong>'+money(x.value)+' БК</strong></div>'}
-  else{body.innerHTML='<div class="upCard" style="--rarity:#b26aff"><div class="upPic"><div class="upMulti">'+src.parts.slice(0,3).map(function(p){return itemImg(p.item)}).join('')+'</div></div><small>'+src.parts.length+' предм.</small><b>Объединённые предметы</b><strong>'+money(src.value)+' БК</strong></div>'}}
+  if(src.parts.length===1){var x=src.parts[0].item;body.innerHTML='<div class="upgradeTargetCard" style="--rarity:'+x.color+'"><div class="targetImg">'+itemImg(x)+'</div><div><b>'+esc(x.name)+'</b><small>'+esc(x.rarity)+'</small><strong>'+money(x.value)+' БК</strong></div></div>'}
+  else{body.innerHTML='<div class="upgradeTargetCard" style="--rarity:#b26aff"><div class="targetImg"><div class="upMulti">'+src.parts.slice(0,3).map(function(p){return itemImg(p.item)}).join('')+'</div></div><div><b>Объединённые предметы</b><small>'+src.parts.length+' предм.</small><strong>'+money(src.value)+' БК</strong></div></div>'}}
  function renderPick(){var src=getUpgradeSource(),g=document.getElementById('pickGrid'),more=document.getElementById('pickMore');
   if(!src){g.innerHTML='<div class="upgradePlaceholder" style="grid-column:1/-1;display:block!important">Выбери свой предмет в «Мои предметы», потом цель здесь.</div>';more.style.display='none';document.getElementById('pickCount').textContent='';return}
   var q=document.getElementById('pickSearch').value.trim().toLowerCase(),rar=document.getElementById('pickRar').value,desc=document.getElementById('pickSort').value==='desc',
