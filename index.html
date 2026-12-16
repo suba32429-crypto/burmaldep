@@ -2521,3 +2521,28 @@ var upgradeCustom=null;
  #page-upgrade #upPrevBody > .upgradeTargetCard strong{font-size:12px!important;padding:2px 6px!important}
 }
 </style>
+
+
+<style id="upgrade-image-full-area-fill">
+/* Every upgrader item image fills its own image area edge-to-edge. */
+#page-upgrade .upgradePick .upImg img,
+#page-upgrade .upgradeTargetCard .targetImg img,
+#page-upgrade .upgradeCatalogCard .catalogImg img,
+#page-upgrade .upgradeCatalogPreview img,
+#page-upgrade .upPrev .upCard .upPic img,
+#page-upgrade .upgradeTargetBox .upgradeTargetCard .targetImg img{
+ display:block!important;
+ width:100%!important;
+ height:100%!important;
+ max-width:none!important;
+ max-height:none!important;
+ object-fit:cover!important;
+ object-position:center center!important;
+}
+#page-upgrade .upgradePick .upImg,
+#page-upgrade .upgradeTargetCard .targetImg,
+#page-upgrade .upgradeCatalogCard .catalogImg,
+#page-upgrade .upPrev .upCard .upPic{
+ overflow:hidden!important;
+}
+</style>
