@@ -891,19 +891,19 @@ body .reelShell:has(.reelLanes.multi) .pointer{display:none}
 </div></div>
 
 <script>
-const fallback='https://images.news.ru/photo/23a6adb4-0e47-11f0-8fdf-ac1f6bad3ff4_1200.jpg';
+const fallback='./23a6adb4-0e47-11f0-8fdf-ac1f6bad3ff4_1200.jpg';
 // Removed stale reference to deleted animation initializer.
-const megaBossPhoto='https://halvamedia.scb.ru/82102/conversions/burmalda-mem.webp';
+const megaBossPhoto='./burim.jpg';
 const photos=[
-'https://uznayvse.ru/images/content/2024/8/28/mellstroy-andrey-burim_82.jpg',
-'https://img.championat.com/c/900x900/news/big/u/s/na-izbivshego-devushku-vo-vremja-transljacii-strimera-mellstroy-zaveli-ugolovnoe-delo_1603442771703209519.jpg',
-'https://images.news.ru/photo/23a6adb4-0e47-11f0-8fdf-ac1f6bad3ff4_1200.jpg',
-'https://www.techcult.ru/content/2025/14855/burim.jpg',
-'https://cdn-blog.gdemoideti.ru/2024/11/mellstroy-12.jpg',
-'https://s8.tvp.pl/images2/8/3/6/uid_836f747459174768924fcc5aa9dc025f_width_1280_play_0_pos_0_gs_0_height_720.jpg',
-'https://celebbio.org/wp-content/uploads/2024/03/mellstroy-foto-4.jpg',
-'https://aif-s3.aif.ru/images/036/445/2b1aeaa2b7cb69d4995d3129f3708a57.jpg',
-'https://cdni-vm.servicecdn.ru/2024.02/original/720_65ce2e2c82682c71d4024cb5.jpg'
+'./mellstroy-andrey-burim_82.jpg',
+'./na-izbivshego-devushku-vo-vremja-transljacii-strimera-mellstroy-zaveli-ugolovnoe-delo_1603442771703209519.jpg',
+'./23a6adb4-0e47-11f0-8fdf-ac1f6bad3ff4_1200.jpg',
+'./burim.jpg',
+'./mellstroy-12.jpg',
+'./uid_836f747459174768924fcc5aa9dc025f_width_1280_play_0_pos_0_gs_0_height_720.jpg',
+'./mellstroy-foto-4.jpg',
+'./2b1aeaa2b7cb69d4995d3129f3708a57.jpg',
+'./720_65ce2e2c82682c71d4024cb5.jpg'
 ];
 // Premium image assets belong only to their own item's image field.
 const caseNames=['Стартовый','Бурма','Меллстрой','Неоновый','Золотой','Королевский','Секретный','Элитный','Алмазный','Императорский','Мега Бурма','Бурмалд сливы'];
@@ -931,15 +931,15 @@ for(let c=0;c<50;c++)for(let j=0;j<100;j++){
 // Keep their item IDs stable while moving them out of the new case's namespace.
 for(const item of items){if(item.caseId>=cases.length)item.caseId=-3;}
 const bonusPhotos=[
-'https://pbs.twimg.com/media/GJPCbp6XkAAPl-O.jpg',
-'https://multi-admin.ru/mediabank_blog/11/278960/6d76c06d96d8daeabf0f23951608e0fb11zon-cropped-4-.jpeg',
-'https://s6.tvp.pl/images2/6/9/7/uid_69761111dd8d4c91a0f3027f295d2312_width_900_play_0_pos_0_gs_0_height_506.jpg',
-'https://steepmen.ru/wp-content/uploads/2020/10/Screenshot_2-1-768x568.png',
-'https://s.cq.ru/img/f/e/2024/4/19/240082.jpg',
-'https://news.store.rambler.ru/img/6fcf1cf3df0b9992acad47128767e877?img-1-resize=height%3A400%2Cfit%3Amax&img-2-filter=sharpen&img-format=auto',
-'https://static.mk.ru/upload/entities/2024/02/13/16/photoreportsImages/detailPicture/39/ee/f1/79/0c0273ba579acde94e394bed7d03bdb1.jpg',
-'https://images.news.ru/photo/c635fed8-ef56-11ee-8786-02420a0000c9_780.jpg',
-'https://funny.klev.club/smeh/uploads/posts/2024-04/funny-klev-club-dar4-p-smeshnie-kartinki-melstroi-27.jpg'
+'./burim.jpg',
+'./mellstroy-andrey-burim_82.jpg',
+'./na-izbivshego-devushku-vo-vremja-transljacii-strimera-mellstroy-zaveli-ugolovnoe-delo_1603442771703209519.jpg',
+'./mellstroy-12.jpg',
+'./uid_836f747459174768924fcc5aa9dc025f_width_1280_play_0_pos_0_gs_0_height_720.jpg',
+'./mellstroy-foto-4.jpg',
+'./2b1aeaa2b7cb69d4995d3129f3708a57.jpg',
+'./720_65ce2e2c82682c71d4024cb5.jpg',
+'./23a6adb4-0e47-11f0-8fdf-ac1f6bad3ff4_1200.jpg'
 ];
 const bonusItems=[
  {name:'Мама Бурмалда',value:12500,rarity:'Эпический',color:rarityColors[2],photo:0},
@@ -1068,7 +1068,7 @@ function performUpgrade(){
  upgradeSourceIndexes=[];upgradeTargetId=null;try{localStorage.setItem(UPGRADE_SYNC_KEY,'1')}catch(e){}save();renderInventoryPeek();
  if(currentPlayer){clearTimeout(inventorySyncTimer);syncAccountInventory().then(()=>localStorage.removeItem(UPGRADE_SYNC_KEY)).catch(e=>console.warn('Результат апгрейда сохранён локально; синхронизация повторится при загрузке:',e.message))}
  const finish=()=>{upgradeSpinning=false;ring.classList.remove('spinning');button.textContent='Запустить апгрейд';button.disabled=false;renderUpgrade();if(win&&chance<=0.125&&target.value>1000000){button.disabled=true;playBurmaldepShow(target).then(()=>{notify('МЕГА-ВЫИГРЫШ! '+target.name+' добавлен в инвентарь.');button.disabled=false})}else notify(win?'Выиграл! '+target.name+' добавлен.':'Не повезло: потеряны предметы: '+lostName)};
- if(fastUpgrade){ring.style.transition='none';ring.style.transform='rotate(0deg)';upgradeSpinAngle=0;finish()}else{button.textContent='КОЛЕСО КРУТИТСЯ…';ring.style.transition='none';ring.style.transform='rotate('+upgradeSpinAngle+'deg)';void ring.getBoundingClientRect();ring.style.transition='transform 3.45s cubic-bezier(.08,.72,.12,1)';ring.style.willChange='transform';ring.classList.add('spinning');requestAnimationFrame(()=>requestAnimationFrame(()=>{ring.style.transform='rotate('+finishAngle+'deg)'}));setTimeout(()=>{upgradeSpinAngle=finishAngle;finish()},3500)}
+ if(fastUpgrade){pointer.style.transition='none';pointer.style.transform='rotate(0deg)';upgradeSpinAngle=0;finish()}else{button.textContent='СТРЕЛКА КРУТИТСЯ…';pointer.style.transition='none';pointer.style.transform='rotate('+upgradeSpinAngle+'deg)';void pointer.getBoundingClientRect();pointer.style.transition='transform 3.45s cubic-bezier(.08,.72,.12,1)';pointer.style.willChange='transform';pointer.classList.add('spinning');requestAnimationFrame(()=>requestAnimationFrame(()=>{pointer.style.transform='rotate('+finishAngle+'deg)'}));setTimeout(()=>{upgradeSpinAngle=finishAngle;pointer.classList.remove('spinning');finish()},3500)}
 }
 document.querySelectorAll('[data-up-percent]').forEach(button=>button.addEventListener('click',()=>{if(upgradeSpinning)return;upgradePercent=Number(button.dataset.upPercent);upgradeTargetId=null;renderUpgrade()}));
 
@@ -2015,10 +2015,10 @@ var upgradeCustom=null;
 
 <style id="upgrade-symmetric-wheel-v2">
 #page-upgrade .upgradeRing{width:218px!important;height:218px!important}
-#page-upgrade .upgradeRing svg{transform:rotate(-90deg);transform-box:view-box!important;transform-origin:50% 50%!important;transition:none;will-change:transform}
+#page-upgrade .upgradeRing svg{transform:rotate(-90deg);transform-box:view-box!important;transform-origin:50% 50%!important;transition:none!important;will-change:auto}
 #page-upgrade .upgradeRing svg.spinning{filter:drop-shadow(0 0 12px #35e77b88)}
 #page-upgrade .upgradeRingArc{stroke-dasharray:376.99!important;stroke-linecap:butt!important;transition:stroke-dashoffset .2s ease,transform .2s ease!important}
-#page-upgrade .upgradePointerOrbit{transform:none!important;transition:none!important;inset:0!important;z-index:5!important}
+#page-upgrade .upgradePointerOrbit{transform:rotate(0deg);transform-origin:50% 50%!important;transition:none;inset:0!important;z-index:5!important;will-change:transform}
 #page-upgrade .upgradePointerArrow{top:-3px!important;left:calc(50% - 9px)!important}
 @media(max-width:560px){#page-upgrade .upgradeRing{width:190px!important;height:190px!important}}
 </style>
