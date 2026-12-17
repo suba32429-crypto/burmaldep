@@ -831,11 +831,63 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 #page-upgrade .upPrevS #upPrevBody>.upgradeTargetCard strong{display:block!important;width:100%!important;margin:7px 0 0!important;padding:0!important;color:#ffb34f!important;font-size:19px!important;font-weight:1000!important;text-shadow:0 2px 6px #000!important}
 @media(max-width:560px){#page-upgrade .upPrevS #upPrevBody>.upgradeTargetCard{min-height:230px!important}}
 </style>
+
+<style id="burmaldep-mobile-refresh">
+/* Mobile-only layout refresh. Desktop layout is intentionally untouched. */
+@media(max-width:760px){
+ .windowbar{display:flex!important;position:sticky;top:0;z-index:90;height:62px;padding:7px 12px;background:rgba(8,5,17,.97);border-bottom:1px solid #392052;box-shadow:0 5px 22px #05020c99;backdrop-filter:blur(14px)}
+ .winbrand{gap:10px;font-size:19px;font-weight:950;letter-spacing:.3px;color:#c47cff}
+ .winlogo{width:44px;height:44px;border-radius:12px;border:1px solid #8b20ff;box-shadow:0 0 16px #8b20ff66}
+ .app{padding:9px 9px 18px;gap:9px}
+ .center{gap:9px}
+ .topnav{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:8px;background:linear-gradient(145deg,#171025,#0f0b19);border-color:#4b2b70}
+ .accountTools{grid-column:1;grid-row:1;display:flex;gap:5px;align-items:center;min-width:0}
+ .accountTools .accountBtn{padding:8px 9px;font-size:11px}
+ .accountTools .avatarBtn{width:38px;height:38px;flex:none}
+ .accountName{max-width:76px;font-size:11px}
+ .topBalance{grid-column:2;grid-row:1;align-self:center;margin:0;padding:7px 8px;border:1px solid #6b4592;border-radius:9px;background:#1a1028;font-size:12px;white-space:nowrap}
+ .casePanel{border-radius:13px;padding:10px;min-height:0}
+ .caseHead{gap:8px;padding:2px 2px 10px}
+ .caseThumb{width:58px;height:58px}
+ .caseName h1{font-size:16px;white-space:normal;line-height:1.2}
+ .caseName small{font-size:10px;line-height:1.25;display:block}
+ .caseCost{font-size:10px}
+ .caseCost b{font-size:14px}
+ .reelShell{min-height:190px;margin-top:9px;padding:8px 0}
+ .reelLanes{padding:0 5px;gap:5px}
+ .reelCard{width:78px;height:94px}
+ .reelCard img{height:64px}
+ .reelCard strong{font-size:9px}
+ .popular,.inventoryPanel{border-radius:13px;padding:10px}
+ .caseStrip{gap:7px}
+ .caseTile{flex-basis:112px;padding:5px}
+ .tileImg{height:62px}
+ .right{margin:0 1px;width:auto;gap:8px;padding:9px}
+ .caseContentsList{max-height:230px}
+ .invGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .invCard .bigImg{height:112px}
+ #page-upgrade .upgradeMain{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"ps" "ring" "pt" "mine" "pick"!important;gap:9px!important}
+ #page-upgrade .upgradeSourceList{grid-template-columns:repeat(2,minmax(0,1fr))!important;max-height:310px}
+ #page-upgrade .upgradeRing{width:164px!important;height:164px!important;margin:8px auto 12px!important}
+ #page-upgrade .upgradeFoot{display:flex;flex-direction:column;align-items:stretch}
+ #page-upgrade .upgradeDo{width:100%;min-height:48px}
+ .mobileBottomNav{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:2px;padding:6px 5px calc(6px + env(safe-area-inset-bottom));background:rgba(11,7,19,.98);border-top:1px solid #64358f;box-shadow:0 -8px 26px #05020cdd}
+ .mobileBottomNav button{min-height:50px;padding:4px 1px;font-size:9px;gap:2px}
+ .mobileBottomNav button .mobileNavIcon{font-size:18px}
+ body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+}
+@media(max-width:390px){
+ .windowbar{height:56px}.winlogo{width:39px;height:39px}.winbrand{font-size:17px}
+ .topnav{padding:6px}.accountTools{gap:4px}.accountTools .accountBtn{padding:7px 6px;font-size:10px}.accountTools .avatarBtn{width:35px;height:35px}
+ .accountName{max-width:58px}.topBalance{font-size:10px;padding:6px}
+ .mobileBottomNav button{font-size:8px}.mobileBottomNav button .mobileNavIcon{font-size:17px}
+}
+</style>
 </head><body>
 <div class="modeGate" id="modeGate"><div class="modeCard"><h1>Добро пожаловать в Burmaldep</h1><p class="modeLead">Выбери, как хочешь играть. Режим можно будет изменить позже.</p><div class="modeChoices"><button class="modeChoice" id="chooseOffline" type="button"><span class="modeGlyph">◌</span><strong>Офлайн</strong><span>Играй локально без подключения к аккаунту и сетевым функциям.</span></button><button class="modeChoice" id="chooseOnline" type="button"><span class="modeGlyph">◎</span><strong>Сетевой режим</strong><span>Обычная игра, аккаунт и синхронизация инвентаря.</span></button><button class="modeChoice helperChoice" id="chooseOptimized" type="button"><span class="modeGlyph">⚡</span><strong>Оптимизированная сеть</strong><span>Добровольный статус помощника. Без ручной настройки лимитов ресурсов.</span></button></div><p class="modeFine">Режим можно сменить позже. Участие не включается скрытно.</p></div></div>
 <div class="modeNotice" id="modeNotice"><div class="modeNoticeCard"><h2 id="modeNoticeTitle">Подключение к сети</h2><p id="modeNoticeText">В сетевом режиме Burmaldep передаёт на сервер необходимые данные аккаунта и прогресса. Устройство не обслуживает других игроков.</p><div class="modeNoticeActions"><button id="cancelOnline" type="button">Назад</button><button class="primary" id="confirmOnline" type="button">Продолжить</button></div></div></div>
 
-<div class="windowbar"><div class="winbrand"><span class="winlogo"><img id="brandAvatar" alt=""></span> Бурмалдеп</div></div><script>fetch("/burmaldep-avatar.jpg.b64").then(r=>{if(!r.ok)throw new Error("avatar");return r.text()}).then(b=>{const src="data:image/jpeg;base64,"+b.trim();["brandAvatar","profileAvatar"].forEach(id=>{const el=document.getElementById(id);if(el)el.src=src});let icon=document.querySelector("link[rel~=\"icon\"]");if(!icon){icon=document.createElement("link");icon.rel="icon";document.head.appendChild(icon)}icon.href=src}).catch(()=>{});</script>
+<div class="windowbar"><div class="winbrand"><span class="winlogo"><img id="brandAvatar" alt=""></span> Бурмалдеп</div></div><script>(()=>{const src="data:image/webp;base64,UklGRnAEAABXRUJQVlA4IGQEAADQIACdASrAAMAAPrVap04nJSOiJLPZgOAWiU3cLjwgWwuN5Fbyz4Y+fuYnxPRzt9vMh5zvpb/1HpHdSFvOIFyfwGyoFwnFGiuDIvQuEfAuE4o0VwZDDDy6usF4vRK6g/jqf/uP6ks32gEnDodGu3c8+XNxFRyaNHVRJJTKmtRCg4FW6iyn10SepQokqcJfvyK62hX+8BwpP4yzK828e5YYeoaIKMdR+Lz/YGFsS8WE8hNTCUv/h2NFPVjnEAqBM8yQyPk6c8d1sPZ6BBOJOXa/2fl/gFfvJVthQrQbW0YVwJWaghgYpNVF7GXi9v/XkQ1V5BoDVjZl/0Wyg2LiRtoQShQSjoXCPgXCcUaK4MhYAP77ZQAAAEExQU0Wr9GXWkf/2onf24V/FrMP5JeYw+o0Cld5NH/HclDHOvC6kVUR72rfB5CPu4usYBZbfkQc3owSGouMNfWFk+k+9RIn0+YcxwqWYblYee6T+zR/A1AmJR4LL0m0N4uAouuCuj/wgI1tbqp+OhvNeOho5So1podaypzARa1i4bDZk2BPjH0FjQjOrOwGTclNB5o9yQos8RLCWXwxxxEsBHkJJAqPS6z2CM6qs+gmmCW/ZW3sOP8tiRpYE+t0PuNDpIVHpYDXcYcmHP1URJaQIUqBRqs4cDxQlxj3Gbl+/bKFJggfnZTvydY7XFzvCLDnVnFGnjwdGy7F+XXkPSD+iCQLttHi5eOxlUkVCbBwPXSNoQq952+rab/aU1H1/a5bhj4w64VV2vsLOkn3DeNqZDa+zWDVFROgLFruRu1kFxbhcTBV6QBOi/qWelxk1dpSkDf7LwddxK6a8Mo28aamx4EFi0HlrFH9JMmM0bSIvtlo1/3X7T9idbp2P2bGUtAQiMSii/LuN1zdiLjFv+BD4OkiPFFD6CnKLbKCZZtRyhnZqMapCV+eAHi9DvftfHGN3ETBB2tJs1pLqizE7euBS3YfQG7GgZkv2y2G9Y96ivTJzMxbOH2w3CNiZjthkWQ4srqltQS4ztFkS0Jd17QrY9G8Ay81+0jX53YZJRtuhn7Jel9M1zHVFiDbmIQ/NBvh60JFDHMHOXVbXKBnJu2cVjMuk4AxPTd+OjKTqtePt82fJ1LbXkavg39fgZ1/+c2eFEOyrMCE5CfUsLjzWeKNURekbFveL5S10K3x8lEj35Ssbhn12HA4dt40JrQ/Wj+ebpUVeTUqu4bJNYYzMdVf6YCmTyJD9ZIYdJSqgPnm+ipbpfkwvvh6JGQhHAyqmqY2bGGj0sk7NrIT5iQnkwS1Ivng8jbz3Wt5KKjvD6xsXhg5LeVb/nI6ZqtArsWaMJZOo8kaQ8oQK+HRGjR6d46LgD8B8AKCLagvEBcFZYr27qCneTShOX9piMlpM1KHZAft86Dp30JIHtF87bmcYGiXPsVcGju2MTdVAqdjtRj8TjR99EmauJdkYUNgdXC8rzFMN56s6ZyyFrkW6+hLCcmNUa9NgbAAAAAAAAAAAA==";["brandAvatar","profileAvatar"].forEach(id=>{const el=document.getElementById(id);if(el)el.src=src});const icon=document.querySelector('link[rel~="icon"]');if(icon)icon.href="/app-icon.svg"})();</script>
 <div class="app">
 <aside class="left"><div class="profile"><img id="profileAvatar" alt="Аватар BURMALDEP"><div class="profileTitle"><b>БУРМАЛДЕП</b><small>Открывай кейсы — собирай легенды!</small></div></div>
 <div class="onlinePanel"><div class="onlineHead"><span>🟢 Сейчас в игре</span><span class="onlinePill">Онлайн: <b id="onlineCount">0</b></span></div><div class="onlinePlayers" id="onlinePlayers"><div class="onlineEmpty">Войди, чтобы увидеть игроков онлайн.</div></div></div>

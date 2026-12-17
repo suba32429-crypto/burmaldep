@@ -1,0 +1,73 @@
+name: Build Burmaldep Android APK
+on:
+  push:
+    branches:
+      - mobile-layout-brand-apk
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: |
+            platform-tools
+            platforms;android-35
+            build-tools;35.0.0
+      - name: Install Capacitor
+        run: |
+          npm init -y
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/assets sharp
+          mkdir -p www assets
+          printf '<!doctype html><html><head><meta charset="utf-8"></head><body></body></html>' > www/index.html
+      - name: Prepare app icon and Capacitor config
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import sharp from 'sharp';
+          const svg = fs.readFileSync('app-icon.svg', 'utf8');
+          const match = svg.match(/data:image\/webp;base64,([^"]+)/);
+          if (!match) throw new Error('Burmaldep logo data was not found');
+          await sharp(Buffer.from(match[1], 'base64')).resize(1024, 1024).png().toFile('assets/icon.png');
+          NODE
+          cat > capacitor.config.json <<'JSON'
+          {
+            "appId": "com.burmaldep.mobile",
+            "appName": "Burmaldep",
+            "webDir": "www",
+            "server": {
+              "url": "https://burmaldep.suba32429.workers.dev/",
+              "cleartext": false,
+              "allowNavigation": ["burmaldep.suba32429.workers.dev"]
+            }
+          }
+          JSON
+      - name: Generate Android project
+        run: |
+          npx cap add android
+          npx @capacitor/assets generate --android --assetPath assets
+          npx cap sync android
+      - name: Build debug APK
+        run: |
+          cd android
+          ./gradlew assembleDebug
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: burmaldep-android-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

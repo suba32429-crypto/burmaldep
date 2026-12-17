@@ -1,4 +1,4 @@
-const CACHE = "burmaldep-shell-v14";
+const CACHE = "burmaldep-shell-v15";
 // Network-first refresh keeps deployed AI and interface updates from staying stale.
 const STATIC_FILES = ["/", "/manifest.webmanifest", "/app-icon.svg", "/offline.html"];
 
