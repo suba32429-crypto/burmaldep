@@ -2,6 +2,7 @@ name: Build Burmaldep Android APK
 on:
   push:
     branches:
+      - main
       - mobile-layout-brand-apk
   workflow_dispatch:
 permissions:
