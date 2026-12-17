@@ -883,6 +883,59 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
  .mobileBottomNav button{font-size:8px}.mobileBottomNav button .mobileNavIcon{font-size:17px}
 }
 </style>
+
+<style id="burmaldep-mobile-responsive-balance">
+/* Responsive mobile header and fluid sizing across phone widths / zoom levels. */
+@media(max-width:760px){
+ .windowbar{
+  height:auto!important;min-height:62px!important;display:flex!important;flex-wrap:wrap!important;
+  align-items:center!important;gap:7px 10px!important;padding:7px 10px!important;
+ }
+ .winbrand{flex:1 1 auto!important;min-width:0!important;white-space:nowrap!important;gap:8px!important;font-size:clamp(15px,4.6vw,19px)!important}
+ .winlogo{width:clamp(36px,10vw,44px)!important;height:clamp(36px,10vw,44px)!important;flex:0 0 auto!important}
+ .topBalance{
+  display:flex!important;align-items:center!important;justify-content:center!important;flex:0 1 auto!important;
+  min-width:0!important;max-width:48vw!important;margin:0 0 0 auto!important;padding:6px 9px!important;
+  border:1px solid #6b4592!important;border-radius:9px!important;background:#1a1028!important;
+  color:var(--gold)!important;font-size:clamp(10px,3vw,13px)!important;font-weight:950!important;
+  line-height:1.2!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+ }
+ .topnav{flex:1 0 100%!important;width:100%!important;min-width:0!important;grid-template-columns:minmax(0,1fr)!important}
+ .topnav .tabs{display:none!important}
+ .topnav .accountTools{grid-column:1!important;grid-row:auto!important;min-width:0!important;flex-wrap:wrap!important}
+ .balance{display:none!important}
+ .app,.center,.page,.casePanel,.upgradeWrap,.upgradeGrid,.upgradeBox{min-width:0!important;max-width:100%!important}
+ .app{width:100%!important;overflow-x:clip!important}
+ .caseHead,.caseName,.caseCost,.upgradeHead,.upgradeFoot,.upgradeBoxHead{min-width:0!important;flex-wrap:wrap!important}
+ .caseName{flex:1 1 190px!important}
+ .caseName h1{overflow-wrap:anywhere!important}
+ .qtys{flex-wrap:wrap!important}
+ .qtys button{min-width:0!important;flex:1 1 38px!important}
+ .invGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .upgradeGrid{grid-template-columns:minmax(0,1fr)!important}
+ .upgradeCatalogGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr))!important}
+ .upgradeItems,.upgradeSourceList,.upPick .pickGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))!important}
+ img,video,canvas,svg{max-width:100%}
+}
+@media(max-width:420px){
+ .windowbar{gap:6px 7px!important;padding:6px 8px!important}
+ .winbrand{font-size:clamp(14px,4.2vw,17px)!important}
+ .topBalance{max-width:52vw!important;padding:5px 7px!important;font-size:10px!important}
+ .accountName{max-width:52px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+ .accountTools .accountBtn{padding:7px 7px!important;font-size:10px!important}
+ .casePanel{padding:8px!important}
+ .caseHead{align-items:center!important}
+ .caseThumb{width:clamp(42px,14vw,58px)!important;height:clamp(42px,14vw,58px)!important}
+ .reelCard{width:clamp(66px,20vw,78px)!important}
+ .mobileBottomNav button{min-width:0!important;overflow:hidden!important}
+}
+@media(max-width:350px){
+ .topBalance{max-width:49vw!important;font-size:9px!important}
+ .winbrand{gap:6px!important}
+ .mobileBottomNav button{font-size:7px!important}
+ .mobileBottomNav button .mobileNavIcon{font-size:15px!important}
+}
+</style>
 </head><body>
 <div class="modeGate" id="modeGate"><div class="modeCard"><h1>Добро пожаловать в Burmaldep</h1><p class="modeLead">Выбери, как хочешь играть. Режим можно будет изменить позже.</p><div class="modeChoices"><button class="modeChoice" id="chooseOffline" type="button"><span class="modeGlyph">◌</span><strong>Офлайн</strong><span>Играй локально без подключения к аккаунту и сетевым функциям.</span></button><button class="modeChoice" id="chooseOnline" type="button"><span class="modeGlyph">◎</span><strong>Сетевой режим</strong><span>Обычная игра, аккаунт и синхронизация инвентаря.</span></button><button class="modeChoice helperChoice" id="chooseOptimized" type="button"><span class="modeGlyph">⚡</span><strong>Оптимизированная сеть</strong><span>Добровольный статус помощника. Без ручной настройки лимитов ресурсов.</span></button></div><p class="modeFine">Режим можно сменить позже. Участие не включается скрытно.</p></div></div>
 <div class="modeNotice" id="modeNotice"><div class="modeNoticeCard"><h2 id="modeNoticeTitle">Подключение к сети</h2><p id="modeNoticeText">В сетевом режиме Burmaldep передаёт на сервер необходимые данные аккаунта и прогресса. Устройство не обслуживает других игроков.</p><div class="modeNoticeActions"><button id="cancelOnline" type="button">Назад</button><button class="primary" id="confirmOnline" type="button">Продолжить</button></div></div></div>
@@ -1716,7 +1769,18 @@ if(cfg.fastUp&&!fastUpgrade)$('fastUpgradeToggle').click();
 (function(){
  try{
   var wb=document.querySelector('.windowbar'),tn=document.querySelector('.topnav');
+  var brand=wb&&wb.querySelector('.winbrand'),balance=tn&&tn.querySelector('.topBalance');
   if(wb&&tn)wb.appendChild(tn);
+  function placeMobileBalance(){
+   if(!wb||!tn||!brand||!balance)return;
+   if(window.matchMedia('(max-width:760px)').matches){
+    if(balance.parentElement!==wb)brand.insertAdjacentElement('afterend',balance);
+   }else if(balance.parentElement!==tn){
+    tn.appendChild(balance);
+   }
+  }
+  placeMobileBalance();
+  window.addEventListener('resize',placeMobileBalance,{passive:true});
   var cp=document.querySelector('#page-cases .casePanel'),cc=document.querySelector('.caseContentsPanel');
   if(cp&&cc)cp.appendChild(cc);
   var btn=document.getElementById('openCase'),t0=0;
