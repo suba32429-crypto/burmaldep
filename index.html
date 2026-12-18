@@ -1149,12 +1149,35 @@ for(const [name,value,asset] of [["Меллий",20000000,"melliy"],["Прост
 }
 cases.push({id:12,name:'Я помылся — аура в тазике',photo:0,image:'assets/items/aura-v-tazike.webp',price:50000000,specialItems:premiumItems,mythicOnly:true});
 const missionRewardItem={id:items.length,caseId:-4,name:'Босс Бурмалды',rarity:'Мифический',color:rarityColors[5],image:megaBossPhoto,value:10000000,boss:true,missionReward:true};items.push(missionRewardItem);
+const larpPhotoPaths=[
+ 'assets/items/larp-05.jpg',
+ 'assets/items/larp-06.jpg',
+ 'assets/items/larp-04.jpg',
+ 'assets/items/larp-03.jpg',
+ 'assets/items/larp-02.jpg',
+ 'assets/items/larp-01.jpg'
+];
+const larpDefinitions=[
+ {name:'MEGA LARP MOG',value:3000000000,rarity:'Мифический',color:rarityColors[5]},
+ {name:'MOG MELL',value:1000000000,rarity:'Мифический',color:rarityColors[5]},
+ {name:'Помылся и поларпел',value:500000000,rarity:'Секретный',color:rarityColors[4]},
+ {name:'Жёсткий ларп',value:333000000,rarity:'Секретный',color:rarityColors[4]},
+ {name:'Мелл ларп на чили',value:200000000,rarity:'Легендарный',color:rarityColors[3]},
+ {name:'Легендарный Мелл',value:100000000,rarity:'Легендарный',color:rarityColors[3]}
+];
+const larpItems=larpDefinitions.map((definition,index)=>{
+ const item={id:items.length,caseId:13,...definition,image:larpPhotoPaths[index],boss:index>=4,mythic:index>=4,larpCaseItem:true,specialCaseOnly:true};
+ items.push(item);
+ return item;
+});
+cases.push({id:13,name:'LARP за 333 лямов',image:'assets/items/larp-06.jpg',price:333000000,specialItems:larpItems,exclusiveItems:true});
+
 /* значения предметов по редкостям */
 (function(){
  const R={'Обычный':[1000,10000],'Редкий':[5000,30000],'Эпический':[50000,150000],'Легендарный':[200000,1000000],'Секретный':[2000000,10000000]};
  const rnd=a=>{const x=Math.sin(a*12.9898+7*78.233)*43758.5453;return x-Math.floor(x)};
  const rd=v=>v<100000?Math.round(v/100)*100:v<1000000?Math.round(v/1000)*1000:Math.round(v/10000)*10000;
- for(const it of items){const r=R[it.rarity];if(!r||it.mythic||it.missionReward||it.caseId===-1)continue;
+ for(const it of items){const r=R[it.rarity];if(!r||it.mythic||it.missionReward||it.caseId===-1||it.larpCaseItem)continue;
   const n=rnd(it.id),t=(it.caseId>=0&&it.caseId<12)?Math.min(1,n*0.12+(it.caseId/11)*0.88):n;it.value=rd(r[0]+(r[1]-r[0])*t)}
  const fixed={'Мама Бурмалда':120000,'Птица-переполох':250000,'Панк-район':400000,'Бульба-монстр':600000,'Меллстрой на чиле':900000,'Меллстройский император':2500000,'Бурма на максималках':4000000,'Легенда стрима':6000000,'Меллстройский хаос':8000000,'Мега Бурмалда Босс':9500000};
  const elite=['Король Бурмалдепа','Меллстройский титан','Бурма из легенд','Золотой хаос','Император эфира','Бурмальный феномен','Повелитель стрима','Абсолютный Мелл','Бурмалда: финальная форма'];
@@ -1199,13 +1222,13 @@ function updateOpenButton(){$('openCase').textContent='Открыть кейс �
 function makeImg(src,alt='',fallbackSrc=fallback){return '<img src="'+esc(src)+'" alt="'+esc(alt)+'" loading="lazy" decoding="async" fetchpriority="low" onerror="this.onerror=null;this.src=&quot;'+esc(fallbackSrc)+'&quot;">'}
 function itemImg(item){const url=item.image?item.image:item.placeholder?fallback:item.megaBoss?megaBossPhoto:item.bonus?bonusPhotos[item.photo]:photos[item.photo];return makeImg(url,item.name,item.megaBoss?megaBossPhoto:fallback)}
 function caseImage(c){return c?.image||photos[c?.photo]||photos[0]}
-function getDropPool(caseId){const c=cases[caseId];if(!c)return [];if(c.mythicOnly)return Array.isArray(c.specialItems)?c.specialItems.filter(x=>x.specialCaseOnly&&x.caseId===-2):[];return items.filter(x=>!x.specialCaseOnly&&!x.missionReward&&(x.caseId===caseId||x.caseId===-1));}
+function getDropPool(caseId){const c=cases[caseId];if(!c)return [];if(c.exclusiveItems)return Array.isArray(c.specialItems)?c.specialItems:[];if(c.mythicOnly)return Array.isArray(c.specialItems)?c.specialItems.filter(x=>x.specialCaseOnly&&x.caseId===-2):[];return items.filter(x=>!x.specialCaseOnly&&!x.missionReward&&(x.caseId===caseId||x.caseId===-1));}
 function itemCard(item,inventoryIndex){const fav=!!state.favoriteSlots[inventoryIndex];return '<article class="invCard '+(fav?'isFavorite':'')+'" style="--rarity:'+item.color+'"><div class="bigImg">'+itemImg(item)+'<button class="invStar '+(fav?'active':'')+'" type="button" aria-label="'+(fav?'Снять защиту':'Защитить предмет')+'" onclick="toggleFavorite('+inventoryIndex+')">'+(fav?'★':'☆')+'</button></div><div class="details"><b>'+esc(item.name)+'</b><small>'+esc(item.rarity)+(fav?' · Защищён':'')+'</small><strong>'+money(item.value)+' БК</strong>'+(fav?'<button class="protectedTag" type="button" disabled>Нельзя продать или апгрейдить</button>':'<button onclick="sellOne('+inventoryIndex+')">Продать за '+money(item.value)+' БК</button>')+'</div></article>'}
 function reelCard(item,selected=false){return '<div class="reelCard '+(selected?'selected':'')+'" style="--rarity:'+item.color+'">'+itemImg(item)+'<strong style="color:'+item.color+'">'+esc(item.name)+'</strong></div>'}
 function getCaseItems(caseId){return getDropPool(caseId)}
 function renderLanes(previewOnly=false){let shell=$('reelLanes');let count=qty;shell.classList.toggle('multi',count>=5);shell.classList.toggle('mega',count>=25);shell.innerHTML='';if(previewOnly){let arr=getCaseItems(state.caseId);if(cases[state.caseId]?.mythicOnly){shell.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;width:100%">'+arr.map(x=>reelCard(x)).join('')+'</div>';return}shell.innerHTML='<div class="lane"><div class="laneWindow"><div class="laneTrack">'+arr.map(y=>reelCard(y)).join('')+'</div></div></div>';return}}
 function renderCaseStrip(){
- const root=$('caseStrip');root.innerHTML=cases.map(c=>'<button class="caseTile '+(c.id===state.caseId?'active':'')+'" data-case="'+c.id+'"><div class="tileImg">'+makeImg(caseImage(c),c.name)+'</div><b>'+esc(c.name)+'</b><small>'+money(c.price)+' БК</small></button>').join('');
+ const root=$('caseStrip');root.innerHTML=cases.slice().sort((a,b)=>a.price-b.price).map(c=>'<button class="caseTile '+(c.id===state.caseId?'active':'')+'" data-case="'+c.id+'"><div class="tileImg">'+makeImg(caseImage(c),c.name)+'</div><b>'+esc(c.name)+'</b><small>'+money(c.price)+' БК</small></button>').join('');
  root.querySelectorAll('[data-case]').forEach(b=>b.addEventListener('click',()=>selectCase(Number(b.dataset.case))));
 }
 function renderCaseContents(){const root=$('caseContentsList');if(!root)return;const pool=getDropPool(state.caseId);$('caseContentsCount').textContent=pool.length+' предметов';root.innerHTML=pool.map(item=>'<div class="caseContentRow" style="--rarity:'+item.color+'"><span class="caseContentThumb">'+itemImg(item)+'</span><span class="caseContentInfo"><b>'+esc(item.name)+'</b><small>'+esc(item.rarity)+'</small></span><strong>'+money(item.value)+' БК</strong></div>').join('')||'<div class="upgradePlaceholder">В этом кейсе пока нет предметов.</div>'}
