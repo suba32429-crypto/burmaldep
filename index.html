@@ -1150,12 +1150,12 @@ for(const [name,value,asset] of [["Меллий",20000000,"melliy"],["Прост
 cases.push({id:12,name:'Я помылся — аура в тазике',photo:0,image:'assets/items/aura-v-tazike.webp',price:50000000,specialItems:premiumItems,mythicOnly:true});
 const missionRewardItem={id:items.length,caseId:-4,name:'Босс Бурмалды',rarity:'Мифический',color:rarityColors[5],image:megaBossPhoto,value:10000000,boss:true,missionReward:true};items.push(missionRewardItem);
 const larpPhotoPaths=[
- 'assets/items/larp-05.jpg',
- 'assets/items/larp-06.jpg',
- 'assets/items/larp-04.jpg',
- 'assets/items/larp-03.jpg',
- 'assets/items/larp-02.jpg',
- 'assets/items/larp-01.jpg'
+ 'assets/items/larp-05.webp',
+ 'assets/items/larp-06.webp',
+ 'assets/items/larp-04.webp',
+ 'assets/items/larp-03.webp',
+ 'assets/items/larp-02.webp',
+ 'assets/items/larp-01.webp'
 ];
 const larpDefinitions=[
  {name:'MEGA LARP MOG',value:3000000000,rarity:'Мифический',color:rarityColors[5]},
@@ -1170,7 +1170,7 @@ const larpItems=larpDefinitions.map((definition,index)=>{
  items.push(item);
  return item;
 });
-cases.push({id:13,name:'LARP за 333 лямов',image:'assets/items/larp-06.jpg',price:333000000,specialItems:larpItems,exclusiveItems:true});
+cases.push({id:13,name:'LARP за 333 лямов',image:'assets/items/larp-06.webp',price:333000000,specialItems:larpItems,exclusiveItems:true});
 
 /* значения предметов по редкостям */
 (function(){
