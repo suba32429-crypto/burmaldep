@@ -1150,11 +1150,11 @@ for(const [name,value,asset] of [["Меллий",20000000,"melliy"],["Прост
 cases.push({id:12,name:'Я помылся — аура в тазике',photo:0,image:'assets/items/aura-v-tazike.webp',price:50000000,specialItems:premiumItems,mythicOnly:true});
 const missionRewardItem={id:items.length,caseId:-4,name:'Босс Бурмалды',rarity:'Мифический',color:rarityColors[5],image:megaBossPhoto,value:10000000,boss:true,missionReward:true};items.push(missionRewardItem);
 const larpPhotoPaths=[
- 'assets/items/larp-01.webp',
- 'assets/items/larp-02.webp',
- 'assets/items/larp-03.webp',
- 'assets/items/larp-04.webp',
- 'assets/items/larp-05.webp',
+ 'assets/items/larp-01.jpg',
+ 'assets/items/larp-02.jpg',
+ 'assets/items/larp-03.jpg',
+ 'assets/items/larp-04.jpg',
+ 'assets/items/larp-05.jpg',
  'assets/items/larp-06.webp'
 ];
 const larpDefinitions=[
@@ -1228,7 +1228,7 @@ function reelCard(item,selected=false){return '<div class="reelCard '+(selected?
 function getCaseItems(caseId){return getDropPool(caseId)}
 function renderLanes(previewOnly=false){let shell=$('reelLanes');let count=qty;shell.classList.toggle('multi',count>=5);shell.classList.toggle('mega',count>=25);shell.innerHTML='';if(previewOnly){let arr=getCaseItems(state.caseId);if(cases[state.caseId]?.mythicOnly){shell.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;width:100%">'+arr.map(x=>reelCard(x)).join('')+'</div>';return}shell.innerHTML='<div class="lane"><div class="laneWindow"><div class="laneTrack">'+arr.map(y=>reelCard(y)).join('')+'</div></div></div>';return}}
 function renderCaseStrip(){
- const root=$('caseStrip');root.innerHTML=cases.map(c=>'<button class="caseTile '+(c.id===state.caseId?'active':'')+'" data-case="'+c.id+'"><div class="tileImg">'+makeImg(caseImage(c),c.name)+'</div><b>'+esc(c.name)+'</b><small>'+money(c.price)+' БК</small></button>').join('');
+ const root=$('caseStrip');root.innerHTML=cases.slice().sort((a,b)=>a.price-b.price).map(c=>'<button class="caseTile '+(c.id===state.caseId?'active':'')+'" data-case="'+c.id+'"><div class="tileImg">'+makeImg(caseImage(c),c.name)+'</div><b>'+esc(c.name)+'</b><small>'+money(c.price)+' БК</small></button>').join('');
  root.querySelectorAll('[data-case]').forEach(b=>b.addEventListener('click',()=>selectCase(Number(b.dataset.case))));
 }
 function renderCaseContents(){const root=$('caseContentsList');if(!root)return;const pool=getDropPool(state.caseId);$('caseContentsCount').textContent=pool.length+' предметов';root.innerHTML=pool.map(item=>'<div class="caseContentRow" style="--rarity:'+item.color+'"><span class="caseContentThumb">'+itemImg(item)+'</span><span class="caseContentInfo"><b>'+esc(item.name)+'</b><small>'+esc(item.rarity)+'</small></span><strong>'+money(item.value)+' БК</strong></div>').join('')||'<div class="upgradePlaceholder">В этом кейсе пока нет предметов.</div>'}
