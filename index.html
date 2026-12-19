@@ -1261,7 +1261,7 @@ function formatUpgradeChance(value){return value<10?value.toFixed(2):value.toFix
 function randomUnit(){try{const values=new Uint32Array(1);crypto.getRandomValues(values);return values[0]/4294967296}catch(e){return Math.random()}}
 function isUpgradeWinningAngle(angle,chance){const distance=Math.abs(((angle-180+540)%360)-180);return distance<=chance*180}
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).catch(()=>{}));}
-function save(){try{localStorage.setItem('burmaldep-live-state',JSON.stringify(state))}catch(e){notify('Браузер не смог сохранить изменения')}if(currentPlayer)scheduleInventorySync()}
+function save(){try{localStorage.setItem('burmaldep-live-state',JSON.stringify(state));if(currentPlayer)localStorage.setItem('burmaldep-balance-'+String(currentPlayer.id),String(Math.max(0,Math.trunc(Number(state.balance)||0))))}catch(e){notify('Браузер не смог сохранить изменения')}if(currentPlayer)scheduleInventorySync()}
 function playBurmaldepShow(target){
  return new Promise(resolve=>{
   const ov=document.createElement('div');ov.className='rareShow';
@@ -1454,83 +1454,27 @@ const UPGRADE_SYNC_KEY='burmaldep-upgrade-sync-pending';
 let currentPlayer=null;
 let onlineRealtimeClient=null,onlineRealtimeChannel=null,dropRealtimeChannel=null,onlinePresenceIds=new Set(),onlineRealtimeReady=false;
 let inventoryRevision=0,tradeTargetPlayer=null,tradeTargetInventory=[],tradeOwnInventory=[],tradeRefreshTimer=null,tradeKnownStatuses=new Map();
-let serverBalance=null,queuedBalance=null,balanceSyncChain=Promise.resolve();
-let feedSeen=new Set(),feedInitialized=false;
-let inventorySyncTimer=null;
-function inventoryImageUrl(item){const url=item.image||(item.placeholder?fallback:item.megaBoss?megaBossPhoto:item.bonus?bonusPhotos[item.photo]:photos[item.photo]);return typeof url==='string'&&/^https:\/\//i.test(url)?url:null}
-function inventoryPayload(){return state.inventory.slice(0,200).map((id,index)=>{const item=items[id];return item?{item_id:item.id,item_name:item.name,item_image:inventoryImageUrl(item),item_value:item.value,rarity:item.rarity,is_favorite:!!state.favoriteSlots[index]}:null}).filter(Boolean)}
-function scheduleInventorySync(){if(!currentPlayer)return;clearTimeout(inventorySyncTimer);inventorySyncTimer=setTimeout(()=>syncAccountInventory().then(()=>{try{localStorage.removeItem(UPGRADE_SYNC_KEY)}catch(e){}}).catch(e=>console.warn('Не удалось сохранить инвентарь:',e.message)),350)}
-async function syncAccountInventory(){if(!currentPlayer)return;const result=await apiRequest('inventory','POST',{items:inventoryPayload(),revision:inventoryRevision});inventoryRevision=Number(result.revision)||inventoryRevision;}
-function applyServerBalance(value){
- const balance=Number(value);
- if(!Number.isSafeInteger(balance)||balance<0)return false;
- serverBalance=balance;queuedBalance=balance;state.balance=balance;
- try{localStorage.setItem('burmaldep-live-state',JSON.stringify(state))}catch(e){}
- updateBalance();return true;
-}
 const BALANCE_OWNER_KEY='burmaldep-balance-owner';
-let balanceSyncTimer=null;
-let balanceSavedOnOfflineFor=null;
 async function loadAccountBalance(isNewAccount=false,preferLocal=false){
- const data=await apiRequest('balance');
- if(data.balance!==null&&data.balance!==undefined){
-  const server=Number(data.balance),local=Math.max(0,Math.min(1000000000000,Math.trunc(Number(state.balance)||0)));
-  const owner=localStorage.getItem(BALANCE_OWNER_KEY);
-  const canMigrate=preferLocal&&hasLegacySavedState&&!owner&&Number.isSafeInteger(local)&&local!==server;
-  if(!canMigrate){if(!applyServerBalance(server))throw new Error('Сервер вернул некорректный баланс');}
-  else{
-   serverBalance=server;queuedBalance=local;state.balance=local;
-  }
-  localStorage.setItem(BALANCE_OWNER_KEY,String(currentPlayer.id));
-  hasLegacySavedState=false;return;
+ if(!currentPlayer)return;
+ const playerId=String(currentPlayer.id),key='burmaldep-balance-'+playerId;
+ let stored=localStorage.getItem(key);
+ if(stored===null){
+  const previousOwner=localStorage.getItem(BALANCE_OWNER_KEY);
+  const legacyCanBelongToPlayer=previousOwner===playerId||(!previousOwner&&hasLegacySavedState);
+  const initial=legacyCanBelongToPlayer?Number(state.balance):12450;
+  state.balance=Math.max(0,Math.min(1000000000000,Math.trunc(Number.isFinite(initial)?initial:12450)));
+ }else{
+  const parsed=Number(stored);
+  if(Number.isSafeInteger(parsed)&&parsed>=0)state.balance=Math.min(parsed,1000000000000);
  }
- if(hasLegacySavedState||isNewAccount){
-  const initial=Math.max(0,Math.min(1000000000000,Math.trunc(Number(state.balance)||0)));
-  const initialized=await apiRequest('balance','POST',{action:'initialize',balance:initial});
-  if(!applyServerBalance(initialized.balance))throw new Error('Не удалось подтвердить перенос БК');
-  localStorage.setItem(BALANCE_OWNER_KEY,String(currentPlayer.id));
-  hasLegacySavedState=false;return;
- }
- serverBalance=null;queuedBalance=null;
- notify('Баланс ещё не перенесён. Старые БК не изменены.');
-}
-async function syncBalanceNow(keepalive=false){
- if(!currentPlayer||serverBalance===null)return false;
- clearTimeout(balanceSyncTimer);
- balanceSyncChain=balanceSyncChain.then(async()=>{
-  while(currentPlayer&&serverBalance!==null){
-   const target=Math.max(0,Math.min(1000000000000,Math.trunc(Number(queuedBalance===null?state.balance:queuedBalance)||0)));
-   const delta=target-serverBalance;
-   if(!delta)break;
-   const step=Math.sign(delta)*Math.min(Math.abs(delta),1000000000);
-   const result=await apiRequest('balance','POST',{action:'change',delta:step},{keepalive});
-   const confirmed=Number(result.balance);
-   if(!Number.isSafeInteger(confirmed)||confirmed<0)throw new Error('Сервер не подтвердил новый баланс');
-   serverBalance=confirmed;
-  }
-  if(currentPlayer&&queuedBalance===serverBalance){
-   state.balance=serverBalance;
-   try{localStorage.setItem('burmaldep-live-state',JSON.stringify(state));localStorage.setItem(BALANCE_OWNER_KEY,String(currentPlayer.id))}catch(e){}
-   updateBalance();
-   if($('page-top')?.classList.contains('active'))loadTop();
-  }
-  return queuedBalance===serverBalance;
- }).catch(async error=>{
-  console.warn('Не удалось сохранить баланс на сервере:',error.message);
-  try{const latest=await apiRequest('balance');if(latest.balance!==null&&Number.isSafeInteger(Number(latest.balance)))serverBalance=Number(latest.balance)}catch(e){}
-  notify('БК сохранены в браузере. Сервер попробует сохранить их при следующем выходе из сети.');
-  return false;
- });
- return balanceSyncChain;
-}
-async function saveBalanceOnceOnOffline(){
- if(!currentPlayer||serverBalance===null)return false;
- const playerId=String(currentPlayer.id),target=Math.max(0,Math.min(1000000000000,Math.trunc(Number(state.balance)||0)));
- queuedBalance=target;
- clearTimeout(balanceSyncTimer);
- const saved=await syncBalanceNow(true);
- if(saved&&serverBalance===target){balanceSavedOnOfflineFor=playerId;return true;}
- return false;
+ try{
+  localStorage.setItem(key,String(state.balance));
+  localStorage.setItem(BALANCE_OWNER_KEY,playerId);
+  localStorage.setItem('burmaldep-live-state',JSON.stringify(state));
+ }catch(e){notify('Не удалось сохранить БК в браузере')}
+ hasLegacySavedState=false;
+ updateBalance();
 }
 async function loadAccountInventory(){
  const data=await apiRequest('inventory'),saved=Array.isArray(data.items)?data.items:[];
@@ -1579,7 +1523,7 @@ async function authenticate(mode){
  $('authHint').textContent='Подключаемся…';
  try{
   const data=await apiRequest(mode,'POST',{username,password});
-  localStorage.setItem(AUTH_KEY,data.token);currentPlayer=data.user;balanceSavedOnOfflineFor=null;updateAccountUI();startOnlinePresence();await syncOptimizedMode();renderMissionProgress();
+  localStorage.setItem(AUTH_KEY,data.token);currentPlayer=data.user;updateAccountUI();startOnlinePresence();await syncOptimizedMode();renderMissionProgress();
   $('authModal').classList.remove('show');$('authPassword').value='';
   notify(mode==='register'?'Аккаунт создан!':'Ты вошёл в аккаунт');
   await loadAccountBalance(mode==='register',false);
@@ -1590,7 +1534,7 @@ async function authenticate(mode){
 }
 async function loadCurrentPlayer(){
  if(!apiToken()){updateAccountUI();return}
- try{const data=await apiRequest('me');currentPlayer=data.user;balanceSavedOnOfflineFor=null;startOnlinePresence();applyMultiItemUpgradeSetting(data.user.multi_item_upgrade_enabled);updateAccountUI();await syncOptimizedMode();renderMissionProgress();await loadAccountBalance(false,true);await loadAccountInventory();await refreshTrades();await refreshSharedData();await pingPresence();}
+ try{const data=await apiRequest('me');currentPlayer=data.user;startOnlinePresence();applyMultiItemUpgradeSetting(data.user.multi_item_upgrade_enabled);updateAccountUI();await syncOptimizedMode();renderMissionProgress();await loadAccountBalance(false,true);await loadAccountInventory();await refreshTrades();await refreshSharedData();await pingPresence();}
  catch(e){
   if(e.status===401){localStorage.removeItem(AUTH_KEY);currentPlayer=null;}
   updateAccountUI();
@@ -1849,7 +1793,7 @@ function openProfile(){
 }
 $('avatarOpen').addEventListener('click',openProfile);
 $('profileLogout').addEventListener('click',()=>$('logoutConfirmModal').classList.add('show'));$('logoutCancel').addEventListener('click',()=>$('logoutConfirmModal').classList.remove('show'));
-$('logoutConfirm').addEventListener('click',async()=>{const saved=await saveBalanceOnceOnOffline();if(!saved&&currentPlayer)notify('Не удалось подтвердить сохранение БК. Локальная копия сохранена.');stopOnlinePresence();save();localStorage.removeItem(AUTH_KEY);currentPlayer=null;feedSeen.clear();$('logoutConfirmModal').classList.remove('show');$('profileModal').classList.remove('show');updateAccountUI();renderMissionProgress();$('onlineCount').textContent='0';$('onlinePlayers').innerHTML='<div class="onlineEmpty">Войди, чтобы увидеть игроков онлайн.</div>';$('liveFeed').innerHTML='<div class="feedEmpty">Войди, чтобы увидеть предметы игроков.</div>';notify('Ты вышел из аккаунта')});
+$('logoutConfirm').addEventListener('click',async()=>{stopOnlinePresence();save();localStorage.removeItem(AUTH_KEY);currentPlayer=null;feedSeen.clear();$('logoutConfirmModal').classList.remove('show');$('profileModal').classList.remove('show');updateAccountUI();renderMissionProgress();$('onlineCount').textContent='0';$('onlinePlayers').innerHTML='<div class="onlineEmpty">Войди, чтобы увидеть игроков онлайн.</div>';$('liveFeed').innerHTML='<div class="feedEmpty">Войди, чтобы увидеть предметы игроков.</div>';notify('Ты вышел из аккаунта')});
 $('profileDelete').addEventListener('click',()=>{$('deleteAccountPassword').value='';$('deleteAccountHint').textContent='';$('deleteAccountModal').classList.add('show')});$('deleteAccountCancel').addEventListener('click',()=>$('deleteAccountModal').classList.remove('show'));
 $('deleteAccountConfirm').addEventListener('click',async()=>{const password=$('deleteAccountPassword').value;if(!password){$('deleteAccountHint').textContent='Введи пароль аккаунта.';return}$('deleteAccountConfirm').disabled=true;$('deleteAccountHint').textContent='Проверяем пароль…';try{await apiRequest('delete-account','POST',{password});localStorage.removeItem(AUTH_KEY);currentPlayer=null;state.inventory=[];state.favoriteSlots=[];state.balance=12450;state.caseId=0;state.openingCount=0;save();$('deleteAccountModal').classList.remove('show');$('profileModal').classList.remove('show');updateAccountUI();updateBalance();renderInventoryPage();renderUpgrade();renderMissionProgress();notify('Аккаунт удалён')}catch(e){$('deleteAccountHint').textContent=e.message}finally{$('deleteAccountConfirm').disabled=false}});
 $('profileChangeAvatar').addEventListener('click',()=>$('avatarFile').click());
@@ -1883,7 +1827,7 @@ $('authPassword').addEventListener('keydown',e=>{if(e.key==='Enter')authenticate
 const MODE_KEY='burmaldep-play-mode';
 let pendingMode='online';
 async function syncOptimizedMode(){if(!currentPlayer)return;const enabled=localStorage.getItem(MODE_KEY)==='optimized';if(!!currentPlayer.optimized_mode===enabled)return;const data=await apiRequest('optimized-mode','POST',{enabled});currentPlayer.optimized_mode=!!data.optimized_mode;updateAccountUI();}
-async function applyPlayMode(mode){if(mode==='offline'&&currentPlayer){const saved=await saveBalanceOnceOnOffline();if(!saved)notify('Не удалось подтвердить сохранение БК. Баланс останется на этом устройстве.');}localStorage.setItem(MODE_KEY,mode);$('modeGate').classList.add('hidden');if(mode==='offline'){stopOnlinePresence();if(apiToken())apiRequest('optimized-mode','POST',{enabled:false}).catch(e=>console.warn('Не удалось обновить общий статус:',e.message));currentPlayer=null;updateAccountUI();$('authOpen').style.display='none';$('onlineCount').textContent='0';$('onlinePlayers').innerHTML='<div class="onlineEmpty">Офлайн-режим — сетевые игроки недоступны.</div>';$('liveFeed').innerHTML='<div class="feedEmpty">Офлайн-режим — общая лента отключена.</div>';notify('Включён офлайн-режим');return;} $('authOpen').style.display='';updateAccountUI();loadGameSettings();await loadCurrentPlayer();if(currentPlayer)await syncOptimizedMode();notify(mode==='optimized'?'Выбран режим помощника сети':'Сетевой режим включён');}
+async function applyPlayMode(mode){if(mode==='offline'&&currentPlayer)save();localStorage.setItem(MODE_KEY,mode);$('modeGate').classList.add('hidden');if(mode==='offline'){stopOnlinePresence();if(apiToken())apiRequest('optimized-mode','POST',{enabled:false}).catch(e=>console.warn('Не удалось обновить общий статус:',e.message));currentPlayer=null;updateAccountUI();$('authOpen').style.display='none';$('onlineCount').textContent='0';$('onlinePlayers').innerHTML='<div class="onlineEmpty">Офлайн-режим — сетевые игроки недоступны.</div>';$('liveFeed').innerHTML='<div class="feedEmpty">Офлайн-режим — общая лента отключена.</div>';notify('Включён офлайн-режим');return;} $('authOpen').style.display='';updateAccountUI();loadGameSettings();await loadCurrentPlayer();if(currentPlayer)await syncOptimizedMode();notify(mode==='optimized'?'Выбран режим помощника сети':'Сетевой режим включён');}
 function askMode(mode){pendingMode=mode;$('modeNoticeTitle').textContent=mode==='optimized'?'Оптимизированная сеть — правила участия':'Подключение к сети';$('modeNoticeText').textContent=mode==='optimized'?'Вы добровольно выбираете статус помощника Burmaldep. Значок ⚡ появится возле вашего ника. Ручного изменения лимита ресурсов нет: допустимую нагрузку задаёт сама система с учётом оборудования. В любой момент можно отключить статус и вернуться в обычный сетевой режим. Личные файлы, пароли и чужие аккаунты недоступны. ВАЖНО: сейчас сохраняется только выбор режима и отображается значок; реальная передача вычислительных задач устройствам ещё не запущена, поэтому дополнительная нагрузка не создаётся.':'В сетевом режиме Burmaldep передаёт серверу необходимые данные аккаунта и прогресса. Устройство не обслуживает других игроков. Подтверждение обычного режима отключит статус помощника.';$('modeNotice').classList.add('show');}
 $('modeSwitch').addEventListener('click',()=>{$('modeGate').classList.remove('hidden');});
 $('chooseOffline').addEventListener('click',()=>applyPlayMode('offline'));
@@ -1983,7 +1927,6 @@ $('setFastCase').addEventListener('change',e=>{cfg.fastCase=e.target.checked;sav
 $('setFastUp').addEventListener('change',e=>{cfg.fastUp=e.target.checked;saveCfg();if(fastUpgrade!==cfg.fastUp&&!upgradeSpinning)$('fastUpgradeToggle').click()});
 if(cfg.fastCase&&!fastCaseOpen)$('fastCaseToggle').click();
 if(cfg.fastUp&&!fastUpgrade)$('fastUpgradeToggle').click();
-window.addEventListener('pagehide',()=>{if(currentPlayer)saveBalanceOnceOnOffline();});
 </script><script id="v4js">
 (function(){
  try{
