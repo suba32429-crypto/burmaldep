@@ -1261,7 +1261,7 @@ function formatUpgradeChance(value){return value<10?value.toFixed(2):value.toFix
 function randomUnit(){try{const values=new Uint32Array(1);crypto.getRandomValues(values);return values[0]/4294967296}catch(e){return Math.random()}}
 function isUpgradeWinningAngle(angle,chance){const distance=Math.abs(((angle-180+540)%360)-180);return distance<=chance*180}
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).catch(()=>{}));}
-function save(){try{localStorage.setItem('burmaldep-live-state',JSON.stringify(state))}catch(e){notify('Браузер не смог сохранить изменения')}if(currentPlayer){scheduleBalanceSync();scheduleInventorySync()}}
+function save(){try{localStorage.setItem('burmaldep-live-state',JSON.stringify(state))}catch(e){notify('Браузер не смог сохранить изменения')}if(currentPlayer){scheduleInventorySync()}}
 function playBurmaldepShow(target){
  return new Promise(resolve=>{
   const ov=document.createElement('div');ov.className='rareShow';
@@ -1473,6 +1473,19 @@ async function loadAccountBalance(isNewAccount=false){
  }
  serverBalance=null;queuedBalance=null;
  notify('Баланс ещё не перенесён. Старые БК не изменены.');
+}
+let balanceSavedOnOfflineFor=null;
+async function saveBalanceOnceOnOffline(){
+ if(!currentPlayer||serverBalance===null)return false;
+ const playerId=String(currentPlayer.id);
+ if(balanceSavedOnOfflineFor===playerId)return true;
+ const target=Math.max(0,Math.min(1000000000000,Math.trunc(Number(state.balance)||0)));
+ const base=queuedBalance===null?serverBalance:queuedBalance;
+ if(target===base){balanceSavedOnOfflineFor=playerId;return true;}
+ balanceSavedOnOfflineFor=playerId;
+ scheduleBalanceSync();
+ try{await balanceSyncChain;const ok=serverBalance!==null&&Number(serverBalance)===target;if(!ok)balanceSavedOnOfflineFor=null;return ok;}
+ catch(e){balanceSavedOnOfflineFor=null;return false;}
 }
 function scheduleBalanceSync(){
  if(!currentPlayer||serverBalance===null)return;
@@ -1816,7 +1829,7 @@ function openProfile(){
 }
 $('avatarOpen').addEventListener('click',openProfile);
 $('profileLogout').addEventListener('click',()=>$('logoutConfirmModal').classList.add('show'));$('logoutCancel').addEventListener('click',()=>$('logoutConfirmModal').classList.remove('show'));
-$('logoutConfirm').addEventListener('click',()=>{stopOnlinePresence();save();localStorage.removeItem(AUTH_KEY);currentPlayer=null;feedSeen.clear();$('logoutConfirmModal').classList.remove('show');$('profileModal').classList.remove('show');updateAccountUI();renderMissionProgress();$('onlineCount').textContent='0';$('onlinePlayers').innerHTML='<div class="onlineEmpty">Войди, чтобы увидеть игроков онлайн.</div>';$('liveFeed').innerHTML='<div class="feedEmpty">Войди, чтобы увидеть предметы игроков.</div>';notify('Ты вышел из аккаунта')});
+$('logoutConfirm').addEventListener('click',async()=>{const saved=await saveBalanceOnceOnOffline();if(!saved&&currentPlayer)notify('Не удалось подтвердить сохранение БК. Локальная копия сохранена.');stopOnlinePresence();save();localStorage.removeItem(AUTH_KEY);currentPlayer=null;feedSeen.clear();$('logoutConfirmModal').classList.remove('show');$('profileModal').classList.remove('show');updateAccountUI();renderMissionProgress();$('onlineCount').textContent='0';$('onlinePlayers').innerHTML='<div class="onlineEmpty">Войди, чтобы увидеть игроков онлайн.</div>';$('liveFeed').innerHTML='<div class="feedEmpty">Войди, чтобы увидеть предметы игроков.</div>';notify('Ты вышел из аккаунта')});
 $('profileDelete').addEventListener('click',()=>{$('deleteAccountPassword').value='';$('deleteAccountHint').textContent='';$('deleteAccountModal').classList.add('show')});$('deleteAccountCancel').addEventListener('click',()=>$('deleteAccountModal').classList.remove('show'));
 $('deleteAccountConfirm').addEventListener('click',async()=>{const password=$('deleteAccountPassword').value;if(!password){$('deleteAccountHint').textContent='Введи пароль аккаунта.';return}$('deleteAccountConfirm').disabled=true;$('deleteAccountHint').textContent='Проверяем пароль…';try{await apiRequest('delete-account','POST',{password});localStorage.removeItem(AUTH_KEY);currentPlayer=null;state.inventory=[];state.favoriteSlots=[];state.balance=12450;state.caseId=0;state.openingCount=0;save();$('deleteAccountModal').classList.remove('show');$('profileModal').classList.remove('show');updateAccountUI();updateBalance();renderInventoryPage();renderUpgrade();renderMissionProgress();notify('Аккаунт удалён')}catch(e){$('deleteAccountHint').textContent=e.message}finally{$('deleteAccountConfirm').disabled=false}});
 $('profileChangeAvatar').addEventListener('click',()=>$('avatarFile').click());
@@ -1850,7 +1863,7 @@ $('authPassword').addEventListener('keydown',e=>{if(e.key==='Enter')authenticate
 const MODE_KEY='burmaldep-play-mode';
 let pendingMode='online';
 async function syncOptimizedMode(){if(!currentPlayer)return;const enabled=localStorage.getItem(MODE_KEY)==='optimized';if(!!currentPlayer.optimized_mode===enabled)return;const data=await apiRequest('optimized-mode','POST',{enabled});currentPlayer.optimized_mode=!!data.optimized_mode;updateAccountUI();}
-async function applyPlayMode(mode){localStorage.setItem(MODE_KEY,mode);$('modeGate').classList.add('hidden');if(mode==='offline'){stopOnlinePresence();if(apiToken())apiRequest('optimized-mode','POST',{enabled:false}).catch(e=>console.warn('Не удалось обновить общий статус:',e.message));currentPlayer=null;updateAccountUI();$('authOpen').style.display='none';$('onlineCount').textContent='0';$('onlinePlayers').innerHTML='<div class="onlineEmpty">Офлайн-режим — сетевые игроки недоступны.</div>';$('liveFeed').innerHTML='<div class="feedEmpty">Офлайн-режим — общая лента отключена.</div>';notify('Включён офлайн-режим');return;} $('authOpen').style.display='';updateAccountUI();loadGameSettings();await loadCurrentPlayer();if(currentPlayer)await syncOptimizedMode();notify(mode==='optimized'?'Выбран режим помощника сети':'Сетевой режим включён');}
+async function applyPlayMode(mode){if(mode==='offline'&&currentPlayer){const saved=await saveBalanceOnceOnOffline();if(!saved)notify('Не удалось подтвердить сохранение БК. Баланс останется на этом устройстве.');}localStorage.setItem(MODE_KEY,mode);$('modeGate').classList.add('hidden');if(mode==='offline'){stopOnlinePresence();if(apiToken())apiRequest('optimized-mode','POST',{enabled:false}).catch(e=>console.warn('Не удалось обновить общий статус:',e.message));currentPlayer=null;updateAccountUI();$('authOpen').style.display='none';$('onlineCount').textContent='0';$('onlinePlayers').innerHTML='<div class="onlineEmpty">Офлайн-режим — сетевые игроки недоступны.</div>';$('liveFeed').innerHTML='<div class="feedEmpty">Офлайн-режим — общая лента отключена.</div>';notify('Включён офлайн-режим');return;} $('authOpen').style.display='';updateAccountUI();loadGameSettings();await loadCurrentPlayer();if(currentPlayer)await syncOptimizedMode();notify(mode==='optimized'?'Выбран режим помощника сети':'Сетевой режим включён');}
 function askMode(mode){pendingMode=mode;$('modeNoticeTitle').textContent=mode==='optimized'?'Оптимизированная сеть — правила участия':'Подключение к сети';$('modeNoticeText').textContent=mode==='optimized'?'Вы добровольно выбираете статус помощника Burmaldep. Значок ⚡ появится возле вашего ника. Ручного изменения лимита ресурсов нет: допустимую нагрузку задаёт сама система с учётом оборудования. В любой момент можно отключить статус и вернуться в обычный сетевой режим. Личные файлы, пароли и чужие аккаунты недоступны. ВАЖНО: сейчас сохраняется только выбор режима и отображается значок; реальная передача вычислительных задач устройствам ещё не запущена, поэтому дополнительная нагрузка не создаётся.':'В сетевом режиме Burmaldep передаёт серверу необходимые данные аккаунта и прогресса. Устройство не обслуживает других игроков. Подтверждение обычного режима отключит статус помощника.';$('modeNotice').classList.add('show');}
 $('modeSwitch').addEventListener('click',()=>{$('modeGate').classList.remove('hidden');});
 $('chooseOffline').addEventListener('click',()=>applyPlayMode('offline'));
