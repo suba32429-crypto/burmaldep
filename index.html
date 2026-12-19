@@ -1565,7 +1565,7 @@ async function authenticate(mode){
  $('authHint').textContent='Подключаемся…';
  try{
   const data=await apiRequest(mode,'POST',{username,password});
-  localStorage.setItem(AUTH_KEY,data.token);currentPlayer=data.user;updateAccountUI();startOnlinePresence();await syncOptimizedMode();renderMissionProgress();
+  localStorage.setItem(AUTH_KEY,data.token);currentPlayer=data.user;balanceSavedOnOfflineFor=null;updateAccountUI();startOnlinePresence();await syncOptimizedMode();renderMissionProgress();
   $('authModal').classList.remove('show');$('authPassword').value='';
   notify(mode==='register'?'Аккаунт создан!':'Ты вошёл в аккаунт');
   await loadAccountBalance(mode==='register');
@@ -1576,7 +1576,7 @@ async function authenticate(mode){
 }
 async function loadCurrentPlayer(){
  if(!apiToken()){updateAccountUI();return}
- try{const data=await apiRequest('me');currentPlayer=data.user;startOnlinePresence();applyMultiItemUpgradeSetting(data.user.multi_item_upgrade_enabled);updateAccountUI();await syncOptimizedMode();renderMissionProgress();await loadAccountBalance(false);await loadAccountInventory();await refreshTrades();await refreshSharedData();await pingPresence();}
+ try{const data=await apiRequest('me');currentPlayer=data.user;balanceSavedOnOfflineFor=null;startOnlinePresence();applyMultiItemUpgradeSetting(data.user.multi_item_upgrade_enabled);updateAccountUI();await syncOptimizedMode();renderMissionProgress();await loadAccountBalance(false);await loadAccountInventory();await refreshTrades();await refreshSharedData();await pingPresence();}
  catch(e){
   if(e.status===401){localStorage.removeItem(AUTH_KEY);currentPlayer=null;}
   updateAccountUI();
