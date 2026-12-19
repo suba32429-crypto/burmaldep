@@ -1539,7 +1539,7 @@ async function apiRequest(route,method='GET',body=null,options={}){
  const timeout=setTimeout(()=>controller.abort(),12000);
  let response;
  try{
-  response=await fetch(cfg.url.replace(/\\/$/,'')+'/functions/v1/burmaldep-api/'+route,{method,headers,body:body?JSON.stringify(body):undefined,signal:controller.signal,keepalive:!!options.keepalive});
+  response=await fetch((cfg.url.endsWith('/')?cfg.url.slice(0,-1):cfg.url)+'/functions/v1/burmaldep-api/'+route,{method,headers,body:body?JSON.stringify(body):undefined,signal:controller.signal,keepalive:!!options.keepalive});
  }catch(error){
   if(error.name==='AbortError')throw new Error('Сервер долго не отвечает. Попробуй ещё раз.');
   throw new Error('Нет соединения с сервером. Проверь подключение и попробуй ещё раз.');
