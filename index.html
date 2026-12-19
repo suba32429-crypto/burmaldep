@@ -1259,7 +1259,7 @@ function money(n){return Math.round(n).toLocaleString('ru-RU')}
 function formatUpgradeChance(value){return value<10?value.toFixed(2):value.toFixed(1)}
 // Use browser cryptographic randomness for every actual game outcome.
 function randomUnit(){try{const values=new Uint32Array(1);crypto.getRandomValues(values);return values[0]/4294967296}catch(e){return Math.random()}}
-function isUpgradeWinningAngle(angle,chance,center=180){const distance=Math.abs(((angle-center+540)%360)-180);return distance<=chance*180}
+function isUpgradeWinningAngle(angle,chance,center=180){const distance=Math.abs(((angle-center+540)%360)-180);return distance<=chance*180+1e-9}
 function setUpgradeWheelChance(percent,center=180){
  const arc=$('upgradeRingArc');if(!arc)return;
  const circumference=2*Math.PI*60;
