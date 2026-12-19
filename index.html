@@ -2541,6 +2541,36 @@ var upgradeCustom=null;
 }
 </style>
 
+
+<script id="burmaldep-mode-click-fallback">
+/* Emergency fallback: keep the mode chooser usable even if an earlier initializer fails. */
+document.addEventListener('click', function(event) {
+  const button = event.target && event.target.closest
+    ? event.target.closest('#chooseOffline, #chooseOnline, #chooseOptimized')
+    : null;
+  if (!button) return;
+  event.preventDefault();
+  event.stopPropagation();
+  event.stopImmediatePropagation();
+  const mode = button.id === 'chooseOffline' ? 'offline'
+    : button.id === 'chooseOptimized' ? 'optimized' : 'online';
+  try { localStorage.setItem('burmaldep-play-mode', mode); } catch (_) {}
+  const gate = document.getElementById('modeGate');
+  if (gate) gate.classList.add('hidden');
+  try {
+    if (typeof window.applyPlayMode === 'function') {
+      const result = window.applyPlayMode(mode);
+      if (result && typeof result.catch === 'function') {
+        result.catch(error => console.error('Не удалось включить режим:', error));
+      }
+    } else {
+      console.error('Инициализация Burmaldep не завершилась; режим сохранён локально.');
+    }
+  } catch (error) {
+    console.error('Ошибка переключения режима Burmaldep:', error);
+  }
+}, true);
+</script>
 </body></html>
 <!-- BURMALDEP-ASSET-REFRESH-2026-12-12 -->
 
