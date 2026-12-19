@@ -123,7 +123,7 @@
 .feedPanel{background:linear-gradient(145deg,#171326,#100d1a);border:1px solid #392957;border-radius:13px;padding:11px;margin-bottom:11px;min-width:0}
 .feedHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;font-weight:950;color:#eee4ff}
 .onlinePill{font-size:10px;color:#a9ffcf;background:#163124;border:1px solid #28583f;border-radius:20px;padding:4px 8px;white-space:nowrap}
-.liveFeed{display:flex;flex-direction:column;gap:7px;max-height:360px;overflow:auto;overflow-anchor:none;padding:2px 3px 2px 0}.leftFeedPanel{padding:9px}.leftFeedPanel .feedHead{font-size:12px}.leftFeedPanel .feedEvent{grid-template-columns:25px minmax(0,1fr);gap:6px;padding:7px}.leftFeedPanel .feedAvatar{width:25px;height:25px}.leftFeedPanel .feedCopy small{white-space:normal;line-height:1.25}.leftFeedPanel .feedCopy em{display:none}.leftFeedPanel .playerItemRow{grid-template-columns:42px minmax(0,1fr);gap:8px}.feedItemImage{width:42px;height:42px;object-fit:cover;border-radius:7px;background:#21172d;border:1px solid #49375f}.leftFeedPanel .playerItemRow .feedCopy em{display:block;color:var(--gold);font-style:normal;font-size:9px;margin-top:3px}
+.liveFeed{display:flex;flex-direction:column;gap:7px;height:360px;max-height:360px;overflow:hidden;overflow-anchor:none;padding:2px 3px 2px 0}.leftFeedPanel{padding:9px}.leftFeedPanel .feedHead{font-size:12px}.leftFeedPanel .feedEvent{grid-template-columns:25px minmax(0,1fr);gap:6px;padding:7px}.leftFeedPanel .feedAvatar{width:25px;height:25px}.leftFeedPanel .feedCopy small{white-space:normal;line-height:1.25}.leftFeedPanel .feedCopy em{display:none}.leftFeedPanel .playerItemRow{grid-template-columns:42px minmax(0,1fr);gap:8px}.feedItemImage{width:42px;height:42px;object-fit:cover;border-radius:7px;background:#21172d;border:1px solid #49375f}.leftFeedPanel .playerItemRow .feedCopy em{display:block;color:var(--gold);font-style:normal;font-size:9px;margin-top:3px}
 .feedEvent{display:grid;grid-template-columns:30px 42px minmax(0,1fr);align-items:center;gap:8px;padding:8px;background:#1b1528;border:1px solid #352447;border-radius:9px;animation:feedDrop .62s cubic-bezier(.2,.8,.2,1) both}
 @keyframes feedDrop{0%{opacity:0;transform:translateY(-24px);clip-path:inset(0 0 100% 0)}65%{opacity:1;clip-path:inset(0 0 0 0)}100%{opacity:1;transform:translateY(0);clip-path:inset(0 0 0 0)}}
 .feedAvatar{width:30px;height:30px;border-radius:50%;object-fit:cover;background:#39234e;border:1px solid #8452ae}
@@ -1726,6 +1726,14 @@ function renderPlayerItems(items){
   const meta=[item.username||'Игрок',item.case_title||''].filter(Boolean).join(' · ');
   return '<article class="feedEvent playerItemRow '+(unique.some(x=>x._feedKey===key&&x._animate)?'bd-drop-new':'')+'" data-drop-id="'+esc(key)+'">'+image+'<div class="feedCopy"><b>'+esc(item.item_name)+'</b><small>'+esc(meta)+creatorBadge(item.is_creator)+optimizedBadge(item.optimized_mode)+'</small>'+value+'</div></article>';
  }).join('');
+ pruneLastDropsToVisible();
+}
+function pruneLastDropsToVisible(){
+ const root=$('liveFeed');if(!root)return;
+ const maxPasses=40;let passes=0;
+ while(root.children.length>1&&root.scrollHeight>root.clientHeight+1&&passes++<maxPasses){
+  root.lastElementChild?.remove();
+ }
 }
 async function publishCaseDrop(winners,caseTitle){
  if(!currentPlayer||!Array.isArray(winners)||!winners.length)return;
