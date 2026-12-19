@@ -143,12 +143,15 @@
 .authHint{font-size:11px;color:#c8b4dd;min-height:16px;margin-top:8px}
 .profileAvatarPreview{width:76px;height:76px;border-radius:50%;object-fit:cover;display:block;margin:8px auto 12px;border:2px solid #8452ae;background:#30203f}.profileModalActions{display:flex;gap:8px;margin-top:10px}.profileModalActions button{flex:1;padding:11px;border:0;border-radius:8px;background:linear-gradient(100deg,#8d23ef,#5b17b6);color:white;font-weight:900;cursor:pointer}
 .playerViewModal{width:min(620px,calc(100vw - 32px));max-height:85vh;overflow:auto;min-width:0}
-.playerViewModal #playerViewInventory{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;align-items:start};max-height:54vh;overflow-y:auto;overscroll-behavior:contain;padding:0 7px 8px 0;scrollbar-gutter:stable
-.playerViewModal #playerViewInventory .invCard{min-width:0;padding:9px;display:flex;flex-direction:column;gap:6px}
-.playerViewModal #playerViewInventory .invCard img{display:block;width:100%;height:112px;object-fit:contain;border-radius:7px;background:#21172d}
+.playerViewModal #playerViewInventory{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;align-items:start;max-height:54vh;overflow-y:auto;overscroll-behavior:contain;padding:0 7px 8px 0;scrollbar-gutter:stable}
+.playerViewModal #playerViewInventory .invCard{min-width:0;padding:8px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.playerViewModal #playerViewInventory .invCard .bigImg{height:112px;min-height:112px;overflow:hidden;border-radius:7px;background:#21172d}
+.playerViewModal #playerViewInventory .invCard .bigImg img{display:block;width:100%;height:100%;object-fit:contain;border-radius:7px;background:#21172d}
+.playerViewModal #playerViewInventory .invCard .details{padding:0;min-width:0}
 .playerViewModal #playerViewInventory .invCard b{overflow-wrap:anywhere;min-height:0}
-.playerViewModal #playerViewInventory .invCard small{font-size:10px}
-@media(max-width:520px){.playerViewModal{padding:14px}.playerViewModal #playerViewInventory{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.playerViewModal #playerViewInventory .invCard img{height:92px}}
+.playerViewModal #playerViewInventory .invCard small{font-size:10px;color:var(--rarity);font-weight:850}
+.playerViewModal #playerViewInventory .invCard strong{display:block;color:var(--gold);font-size:11px;margin-top:4px}
+@media(max-width:520px){.playerViewModal{padding:14px}.playerViewModal #playerViewInventory{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.playerViewModal #playerViewInventory .invCard .bigImg{height:92px;min-height:92px}}
 @media(max-width:1150px){.feedPanel{grid-column:1/-1}.liveFeed{max-height:230px}}
 @media(max-width:760px){.accountTools{flex-wrap:wrap;justify-content:flex-end}.accountName{max-width:80px}.feedPanel{margin-bottom:10px}}
 
@@ -1543,15 +1546,22 @@ async function openPlayerProfile(playerId){
  modal.classList.add('show');
  try{
   const data=await apiRequest('player-profile?id='+encodeURIComponent(playerId));
-  const player=data.user||{},items=data.items||[];
-  tradeTargetPlayer=player;tradeTargetInventory=items;
-  $('playerViewTrade').disabled=!currentPlayer||player.id===currentPlayer.id||!items.length;
+  const player=data.user||{},playerItems=data.items||[];
+  tradeTargetPlayer=player;tradeTargetInventory=playerItems;
+  $('playerViewTrade').disabled=!currentPlayer||player.id===currentPlayer.id||!playerItems.length;
   $('playerViewName').innerHTML=esc(player.username||'Профиль игрока')+creatorBadge(player.is_creator)+optimizedBadge(player.optimized_mode);
   $('playerViewAvatar').src=player.avatar_url||'';
-  const total=items.reduce((a,x)=>a+(Number(x.item_value)||0),0),top=items.reduce((a,x)=>Math.max(a,Number(x.item_value)||0),0);
+  const total=playerItems.reduce((a,x)=>a+(Number(x.item_value)||0),0),top=playerItems.reduce((a,x)=>Math.max(a,Number(x.item_value)||0),0);
   const pt=(l,v)=>'<div class="pvTile"><small>'+l+'</small><b>'+v+'</b></div>';
-  $('playerViewStats').innerHTML=pt('Время в игре',formatPlaytime(player.total_play_seconds||0))+pt('Предметов',items.length)+pt('Стоимость',money(total)+' БК')+pt('Лучший предмет',top?money(top)+' БК':'—');
-  $('playerViewInventory').innerHTML=items.length?items.slice().sort((a,b)=>(Number(b.item_value)||0)-(Number(a.item_value)||0)).map(item=>'<div class="invCard" style="--rarity:'+rarityOf(item.item_name)+'">'+(item.item_image?'<img src="'+esc(item.item_image)+'" alt="" loading="lazy" decoding="async" fetchpriority="low" onerror="this.style.display=&quot;none&quot;">':'')+'<b>'+esc(item.item_name)+'</b><small>'+money(Number(item.item_value)||0)+' БК</small></div>').join(''):'<div class="feedEmpty">Инвентарь пока пуст.</div>';
+  $('playerViewStats').innerHTML=pt('Время в игре',formatPlaytime(player.total_play_seconds||0))+pt('Предметов',playerItems.length)+pt('Стоимость',money(total)+' БК')+pt('Лучший предмет',top?money(top)+' БК':'—');
+  const topItems=playerItems.slice().sort((a,b)=>(Number(b.item_value)||0)-(Number(a.item_value)||0)).slice(0,10);
+  $('playerViewInventory').innerHTML=playerItems.length?topItems.map(item=>{
+   const gameItem=items.find(x=>x&&x.name===item.item_name)||items.find(x=>x&&Number(x.id)===Number(item.item_id));
+   const rarity=gameItem?.rarity||item.rarity||'Неизвестная';
+   const color=gameItem?.color||rarityOf(item.item_name);
+   const image=gameItem?itemImg(gameItem):(item.item_image?makeImg(item.item_image,item.item_name):makeImg(fallback,item.item_name));
+   return '<div class="invCard" style="--rarity:'+color+'"><div class="bigImg">'+image+'</div><div class="details"><b>'+esc(item.item_name||gameItem?.name||'Предмет')+'</b><small>'+esc(rarity)+'</small><strong>'+money(Number(item.item_value)||0)+' БК</strong></div></div>';
+  }).join(''):'<div class="feedEmpty">Инвентарь пока пуст.</div>';
  }catch(e){
   $('playerViewName').textContent='Не удалось открыть профиль';
   $('playerViewInventory').innerHTML='';
