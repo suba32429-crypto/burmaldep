@@ -1449,7 +1449,7 @@ let currentPlayer=null;
 let onlineRealtimeClient=null,onlineRealtimeChannel=null,dropRealtimeChannel=null,onlinePresenceIds=new Set(),onlineRealtimeReady=false;
 let inventoryRevision=0,tradeTargetPlayer=null,tradeTargetInventory=[],tradeOwnInventory=[],tradeRefreshTimer=null,tradeKnownStatuses=new Map();
 let serverBalance=null,queuedBalance=null,balanceSyncChain=Promise.resolve();
-let feedSeen=new Set();
+let feedSeen=new Set(),feedInitialized=false;
 let inventorySyncTimer=null;
 function inventoryImageUrl(item){const url=item.image||(item.placeholder?fallback:item.megaBoss?megaBossPhoto:item.bonus?bonusPhotos[item.photo]:photos[item.photo]);return typeof url==='string'&&/^https:\/\//i.test(url)?url:null}
 function inventoryPayload(){return state.inventory.slice(0,200).map((id,index)=>{const item=items[id];return item?{item_id:item.id,item_name:item.name,item_image:inventoryImageUrl(item),item_value:item.value,rarity:item.rarity,is_favorite:!!state.favoriteSlots[index]}:null}).filter(Boolean)}
@@ -1712,7 +1712,7 @@ document.addEventListener('click',e=>{
 function renderPlayerItems(items){
  const root=$('liveFeed');if(!root)return;
  if(!items.length){root.innerHTML='<div class="feedEmpty">Пока никто не открыл кейс.</div>';return}
- const initial=feedSeen.size===0,unique=[];
+ const initial=!feedInitialized,unique=[];feedInitialized=true;
  for(const item of items){
   const key=String(item.id||[item.username,item.item_name,item.updated_at].join('|'));
   if(!key||feedSeen.has(key))continue;
@@ -1735,7 +1735,7 @@ async function publishCaseDrop(winners,caseTitle){
   const data=await apiRequest('activity','POST',{event_type:'case_drop',items:winners.map(item=>({item_id:item.id,case_title:caseTitle}))});
   await refreshSharedData();
   if(dropRealtimeChannel)await dropRealtimeChannel.send({type:'broadcast',event:'drop-added',payload:{id:data.event_id}});
- }catch(error){console.warn('Не удалось опубликовать последний дроп:',error.message)}
+ }catch(error){scheduleInventorySync();console.warn('Не удалось опубликовать последний дроп:',error.message)}
 }
 let upgradeVisitPublished=false;
 async function publishUpgradeVisit(){
