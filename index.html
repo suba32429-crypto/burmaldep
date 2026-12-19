@@ -1311,7 +1311,6 @@ function setUpgradeWheelChance(percent,center=180){
  arc.style.setProperty('stroke-dasharray',sectorLength.toFixed(4)+' '+(circumference-sectorLength).toFixed(4),'important');
  arc.style.strokeDashoffset='0';
  // SVG transform rotates the sector around the exact circle center without moving the circle.
- arc.removeAttribute('style-transform');
  arc.setAttribute('transform','rotate('+(Number(center)-ratio*180)+' 70 70)');
 }
 function buildUpgradeWheelTicks(){
@@ -1350,7 +1349,7 @@ function notify(s){let el=$('toast');el.textContent=s;el.classList.add('show');c
 function updateBalance(){
  const value=Math.max(0,Math.min(1000000000000,Math.trunc(Number(state.balance)||0)));
  state.balance=value;
- if(currentPlayer){try{localStorage.setItem('burmaldep-balance-'+String(currentPlayer.id),String(value));localStorage.setItem(BALANCE_OWNER_KEY,String(currentPlayer.id))}catch(e){notify('Не удалось сохранить БК в браузере')}}
+ if(currentPlayer){try{localStorage.setItem('burmaldep-balance-'+String(currentPlayer.id),String(value));localStorage.setItem('burmaldep-balance-owner',String(currentPlayer.id))}catch(e){notify('Не удалось сохранить БК в браузере')}}
  $('balance').textContent=money(value);$('topBalance').textContent=money(value);$('caseCost').textContent=money(cases[state.caseId].price)+' БК';updateOpenButton();
 }
 function updateOpenButton(){$('openCase').textContent='Открыть кейс · '+money(cases[state.caseId].price*qty)+' БК';$('openCase').disabled=revealing}
