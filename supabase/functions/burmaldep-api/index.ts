@@ -36,7 +36,7 @@ async function getUser(req: Request) {
   if(!token.startsWith("sb_") || token.length>200) return null;
   const {data:s,error}=await supabase.from("player_sessions").select("id,player_id").eq("token_hash",await sha256(token)).gt("expires_at",new Date().toISOString()).maybeSingle();
   if(error||!s) return null;
-  const {data:p}=await supabase.from("players").select("id,username,avatar_url,total_play_seconds,monthly_play_seconds,monthly_mission_rewarded,is_creator,share_upgrade_activity,optimized_mode,balance").eq("id",s.player_id).maybeSingle();
+  const {data:p}=await supabase.from("players").select("id,username,avatar_url,total_play_seconds,monthly_play_seconds,monthly_mission_rewarded,is_creator,share_upgrade_activity,optimized_mode").eq("id",s.player_id).maybeSingle();
   return p ? {...p,session_id:s.id} : null;
 }
 Deno.serve(async (req) => {
@@ -68,19 +68,17 @@ Deno.serve(async (req) => {
     }
     const user=await getUser(req);
     if(!user) return json({error:"Сначала войди в аккаунт"},401);
-    if(path==="me" && req.method==="GET") return json({user:{id:user.id,username:user.username,avatar_url:user.avatar_url,total_play_seconds:Number(user.total_play_seconds)||0,monthly_play_seconds:Number(user.monthly_play_seconds)||0,monthly_mission_rewarded:!!user.monthly_mission_rewarded,is_creator:!!user.is_creator,share_upgrade_activity:user.share_upgrade_activity!==false,optimized_mode:!!user.optimized_mode,balance:user.balance===null?null:Number(user.balance),monthly_mission_closed:Date.now()>=Date.UTC(2026,11,19,0,0,0)}});
+    if(path==="me" && req.method==="GET") return json({user:{id:user.id,username:user.username,avatar_url:user.avatar_url,total_play_seconds:Number(user.total_play_seconds)||0,monthly_play_seconds:Number(user.monthly_play_seconds)||0,monthly_mission_rewarded:!!user.monthly_mission_rewarded,is_creator:!!user.is_creator,share_upgrade_activity:user.share_upgrade_activity!==false,optimized_mode:!!user.optimized_mode,monthly_mission_closed:Date.now()>=Date.UTC(2026,11,19,0,0,0)}});
     if(path==="leaderboard" && req.method==="GET"){
       const {data:players,error}=await supabase.from("players")
-        .select("id,username,is_creator,balance")
-        .not("balance","is",null)
-        .order("balance",{ascending:false})
+        .select("id,username,is_creator")
         .order("username",{ascending:true})
         .limit(50);
       if(error) throw error;
       const leaderboard=[...(players||[])];
       if(!leaderboard.some((p:any)=>p.id===user.id)){
         const {data:own,error:ownError}=await supabase.from("players")
-          .select("id,username,is_creator,balance")
+          .select("id,username,is_creator")
           .eq("id",user.id).maybeSingle();
         if(ownError)throw ownError;
         if(own)leaderboard.push(own);
@@ -89,32 +87,12 @@ Deno.serve(async (req) => {
         id:p.id,
         username:p.username,
         is_creator:!!p.is_creator,
-        balance:Number(p.balance)||0,
         is_self:p.id===user.id
       }))});
     }
-    if(path==="balance" && req.method==="GET") return json({balance:user.balance===null?null:Number(user.balance)});
-    if(path==="balance" && req.method==="POST"){
-      if(body.action==="initialize"){
-        const initial=Number(body.balance);
-        if(!Number.isSafeInteger(initial)||initial<0||initial>Number.MAX_SAFE_INTEGER) return json({error:"Некорректный начальный баланс"},400);
-        const {data:initialized,error:initError}=await supabase.rpc("initialize_player_balance",{p_player_id:user.id,p_balance:initial});
-        if(initError) throw initError;
-        const {data:current,error:currentError}=await supabase.from("players").select("balance").eq("id",user.id).single();
-        if(currentError) throw currentError;
-        if(current.balance===null) return json({error:"Баланс не удалось инициализировать"},409);
-        return json({ok:true,initialized:initialized!==null,balance:Number(current.balance)});
-      }
-      if(body.action==="change"){
-        const delta=Number(body.delta);
-        if(!Number.isSafeInteger(delta)||delta===0||Math.abs(delta)>1000000000) return json({error:"Некорректное изменение баланса"},400);
-        const {data:changed,error:changeError}=await supabase.rpc("change_player_balance",{p_player_id:user.id,p_delta:delta});
-        if(changeError) throw changeError;
-        if(changed===null||changed===undefined) return json({error:"Недостаточно БК или баланс ещё не перенесён"},409);
-        return json({ok:true,balance:Number(changed)});
-      }
-      return json({error:"Неизвестное действие с балансом"},400);
-    }
+    // BC is device-local now. Reject legacy balance API calls instead of reading or changing DB values.
+    if(path==="balance" && (req.method==="GET"||req.method==="POST"))
+      return json({error:"Баланс БК хранится только в браузере"},410);
     if(path==="optimized-mode" && req.method==="POST"){
       const enabled=body.enabled===true;
       const {data,error}=await supabase.from("players").update({optimized_mode:enabled}).eq("id",user.id).select("optimized_mode").single();
