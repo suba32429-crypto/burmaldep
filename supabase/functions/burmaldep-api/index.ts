@@ -361,6 +361,41 @@ Deno.serve(async (req) => {
       if(!response.ok)return json({error:result.error||"Не удалось сохранить лучший дроп"},response.status);
       return json({ok:true,published:1,suppressed:Math.max(0,candidates.length-1),event_id:event.id,updated:result.updated===true},201);
     }
+
+    if(path==="admin-grant" && req.method==="POST"){
+      if(!user.is_creator || String(user.username||"").trim().toLowerCase()!=="suba1488") return json({error:"Доступ к панели администратора запрещён"},403);
+      const targetUsername=String(body.target_username||"").trim();
+      if(!/^[a-zA-Z0-9_]{3,20}$/.test(targetUsername)) return json({error:"Укажи корректный ник игрока"},400);
+      const {data:target,error:targetError}=await supabase.from("players").select("id,username,balance,inventory_revision").ilike("username",targetUsername).limit(1).maybeSingle();
+      if(targetError) throw targetError;
+      if(!target) return json({error:"Игрок не найден"},404);
+      if(body.type==="balance"){
+        const amount=Number(body.amount);
+        if(!Number.isSafeInteger(amount)||amount<1||amount>1000000000) return json({error:"Количество БК должно быть от 1 до 1 000 000 000"},400);
+        let balance;
+        if(target.balance===null){const {data,error}=await supabase.rpc("initialize_player_balance",{p_player_id:target.id,p_balance:amount});if(error)throw error;const {data:updated,error:readError}=await supabase.from("players").select("balance").eq("id",target.id).single();if(readError)throw readError;balance=Number(updated.balance);}
+        else{const {data,error}=await supabase.rpc("change_player_balance",{p_player_id:target.id,p_delta:amount});if(error)throw error;if(data===null||data===undefined)return json({error:"Не удалось обновить баланс"},409);balance=Number(data);}
+        return json({ok:true,type:"balance",target:{id:target.id,username:target.username},balance});
+      }
+      if(body.type==="item"){
+        const item=body.item||{},itemId=Number(item.item_id),quantity=Number(body.quantity),itemName=String(item.item_name||"").trim(),itemValue=Number(item.item_value);
+        if(!Number.isSafeInteger(itemId)||itemId<0||itemId>100000||!itemName||itemName.length>120||!Number.isInteger(quantity)||quantity<1||quantity>100||!Number.isSafeInteger(itemValue)||itemValue<0||itemValue>2147483647) return json({error:"Некорректные данные предмета"},400);
+        const {count,error:countError}=await supabase.from("player_inventory_items").select("id",{count:"exact",head:true}).eq("player_id",target.id);
+        if(countError)throw countError;
+        if((count||0)+quantity>200)return json({error:"В инвентаре не хватает места (максимум 200 предметов)"},409);
+        const {data:last,error:lastError}=await supabase.from("player_inventory_items").select("slot").eq("player_id",target.id).order("slot",{ascending:false}).limit(1);
+        if(lastError)throw lastError;
+        const startSlot=(last?.[0]?.slot??-1)+1;
+        const rows=Array.from({length:quantity},(_,index)=>({player_id:target.id,slot:startSlot+index,item_id:itemId,item_name:itemName,item_image:String(item.item_image||"").slice(0,2048)||null,item_value:itemValue,rarity:String(item.rarity||"Обычный").slice(0,32),is_favorite:false}));
+        const {error:insertError}=await supabase.from("player_inventory_items").insert(rows);
+        if(insertError)throw insertError;
+        const {error:revisionError}=await supabase.from("players").update({inventory_revision:(Number(target.inventory_revision)||0)+1}).eq("id",target.id);
+        if(revisionError)throw revisionError;
+        return json({ok:true,type:"item",target:{id:target.id,username:target.username},granted:quantity,item_name:itemName});
+      }
+      return json({error:"Неизвестный тип выдачи"},400);
+    }
+
     if(path==="delete-account" && req.method==="POST"){
       const password=String(body.password||"");
       if(!password||password.length>128)return json({error:"Введи пароль аккаунта для подтверждения."},400);
