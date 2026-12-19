@@ -1101,7 +1101,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
  </section>
 </div></section><section class="page" id="page-daily"><div class="pagePanel"><div class="pageHead"><div><h1>Ежедневная награда</h1><small id="dailyInfo"></small></div><button class="btnSm" id="dailyClaim">Забрать</button></div><div class="dailyRow" id="dailyRow"></div><div class="finePrint" style="text-align:left">Заходи каждый день: награда растёт до 7-го дня и потом начинается заново. Пропустишь день, и серия сбросится. Только виртуальные БК.</div></div></section>
 <section class="page" id="page-stats"><div class="pagePanel"><div class="pageHead"><div><h1>Статистика</h1><small>Твоя игровая статистика за всё время</small></div><button class="btnGhost" id="statsReset">Сбросить</button></div><div class="statGrid" id="statGrid"></div><div class="chartBox"><div class="sectionHead" style="margin:0 0 6px"><h2 style="font-size:14px">Баланс</h2><small id="chartNote" style="color:var(--muted)"></small></div><div id="chartHost"></div></div></div></section>
-<section class="page" id="page-top"><div class="pagePanel"><div class="pageHead"><div><h1>Рейтинг игроков</h1><small>По балансу БК. Нажми на игрока, чтобы открыть профиль</small></div><button class="btnGhost" id="topRefresh">Обновить</button></div><div id="topList"><div class="onlineEmpty">Загрузка…</div></div></div></section>
+<section class="page" id="page-top"><div class="pagePanel"><div class="pageHead"><div><h1>Игроки Burmaldep</h1><small>БК хранятся в браузере каждого игрока — чужие балансы не отображаются</small></div><button class="btnGhost" id="topRefresh">Обновить</button></div><div id="topList"><div class="onlineEmpty">Загрузка…</div></div></div></section>
 <section class="page" id="page-profile"><div class="prof">
 <h1 class="profTitle">ПРОФИЛЬ</h1>
 <div class="profGrid">
@@ -1990,7 +1990,7 @@ async function loadTop(){
   const data=await apiRequest('leaderboard');
   const list=Array.isArray(data)?data:(data.players||data.leaderboard||[]);
   if(!list.length){root.innerHTML='<div class="onlineEmpty">Пока рейтинг пуст.</div>';return}
-  root.innerHTML=list.slice(0,51).map((p,i)=>'<button type="button" class="topRow '+((currentPlayer&&String(currentPlayer.id)===String(p.id))?'me':'')+'" data-player-id="'+esc(p.id)+'"><span class="rk">'+(p.is_self?'Ты':i+1)+'</span><span>'+esc(p.username)+creatorBadge(p.is_creator)+'</span><span class="gv">'+money(Number(p.balance)||0)+' БК</span></button>').join('');
+  root.innerHTML=list.slice(0,51).map((p)=>{const isSelf=!!(p.is_self||(currentPlayer&&String(currentPlayer.id)===String(p.id)));return '<button type="button" class="topRow '+(isSelf?'me':'')+'" data-player-id="'+esc(p.id)+'"><span class="rk">'+(isSelf?'Ты':'•')+'</span><span>'+esc(p.username)+creatorBadge(p.is_creator)+'</span><span class="gv">'+(isSelf?money(state.balance)+' БК':'Баланс скрыт')+'</span></button>'}).join('');
   root.querySelectorAll('[data-player-id]').forEach(b=>b.addEventListener('click',()=>openPlayerProfile(b.dataset.playerId)));
  }catch(e){root.innerHTML='<div class="onlineEmpty">Рейтинг пока недоступен. Серверу нужен маршрут /api/leaderboard.</div>'}
 }
