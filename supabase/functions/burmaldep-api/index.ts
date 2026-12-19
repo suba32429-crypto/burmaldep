@@ -323,40 +323,43 @@ Deno.serve(async (req) => {
       return json({ok:true},201);
     }
     if(path==="activity" && req.method==="POST"){
-      const items=Array.isArray(body.items)?body.items.slice(0,25):[];
+      const items=Array.isArray(body.items)?body.items.slice(0,100):[];
       if(!items.length)return json({error:"Нет предметов для публикации"},400);
       const eventType=body.event_type==="upgrade_drop"?"upgrade_drop":"case_drop";
       const valid=items.map((item:any)=>({item_id:Number(item?.item_id),case_title:String(item?.case_title||"").trim().slice(0,80)||null}))
         .filter((item:any)=>Number.isSafeInteger(item.item_id)&&item.item_id>=0);
       if(!valid.length)return json({error:"Нет корректного ID предмета"},400);
-      const published:any[]=[];
-      for(const entry of valid){
-        const {data:ownedItem,error:ownedError}=await supabase.from("player_inventory_items")
-          .select("item_id,item_name,item_image,item_value,rarity")
-          .eq("player_id",user.id).eq("item_id",entry.item_id)
-          .order("updated_at",{ascending:false}).limit(1).maybeSingle();
-        if(ownedError)throw ownedError;
-        if(!ownedItem||!ownedItem.item_name)continue;
-        const {error:eventError}=await supabase.from("activity_events").insert({
-          player_id:user.id,username:user.username,avatar_url:user.avatar_url,
-          item_name:ownedItem.item_name,item_image:ownedItem.item_image,
-          case_title:entry.case_title,item_value:Number(ownedItem.item_value)||0,
-          rarity:ownedItem.rarity,event_type:eventType
-        });
-        if(eventError)throw eventError;
-        published.push({...entry,item_value:Number(ownedItem.item_value)||0});
+      const itemIds=[...new Set(valid.map((item:any)=>item.item_id))];
+      const {data:ownedItems,error:ownedError}=await supabase.from("player_inventory_items")
+        .select("item_id,item_name,item_image,item_value,rarity,updated_at")
+        .eq("player_id",user.id).in("item_id",itemIds)
+        .order("updated_at",{ascending:false}).limit(200);
+      if(ownedError)throw ownedError;
+      const ownedById=new Map<number,any>();
+      for(const owned of ownedItems||[]){
+        if(!ownedById.has(Number(owned.item_id)))ownedById.set(Number(owned.item_id),owned);
       }
-      if(!published.length)return json({error:"Предметы ещё не найдены в сохранённом инвентаре. Повтори публикацию через секунду."},409);
-      const top=published.slice().sort((a,b)=>b.item_value-a.item_value)[0];
+      const candidates=valid.map((entry:any)=>({entry,owned:ownedById.get(entry.item_id)}))
+        .filter((candidate:any)=>candidate.owned&&candidate.owned.item_name);
+      if(!candidates.length)return json({error:"Предметы ещё не найдены в сохранённом инвентаре. Повтори публикацию после сохранения."},409);
+      // One opening batch creates exactly one public event: the most valuable verified owned item.
+      const top=candidates.sort((a:any,b:any)=>(Number(b.owned.item_value)||0)-(Number(a.owned.item_value)||0))[0];
+      const {data:event,error:eventError}=await supabase.from("activity_events").insert({
+        player_id:user.id,username:user.username,avatar_url:user.avatar_url,
+        item_name:top.owned.item_name,item_image:top.owned.item_image,
+        case_title:top.entry.case_title,item_value:Number(top.owned.item_value)||0,
+        rarity:top.owned.rarity,event_type:eventType
+      }).select("id").single();
+      if(eventError)throw eventError;
       const token=req.headers.get("x-burmaldep-token")||"";
       const response=await fetch(Deno.env.get("SUPABASE_URL")!+"/functions/v1/best-drops",{
         method:"POST",
         headers:{"Content-Type":"application/json","apikey":Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,"Authorization":"Bearer "+Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,"x-burmaldep-token":token},
-        body:JSON.stringify({item_id:top.item_id,case_title:top.case_title})
+        body:JSON.stringify({item_id:top.entry.item_id,case_title:top.entry.case_title})
       });
       const result=await response.json().catch(()=>({error:"Не удалось прочитать ответ сервера лучших дропов"}));
       if(!response.ok)return json({error:result.error||"Не удалось сохранить лучший дроп"},response.status);
-      return json({ok:true,published:published.length,updated:result.updated===true},201);
+      return json({ok:true,published:1,suppressed:Math.max(0,candidates.length-1),event_id:event.id,updated:result.updated===true},201);
     }
     if(path==="delete-account" && req.method==="POST"){
       const password=String(body.password||"");
