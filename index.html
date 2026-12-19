@@ -994,6 +994,11 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 @media(prefers-reduced-motion:reduce){.adminRainbowBtn,.adminRainbowBtn:before{animation:none}}
 </style>
 
+<style id="last-drops-live-animation">
+.leftFeedPanel .playerItemRow.bd-drop-new{animation:bdLastDropRise .48s cubic-bezier(.18,.78,.22,1) both}
+@keyframes bdLastDropRise{0%{opacity:0;transform:translateY(22px) scale(.985);filter:brightness(1.35)}70%{opacity:1;transform:translateY(-2px) scale(1)}100%{opacity:1;transform:translateY(0) scale(1);filter:none}}
+@media(prefers-reduced-motion:reduce){.leftFeedPanel .playerItemRow.bd-drop-new{animation:none}}
+</style>
 </head><body>
 <div class="modeGate" id="modeGate"><div class="modeCard"><h1>Добро пожаловать в Burmaldep</h1><p class="modeLead">Выбери, как хочешь играть. Режим можно будет изменить позже.</p><div class="modeChoices"><button class="modeChoice" id="chooseOffline" type="button"><span class="modeGlyph">◌</span><strong>Офлайн</strong><span>Играй локально без подключения к аккаунту и сетевым функциям.</span></button><button class="modeChoice" id="chooseOnline" type="button"><span class="modeGlyph">◎</span><strong>Сетевой режим</strong><span>Обычная игра, аккаунт и синхронизация инвентаря.</span></button><button class="modeChoice helperChoice" id="chooseOptimized" type="button"><span class="modeGlyph">⚡</span><strong>Оптимизированная сеть</strong><span>Добровольный статус помощника. Без ручной настройки лимитов ресурсов.</span></button></div><p class="modeFine">Режим можно сменить позже. Участие не включается скрытно.</p></div></div>
 <div class="modeNotice" id="modeNotice"><div class="modeNoticeCard"><h2 id="modeNoticeTitle">Подключение к сети</h2><p id="modeNoticeText">В сетевом режиме Burmaldep передаёт на сервер необходимые данные аккаунта и прогресса. Устройство не обслуживает других игроков.</p><div class="modeNoticeActions"><button id="cancelOnline" type="button">Назад</button><button class="primary" id="confirmOnline" type="button">Продолжить</button></div></div></div>
@@ -1002,7 +1007,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 <div class="app">
 <aside class="left"><div class="profile"><img id="profileAvatar" alt="Аватар BURMALDEP"><div class="profileTitle"><b>БУРМАЛДЕП</b><small>Открывай кейсы — собирай легенды!</small></div></div>
 <div class="onlinePanel"><div class="onlineHead"><span>🟢 Сейчас в игре</span><span class="onlinePill">Онлайн: <b id="onlineCount">0</b></span></div><div class="onlinePlayers" id="onlinePlayers"><div class="onlineEmpty">Войди, чтобы увидеть игроков онлайн.</div></div></div>
-<div class="feedPanel leftFeedPanel"><div class="feedHead"><span>Предметы игроков</span><span class="feedLiveLabel">LIVE</span></div><div class="liveFeed" id="liveFeed"><div class="feedEmpty">Реальные предметы появятся здесь.</div></div></div>
+<div class="feedPanel leftFeedPanel"><div class="feedHead"><span>Последние дропы</span><span class="feedLiveLabel">LIVE</span></div><div class="liveFeed" id="liveFeed"><div class="feedEmpty">Реальные предметы появятся здесь.</div></div></div>
 <div class="balance"><div class="balanceLabel">Бурмалдкойны · БК</div><div class="balanceRow"><span class="coin">🟡</span><div class="balanceValue" id="balance">820&nbsp;328</div></div><div class="displayNote">Виртуальный баланс · без денежных операций</div></div></aside>
 <main class="center">
 <header class="topnav"><nav class="tabs"><button class="tab active" data-page="cases" id="caseMenuOpen">Кейсы</button><button class="tab" data-page="inventory">2 · Инвентарь</button><button class="tab" data-page="trades">Обмены</button><button class="tab" data-page="upgrade">3 · Апгрейдер</button><button class="tab" data-page="daily">4 · Бонус</button><button class="tab" data-page="stats">5 · Статистика</button><button class="tab" data-page="top">6 · Рейтинг</button><button class="tab" data-page="author">Автор: Субхан Ганбаров</button></nav><div class="accountTools"><button class="adminRainbowBtn" id="adminPanelOpen" type="button" style="display:none" onclick="window.alert(&quot;Админ-панель пока готовится&quot;)">✦ ADMIN</button><button class="accountBtn" id="authOpen">Войти</button><span class="accountName" id="accountName"></span><button class="accountBtn modeSwitchBtn" id="modeSwitch" type="button" title="Изменить режим сети">Режим</button><button class="accountBtn" id="settingsOpen" type="button" title="Звук и анимации">⚙</button><button class="avatarBtn" id="avatarOpen" title="Установить аватар">👤</button><input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></div><div class="topBalance">🟡 <span id="topBalance">820&nbsp;328</span> БК</div></header>
@@ -1410,7 +1415,7 @@ function openCaseCore(){
  for(let n=0;n<qty;n++){const lane=document.createElement('div');lane.className='lane';lane.innerHTML='<div class="laneLabel">ПОЛОСА '+(n+1)+' / '+qty+'</div><div class="laneWindow"><div class="laneTrack"></div></div>';const track=lane.querySelector('.laneTrack'),before=Array.from({length:18},()=>reelPool[Math.floor(Math.random()*reelPool.length)]),after=Array.from({length:4},()=>reelPool[Math.floor(Math.random()*reelPool.length)]);track.innerHTML=before.map(x=>reelCard(x)).join('')+reelCard(winners[n],true)+after.map(x=>reelCard(x)).join('');lanes.appendChild(lane);laneNodes.push({lane,track,targetIndex:18})}
  $('openCase').textContent='КЕЙС ОТКРЫВАЕТСЯ…';$('openCase').disabled=true;const spinDuration=fastCaseOpen?90:5000,finishDelay=fastCaseOpen?120:5200;
  if(!fastCaseOpen)requestAnimationFrame(()=>requestAnimationFrame(()=>{for(const lane of laneNodes){const selected=lane.track.querySelector('.reelCard.selected'),win=lane.track.parentElement;lane.track.style.direction='ltr';lane.track.style.flexDirection='row';lane.track.style.transition='none';lane.track.style.transform='translateX(0px)';const offset=selected.offsetLeft+selected.offsetWidth/2-win.clientWidth/2;lane.track.getBoundingClientRect();lane.track.style.transition='transform '+spinDuration+'ms cubic-bezier(.11,.76,.1,1)';lane.track.style.transform='translateX(-'+Math.max(0,offset)+'px)'}}));
- setTimeout(()=>{winners.forEach(x=>{state.inventory.unshift(x.id);state.favoriteSlots.unshift(false)});state.openingCount+=qty;save();renderInventoryPeek();$('caseProgress').textContent='Открыто предметов: '+state.openingCount+' · выпало: '+winners.length;laneNodes.forEach(x=>x.lane.classList.add('winner'));showResults(winners,cost);revealing=false;updateOpenButton()},finishDelay);
+ setTimeout(()=>{winners.forEach(x=>{state.inventory.unshift(x.id);state.favoriteSlots.unshift(false)});state.openingCount+=qty;save();renderInventoryPeek();$('caseProgress').textContent='Открыто предметов: '+state.openingCount+' · выпало: '+winners.length;laneNodes.forEach(x=>x.lane.classList.add('winner'));showResults(winners,cost);publishCaseDrop(winners,cases[state.caseId].name);revealing=false;updateOpenButton()},finishDelay);
 }
 function showResults(winners,cost){$('resultTitle').textContent='Кейс открыт!';$('resultText').textContent='Списано '+money(cost)+' БК. Новые предметы уже в инвентаре.';$('resultItems').style.gridTemplateColumns='repeat(auto-fit,minmax(115px,1fr))';$('resultItems').innerHTML=winners.map(x=>'<div class="invCard" style="--rarity:'+x.color+'"><div class="bigImg" style="height:115px">'+itemImg(x)+'</div><div class="details"><b>'+esc(x.name)+'</b><small>'+x.rarity+'</small><strong>'+money(x.value)+' БК</strong></div></div>').join('');$('resultModal').classList.add('show')}
 $('resultClose').addEventListener('click',()=>$('resultModal').classList.remove('show'));$('resultModal').addEventListener('click',e=>{if(e.target.id==='resultModal')e.currentTarget.classList.remove('show')});
@@ -1441,7 +1446,7 @@ const API_BASE='/api/';
 const AUTH_KEY='burmaldep-session-token';
 const UPGRADE_SYNC_KEY='burmaldep-upgrade-sync-pending';
 let currentPlayer=null;
-let onlineRealtimeClient=null,onlineRealtimeChannel=null,onlinePresenceIds=new Set(),onlineRealtimeReady=false;
+let onlineRealtimeClient=null,onlineRealtimeChannel=null,dropRealtimeChannel=null,onlinePresenceIds=new Set(),onlineRealtimeReady=false;
 let inventoryRevision=0,tradeTargetPlayer=null,tradeTargetInventory=[],tradeOwnInventory=[],tradeRefreshTimer=null,tradeKnownStatuses=new Map();
 let serverBalance=null,queuedBalance=null,balanceSyncChain=Promise.resolve();
 let feedSeen=new Set();
@@ -1706,12 +1711,31 @@ document.addEventListener('click',e=>{
 
 function renderPlayerItems(items){
  const root=$('liveFeed');if(!root)return;
- if(!items.length){root.innerHTML='<div class="feedEmpty">Пока нет предметов, сохранённых игроками.</div>';return}
- root.innerHTML=items.map((item,i)=>{
+ if(!items.length){root.innerHTML='<div class="feedEmpty">Пока никто не открыл кейс.</div>';return}
+ const initial=feedSeen.size===0,unique=[];
+ for(const item of items){
+  const key=String(item.id||[item.username,item.item_name,item.updated_at].join('|'));
+  if(!key||feedSeen.has(key))continue;
+  feedSeen.add(key);unique.push({...item,_feedKey:key,_animate:!initial});
+ }
+ if(feedSeen.size>400)feedSeen=new Set([...feedSeen].slice(-200));
+ root.innerHTML=items.filter(item=>item&&item.id!==undefined).filter((item,index,all)=>all.findIndex(x=>String(x.id)===String(item.id))===index).map(item=>{
+  const key=String(item.id||[item.username,item.item_name,item.updated_at].join('|'));
   const image=item.item_image?'<img class="feedItemImage" src="'+esc(item.item_image)+'" alt="" loading="lazy" decoding="async" fetchpriority="low" onerror="this.style.display=&quot;none&quot;">':'';
   const value=Number(item.item_value)>0?'<em>'+money(Number(item.item_value))+' БК</em>':'';
-  return '<article class="feedEvent playerItemRow" style="animation-delay:'+Math.min(i,8)*45+'ms">'+image+'<div class="feedCopy"><b>'+esc(item.item_name)+'</b><small>'+esc(item.username)+creatorBadge(item.is_creator)+optimizedBadge(item.optimized_mode)+'</small>'+value+'</div></article>';
+  const meta=[item.username||'Игрок',item.case_title||''].filter(Boolean).join(' · ');
+  return '<article class="feedEvent playerItemRow '+(unique.some(x=>x._feedKey===key&&x._animate)?'bd-drop-new':'')+'" data-drop-id="'+esc(key)+'">'+image+'<div class="feedCopy"><b>'+esc(item.item_name)+'</b><small>'+esc(meta)+creatorBadge(item.is_creator)+optimizedBadge(item.optimized_mode)+'</small>'+value+'</div></article>';
  }).join('');
+}
+async function publishCaseDrop(winners,caseTitle){
+ if(!currentPlayer||!Array.isArray(winners)||!winners.length)return;
+ try{
+  clearTimeout(inventorySyncTimer);
+  await syncAccountInventory();
+  const data=await apiRequest('activity','POST',{event_type:'case_drop',items:winners.map(item=>({item_id:item.id,case_title:caseTitle}))});
+  await refreshSharedData();
+  if(dropRealtimeChannel)await dropRealtimeChannel.send({type:'broadcast',event:'drop-added',payload:{id:data.event_id}});
+ }catch(error){console.warn('Не удалось опубликовать последний дроп:',error.message)}
 }
 let upgradeVisitPublished=false;
 async function publishUpgradeVisit(){
@@ -1743,6 +1767,11 @@ async function startOnlinePresence(){
   const cfg=await apiRequest("realtime-config");
   if(!cfg?.url||!cfg?.key)throw new Error("Realtime config unavailable");
   onlineRealtimeClient=window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:false,autoRefreshToken:false}});
+  if(!dropRealtimeChannel){
+   dropRealtimeChannel=onlineRealtimeClient.channel("burmaldep-drops");
+   dropRealtimeChannel.on("broadcast",{event:"drop-added"},()=>{refreshSharedData()});
+   dropRealtimeChannel.subscribe();
+  }
   onlineRealtimeChannel=onlineRealtimeClient.channel("burmaldep-online",{config:{presence:{key:String(currentPlayer.id)}}});
   onlineRealtimeChannel.on("presence",{event:"sync"},()=>{
    const state=onlineRealtimeChannel?.presenceState?.()||{};
@@ -1758,8 +1787,8 @@ async function startOnlinePresence(){
  }catch(err){console.warn("Realtime presence unavailable:",err.message);onlineRealtimeReady=false;}
 }
 async function stopOnlinePresence(){
- const channel=onlineRealtimeChannel;onlineRealtimeChannel=null;onlineRealtimeReady=false;onlinePresenceIds=new Set();
- if(channel&&onlineRealtimeClient){try{await onlineRealtimeClient.removeChannel(channel);}catch(e){}}
+ const channel=onlineRealtimeChannel,drops=dropRealtimeChannel;onlineRealtimeChannel=null;dropRealtimeChannel=null;onlineRealtimeReady=false;onlinePresenceIds=new Set();
+ if(onlineRealtimeClient){try{if(channel)await onlineRealtimeClient.removeChannel(channel);if(drops)await onlineRealtimeClient.removeChannel(drops);}catch(e){}}
 }
 async function pingPresence(){
  if(!currentPlayer)return;
