@@ -77,11 +77,20 @@ Deno.serve(async (req) => {
         .order("username",{ascending:true})
         .limit(50);
       if(error) throw error;
-      return json({players:(players||[]).map((p:any)=>({
+      const leaderboard=[...(players||[])];
+      if(!leaderboard.some((p:any)=>p.id===user.id)){
+        const {data:own,error:ownError}=await supabase.from("players")
+          .select("id,username,is_creator,balance")
+          .eq("id",user.id).maybeSingle();
+        if(ownError)throw ownError;
+        if(own)leaderboard.push(own);
+      }
+      return json({players:leaderboard.map((p:any)=>({
         id:p.id,
         username:p.username,
         is_creator:!!p.is_creator,
-        balance:Number(p.balance)||0
+        balance:Number(p.balance)||0,
+        is_self:p.id===user.id
       }))});
     }
     if(path==="balance" && req.method==="GET") return json({balance:user.balance===null?null:Number(user.balance)});
