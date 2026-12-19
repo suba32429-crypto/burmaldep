@@ -44,6 +44,11 @@ Deno.serve(async (req) => {
   try {
     const url=new URL(req.url), path=url.pathname.split("/").filter(Boolean).at(-1)||"";
     const body=req.method==="POST" ? await req.json().catch(()=>({})) : {};
+    if(path==="realtime-config" && req.method==="GET"){
+      const key=Deno.env.get("SUPABASE_ANON_KEY")||Deno.env.get("SUPABASE_PUBLISHABLE_KEY")||"";
+      if(!key)return json({error:"Realtime public key is not configured"},503);
+      return json({url:Deno.env.get("SUPABASE_URL")||"",key});
+    }
     if(path==="register" && req.method==="POST"){
       const username=String(body.username||"").trim(), password=String(body.password||"");
       if(!/^[a-zA-Z0-9_]{3,20}$/.test(username)) return json({error:"Ник: 3–20 символов, латиница, цифры или _"},400);
