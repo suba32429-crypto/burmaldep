@@ -1480,12 +1480,17 @@ async function saveBalanceOnceOnOffline(){
  const playerId=String(currentPlayer.id);
  if(balanceSavedOnOfflineFor===playerId)return true;
  const target=Math.max(0,Math.min(1000000000000,Math.trunc(Number(state.balance)||0)));
- const base=queuedBalance===null?serverBalance:queuedBalance;
- if(target===base){balanceSavedOnOfflineFor=playerId;return true;}
+ const base=queuedBalance===null?serverBalance:queuedBalance,delta=target-base;
  balanceSavedOnOfflineFor=playerId;
- scheduleBalanceSync();
- try{await balanceSyncChain;const ok=serverBalance!==null&&Number(serverBalance)===target;if(!ok)balanceSavedOnOfflineFor=null;return ok;}
- catch(e){balanceSavedOnOfflineFor=null;return false;}
+ if(!delta)return true;
+ try{
+  const result=await apiRequest('balance','POST',{action:'change',delta},{keepalive:true});
+  const confirmed=Number(result.balance);
+  if(!Number.isSafeInteger(confirmed)||confirmed<0)throw new Error('Сервер не подтвердил баланс');
+  serverBalance=confirmed;queuedBalance=confirmed;state.balance=confirmed;
+  try{localStorage.setItem('burmaldep-live-state',JSON.stringify(state))}catch(e){}
+  updateBalance();return confirmed===target;
+ }catch(e){balanceSavedOnOfflineFor=null;console.warn('Не удалось один раз сохранить БК при выходе:',e.message);return false;}
 }
 function scheduleBalanceSync(){
  if(!currentPlayer||serverBalance===null)return;
@@ -1516,7 +1521,7 @@ async function loadAccountInventory(){
 }
 function apiToken(){return localStorage.getItem(AUTH_KEY)||''}
 const SERVER_MAINTENANCE_UNTIL='2026-12-20T00:00:00+05:00';
-async function apiRequest(route,method='GET',body=null){
+async function apiRequest(route,method='GET',body=null,options={}){
  if(Date.now()<Date.parse(SERVER_MAINTENANCE_UNTIL)){
   const error=new Error('Серверы Burmaldep откроются 20 декабря. Пока доступна офлайн-игра: прогресс сохраняется на этом устройстве.');
   error.status=503;
@@ -1529,7 +1534,7 @@ async function apiRequest(route,method='GET',body=null){
  const timeout=setTimeout(()=>controller.abort(),12000);
  let response;
  try{
-  response=await fetch(API_BASE+route,{method,headers,body:body?JSON.stringify(body):undefined,signal:controller.signal});
+  response=await fetch(API_BASE+route,{method,headers,body:body?JSON.stringify(body):undefined,signal:controller.signal,keepalive:!!options.keepalive});
  }catch(error){
   if(error.name==='AbortError')throw new Error('Сервер долго не отвечает. Попробуй ещё раз.');
   throw new Error('Нет соединения с сервером. Проверь подключение и попробуй ещё раз.');
@@ -1538,6 +1543,7 @@ async function apiRequest(route,method='GET',body=null){
  if(!response.ok){const error=new Error(data.error||'Ошибка запроса');error.status=response.status;throw error;}
  return data;
 }
+window.addEventListener('pagehide',()=>{if(currentPlayer)void saveBalanceOnceOnOffline()});
 function creatorBadge(isCreator){return isCreator?'<span class="creatorVerified" title="Создатель Burmaldep" aria-label="Создатель Burmaldep">✓</span>':''}
 function optimizedBadge(enabled){return enabled?'<span class="helperBadge" title="Помощник сети Burmaldep" aria-label="Помощник сети Burmaldep"><svg viewBox="0 0 28 32" role="img" aria-hidden="true"><path d="M8 19 4 29l10-4 10 4-4-10" fill="#0284c7" stroke="#7dd3fc" stroke-width="1.4" stroke-linejoin="round"/><circle cx="14" cy="12" r="10" fill="#075985" stroke="#7dd3fc" stroke-width="2"/><circle cx="14" cy="12" r="7.4" fill="#0ea5e9" stroke="#bae6fd" stroke-width=".8"/><path d="m15.5 5.8-5 7h3l-1 5.4 5-7h-3z" fill="#e0f2fe" stroke="#fff" stroke-width=".45" stroke-linejoin="round"/></svg></span>':''}
 function avatarMarkup(url){return url?'<img src="'+esc(url)+'" alt="Аватар">':'👤'}
