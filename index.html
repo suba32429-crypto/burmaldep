@@ -1979,7 +1979,7 @@ async function loadTop(){
   const data=await apiRequest('leaderboard');
   const list=Array.isArray(data)?data:(data.players||data.leaderboard||[]);
   if(!list.length){root.innerHTML='<div class="onlineEmpty">Пока рейтинг пуст.</div>';return}
-  root.innerHTML=list.slice(0,50).map((p,i)=>'<button type="button" class="topRow '+((currentPlayer&&String(currentPlayer.id)===String(p.id))?'me':'')+'" data-player-id="'+esc(p.id)+'"><span class="rk">'+(i+1)+'</span><span>'+esc(p.username)+creatorBadge(p.is_creator)+'</span><span class="gv">'+money(Number(p.balance)||0)+' БК</span></button>').join('');
+  root.innerHTML=list.slice(0,51).map((p,i)=>'<button type="button" class="topRow '+((currentPlayer&&String(currentPlayer.id)===String(p.id))?'me':'')+'" data-player-id="'+esc(p.id)+'"><span class="rk">'+(p.is_self?'Ты':i+1)+'</span><span>'+esc(p.username)+creatorBadge(p.is_creator)+'</span><span class="gv">'+money(Number(p.balance)||0)+' БК</span></button>').join('');
   root.querySelectorAll('[data-player-id]').forEach(b=>b.addEventListener('click',()=>openPlayerProfile(b.dataset.playerId)));
  }catch(e){root.innerHTML='<div class="onlineEmpty">Рейтинг пока недоступен. Серверу нужен маршрут /api/leaderboard.</div>'}
 }
