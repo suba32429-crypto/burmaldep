@@ -1454,6 +1454,7 @@ const UPGRADE_SYNC_KEY='burmaldep-upgrade-sync-pending';
 let currentPlayer=null;
 let onlineRealtimeClient=null,onlineRealtimeChannel=null,dropRealtimeChannel=null,onlinePresenceIds=new Set(),onlineRealtimeReady=false;
 let inventoryRevision=0,tradeTargetPlayer=null,tradeTargetInventory=[],tradeOwnInventory=[],tradeRefreshTimer=null,tradeKnownStatuses=new Map();
+// Keep inventory persistence helpers available to every game action.
 let inventorySyncTimer=null;
 function inventoryImageUrl(item){const url=item.image||(item.placeholder?fallback:item.megaBoss?megaBossPhoto:item.bonus?bonusPhotos[item.photo]:photos[item.photo]);return typeof url==='string'&&/^https:\/\//i.test(url)?url:null}
 function inventoryPayload(){return state.inventory.slice(0,200).map((id,index)=>{const item=items[id];return item?{item_id:item.id,item_name:item.name,item_image:inventoryImageUrl(item),item_value:item.value,rarity:item.rarity,is_favorite:!!state.favoriteSlots[index]}:null}).filter(Boolean)}
