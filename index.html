@@ -1523,13 +1523,13 @@ const AUTH_KEY='burmaldep-session-token';
 const UPGRADE_SYNC_KEY='burmaldep-upgrade-sync-pending';
 let currentPlayer=null;
 let onlineRealtimeClient=null,onlineRealtimeChannel=null,dropRealtimeChannel=null,onlinePresenceIds=new Set(),onlineRealtimeReady=false;
-let inventoryRevision=0,tradeTargetPlayer=null,tradeTargetInventory=[],tradeOwnInventory=[],tradeRefreshTimer=null,tradeKnownStatuses=new Map();
+let inventoryRevision=0,tradeTargetPlayer=null,tradeTargetInventory=[],tradeOwnInventory=[],tradeRefreshTimer=null,tradeRefreshInFlight=false,tradeKnownStatuses=new Map();
 // Keep inventory persistence helpers available to every game action.
-let inventorySyncTimer=null;
+let inventorySyncTimer=null,inventorySyncQueue=Promise.resolve();
 function inventoryImageUrl(item){const url=item.image||(item.placeholder?fallback:item.megaBoss?megaBossPhoto:item.bonus?bonusPhotos[item.photo]:photos[item.photo]);return typeof url==='string'&&/^https:\/\//i.test(url)?url:null}
 function inventoryPayload(){return state.inventory.slice(0,200).map((id,index)=>{const item=items[id];return item?{item_id:item.id,item_name:item.name,item_image:inventoryImageUrl(item),item_value:item.value,rarity:item.rarity,is_favorite:!!state.favoriteSlots[index]}:null}).filter(Boolean)}
 function scheduleInventorySync(){if(!currentPlayer)return;clearTimeout(inventorySyncTimer);inventorySyncTimer=setTimeout(()=>syncAccountInventory().then(()=>{try{localStorage.removeItem(UPGRADE_SYNC_KEY)}catch(e){}}).catch(e=>console.warn('Не удалось сохранить инвентарь:',e.message)),350)}
-async function syncAccountInventory(){if(!currentPlayer)return;const result=await apiRequest('inventory','POST',{items:inventoryPayload(),revision:inventoryRevision});inventoryRevision=Number(result.revision)||inventoryRevision;}
+function syncAccountInventory(){const playerId=currentPlayer?.id;if(!playerId)return Promise.resolve();const run=async()=>{if(!currentPlayer||String(currentPlayer.id)!==String(playerId))return;const result=await apiRequest('inventory','POST',{items:inventoryPayload(),revision:inventoryRevision});if(currentPlayer&&String(currentPlayer.id)===String(playerId))inventoryRevision=Number(result.revision)||inventoryRevision;};inventorySyncQueue=inventorySyncQueue.catch(()=>{}).then(run);return inventorySyncQueue;}
 const BALANCE_OWNER_KEY='burmaldep-balance-owner';
 async function loadAccountBalance(){
  if(!currentPlayer)return;
@@ -1668,8 +1668,9 @@ $('playerViewTrade').addEventListener('click',openTradeCreator);
 $('tradeCreateClose').addEventListener('click',()=>$('tradeCreateModal').classList.remove('show'));
 $('tradeCreateSubmit').addEventListener('click',submitTradeOffer);
 $('tradesRefresh').addEventListener('click',refreshTrades);
-document.querySelector('[data-page="trades"]')?.addEventListener('click',()=>{refreshTrades();if(tradeRefreshTimer)clearInterval(tradeRefreshTimer);tradeRefreshTimer=setInterval(()=>{if($('page-trades')?.classList.contains('active'))refreshTrades();else{clearInterval(tradeRefreshTimer);tradeRefreshTimer=null}},1500)});
-document.querySelector('#mobileBottomNav [data-mobile-page="trades"]')?.addEventListener('click',()=>{refreshTrades();if(tradeRefreshTimer)clearInterval(tradeRefreshTimer);tradeRefreshTimer=setInterval(()=>{if($('page-trades')?.classList.contains('active'))refreshTrades();else{clearInterval(tradeRefreshTimer);tradeRefreshTimer=null}},1500)});
+function startTradeAutoRefresh(){if(tradeRefreshTimer)clearInterval(tradeRefreshTimer);refreshTrades();tradeRefreshTimer=setInterval(()=>{if(document.visibilityState!=='visible')return;if($('page-trades')?.classList.contains('active'))refreshTrades();else{clearInterval(tradeRefreshTimer);tradeRefreshTimer=null}},10000)}
+document.querySelector('[data-page="trades"]')?.addEventListener('click',startTradeAutoRefresh);
+document.querySelector('#mobileBottomNav [data-mobile-page="trades"]')?.addEventListener('click',startTradeAutoRefresh);
 
 function tradePickHtml(sourceItems,side){
  if(!sourceItems.length)return '<div class="feedEmpty">Нет доступных предметов.</div>';
@@ -1728,8 +1729,9 @@ async function tradeAction(id,action){
  catch(e){notify(e.message||'Не удалось выполнить действие');await refreshTrades().catch(()=>{})}
 }
 async function refreshTrades(){
- const root=$('tradesList');if(!root)return;
+ const root=$('tradesList');if(!root||tradeRefreshInFlight)return;
  if(!currentPlayer){root.innerHTML='<div class="feedEmpty">Чтобы пользоваться обменами, войди в аккаунт Burmaldep.</div>';return}
+ tradeRefreshInFlight=true;
  try{
   const data=await apiRequest('trades'),trades=data.trades||[];
   const previous=tradeKnownStatuses;
@@ -1758,6 +1760,7 @@ async function refreshTrades(){
    return '<article class="tradeCard"><div class="tradeCardHead"><b>Обмен с '+esc(other)+'</b><small>'+tradeStatusLabel(t)+countdown+'</small></div><div class="tradeSides"><div><small>'+esc(mine?'Ты отдаёшь':'Игрок отдаёт')+'</small><p>'+renderItems(offered)+'</p></div><div><small>'+esc(mine?'Ты получаешь':'Игрок получает')+'</small><p>'+renderItems(requested)+'</p></div></div><small class="tradeConfirmState">Подтверждения: '+(t.creator_confirmed?'✓':'—')+' / '+(t.target_confirmed?'✓':'—')+'</small>'+controls+'</article>';
   }).join('');
  }catch(e){root.innerHTML='<div class="feedEmpty">'+esc(e.message||'Не удалось загрузить обмены')+'</div>'}
+ finally{tradeRefreshInFlight=false}
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-trade-action]');if(!b)return;
