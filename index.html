@@ -1253,7 +1253,7 @@ try{let s=JSON.parse(localStorage.getItem('burmaldep-live-state')||'null');if(s&
 state.inventory=state.inventory.filter(id=>Number.isInteger(id)&&items[id]);
 state.favoriteSlots=Array.isArray(state.favoriteSlots)?state.inventory.map((_,i)=>!!state.favoriteSlots[i]):state.inventory.map(()=>false);
 if(!cases[state.caseId])state.caseId=0;
-let qty=1,revealing=false,fastCaseOpen=false,fastUpgrade=false;let upgradeSourceIndexes=[];let multiItemUpgradeEnabled=true;let upgradePercent=75;let upgradeTargetId=null;let upgradeSpinAngle=0;let upgradeSpinning=false;let upgradeSectorCenter=randomUnit()*360;const $=id=>document.getElementById(id);
+let qty=1,revealing=false,fastCaseOpen=false,fastUpgrade=false;let upgradeSourceIndexes=[];let multiItemUpgradeEnabled=true;let upgradePercent=75;let upgradeTargetId=null;let upgradeSpinAngle=0;let upgradeSpinning=false;const upgradeSectorCenter=180;const $=id=>document.getElementById(id);
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function money(n){return Math.round(n).toLocaleString('ru-RU')}
 function formatUpgradeChance(value){return value<10?value.toFixed(2):value.toFixed(1)}
@@ -1267,8 +1267,10 @@ function setUpgradeWheelChance(percent,center=180){
  const sectorLength=circumference*ratio;
  arc.style.setProperty('stroke-dasharray',sectorLength.toFixed(4)+' '+(circumference-sectorLength).toFixed(4),'important');
  arc.style.strokeDashoffset='0';
- arc.style.transform='rotate('+(Number(center)-ratio*180)+'deg)';
- arc.style.transformOrigin='70px 70px';
+ /* SVG user-space rotation keeps the sector concentric at every screen size. */
+ arc.style.transform='none';
+ arc.removeAttribute('transform');
+ arc.setAttribute('transform','rotate('+(Number(center)+90-ratio*180)+' 70 70)');
 }
 function buildUpgradeWheelTicks(){
  const group=$('upgradeRingTicks');if(!group||group.childElementCount)return;
@@ -1340,13 +1342,13 @@ function renderUpgrade(){
  if(!candidates.some(x=>x.item.id===Number(upgradeTargetId)))upgradeTargetId=candidates[0].item.id;
  const chosen=candidates.find(x=>x.item.id===Number(upgradeTargetId))||candidates[0],target=chosen.item,actual=Math.min(92,source.value/target.value*150),options=candidates.map(x=>'<option value="'+x.item.id+'" '+(x.item.id===target.id?'selected':'')+'>'+esc(x.item.name)+' · '+money(x.item.value)+' БК · '+formatUpgradeChance(x.actual)+'%</option>').join(''),names=source.parts.map(x=>esc(x.item.name)+' ('+money(x.item.value)+' БК)').join('<br>');
  area.innerHTML='<select class="upgradeTargetSelect" id="upgradeTargetSelect" '+(upgradeSpinning?'disabled':'')+'>'+options+'</select><div class="upgradeTargetCard" style="--rarity:'+target.color+'"><div class="targetImg">'+itemImg(target)+'</div><div><b>'+esc(target.name)+'</b><small>'+esc(target.rarity)+'</small><strong>'+money(target.value)+' БК</strong></div></div><div class="upgradeRatio"><b>Объединённые предметы ('+source.parts.length+'):</b><br>'+names+'<br><b>Итого: '+money(source.value)+' БК</b><br><span class="actual">'+formatUpgradeChance(actual)+'%</span> — шанс выигрыша<br>Цель для кнопки '+upgradePercent+'%: около <strong>'+money(desired)+' БК</strong></div>';
- $('upgradeTargetSelect').addEventListener('change',e=>{upgradeTargetId=Number(e.target.value);renderUpgrade()});$('upgradePercentValue').textContent=formatUpgradeChance(actual)+'%';$('upgradePercentCaption').textContent='ШАНС ВЫИГРЫША';setUpgradeWheelChance(actual,upgradeSectorCenter);$('upgradeMath').textContent='Выбрана цель примерно для '+upgradePercent+'% от исходного ориентира. Точный шанс отображён выше.';$('upgradeStatus').textContent='Выбрано предметов: '+source.parts.length+'. При успехе они объединятся в цель; при неудаче выбранные предметы потеряются.';confirm.disabled=false;
+ $('upgradeTargetSelect').addEventListener('change',e=>{upgradeTargetId=Number(e.target.value);renderUpgrade()});$('upgradePercentValue').textContent=formatUpgradeChance(actual)+'%';$('upgradePercentCaption').textContent='ШАНС ВЫИГРЫША';setUpgradeWheelChance(actual,180);$('upgradeMath').textContent='Выбрана цель примерно для '+upgradePercent+'% от исходного ориентира. Точный шанс отображён выше.';$('upgradeStatus').textContent='Выбрано предметов: '+source.parts.length+'. При успехе они объединятся в цель; при неудаче выбранные предметы потеряются.';confirm.disabled=false;
 }
 function performUpgrade(){
  if(upgradeSpinning)return;const source=getUpgradeSource();if(!source){notify('Сначала выбери один или несколько предметов');return}
  const target=items[Number(upgradeTargetId)];if(!target||target.missionReward||target.value<=source.value){notify('Подходящий предмет-цель не найден');return}
  if(source.indices.some(index=>state.inventory[index]===undefined||state.favoriteSlots[index])){notify('Предмет защищён или инвентарь изменился. Выбери заново.');upgradeSourceIndexes=[];renderUpgrade();return}
- const chance=Math.min(0.92,Math.max(0,source.value/target.value*1.5)),landingAngle=randomUnit()*360;upgradeSectorCenter=randomUnit()*360;const win=isUpgradeWinningAngle(landingAngle,chance,upgradeSectorCenter),base=Math.floor(upgradeSpinAngle/360)*360;setUpgradeWheelChance(chance*100,upgradeSectorCenter);
+ const chance=Math.min(0.92,Math.max(0,source.value/target.value*1.5)),landingAngle=randomUnit()*360;const win=isUpgradeWinningAngle(landingAngle,chance,180),base=Math.floor(upgradeSpinAngle/360)*360;setUpgradeWheelChance(chance*100,180);
  let finishAngle=base+1800+landingAngle;if(finishAngle<=upgradeSpinAngle)finishAngle+=1800;
  const lostName=source.parts.map(x=>x.item.name).join(', '),indices=source.indices.slice().sort((a,b)=>b-a);try{statUpgrade(win,source.value,target)}catch(e){}upgradeSpinning=true;
  const button=$('upgradeDo'),pointer=$('upgradePointerOrbit'),ring=$('upgradeRing').querySelector('svg');button.disabled=true;button.textContent='СОХРАНЯЕМ РЕЗУЛЬТАТ…';
@@ -2488,6 +2490,20 @@ var upgradeCustom=null;
 }
 </style>
 
+
+<style id="burmaldep-upgrader-wheel-isolated-fix">
+/* Only the upgrader wheel is affected: fixed center, larger diameter, static rim. */
+#page-upgrade #upgradeRing{position:relative!important;display:block!important;isolation:isolate!important;width:240px!important;height:240px!important;min-width:240px!important;min-height:240px!important;margin:12px auto 20px!important;transform:none!important;animation:none!important;}
+#page-upgrade #upgradeRing>svg{display:block!important;width:100%!important;height:100%!important;transform:rotate(-90deg)!important;transform-box:view-box!important;transform-origin:70px 70px!important;overflow:visible!important;animation:none!important;transition:none!important;}
+#page-upgrade #upgradeRing .upgradeRingTrack{stroke:#30283b!important;stroke-width:11!important;}
+#page-upgrade #upgradeRing .upgradeRingArc{stroke:#35e77d!important;stroke-width:11!important;stroke-linecap:butt!important;filter:drop-shadow(0 0 7px #35e77d99)!important;transition:none!important;}
+#page-upgrade #upgradeRing .upgradePointerOrbit{position:absolute!important;inset:0!important;transform-origin:50% 50%!important;z-index:5!important;}
+#page-upgrade #upgradeRing .upgradePointerArrow{top:-3px!important;left:calc(50% - 9px)!important;}
+#page-upgrade #upgradeRing .upgradeRingCenter{position:absolute!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important;pointer-events:none!important;}
+#page-upgrade #upgradeRing .upgradeTick{stroke:#9b8cab!important;stroke-width:.8!important;opacity:.78!important;vector-effect:non-scaling-stroke!important;}
+#page-upgrade #upgradeRing .upgradeTick.major{stroke:#e1d1ef!important;stroke-width:1.2!important;opacity:1!important;}
+@media(max-width:560px){#page-upgrade #upgradeRing{width:214px!important;height:214px!important;min-width:214px!important;min-height:214px!important;margin:10px auto 16px!important;}}
+</style>
 </body></html>
 <!-- BURMALDEP-ASSET-REFRESH-2026-12-12 -->
 
