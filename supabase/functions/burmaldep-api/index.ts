@@ -72,8 +72,7 @@ Deno.serve(async (req) => {
     if(path==="leaderboard" && req.method==="GET"){
       const {data:players,error}=await supabase.from("players")
         .select("id,username,is_creator,balance")
-        .not("balance","is",null)
-        .order("balance",{ascending:false})
+        .order("balance",{ascending:false,nullsFirst:false})
         .order("username",{ascending:true})
         .limit(50);
       if(error) throw error;
