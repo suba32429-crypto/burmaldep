@@ -1454,6 +1454,11 @@ const UPGRADE_SYNC_KEY='burmaldep-upgrade-sync-pending';
 let currentPlayer=null;
 let onlineRealtimeClient=null,onlineRealtimeChannel=null,dropRealtimeChannel=null,onlinePresenceIds=new Set(),onlineRealtimeReady=false;
 let inventoryRevision=0,tradeTargetPlayer=null,tradeTargetInventory=[],tradeOwnInventory=[],tradeRefreshTimer=null,tradeKnownStatuses=new Map();
+let inventorySyncTimer=null;
+function inventoryImageUrl(item){const url=item.image||(item.placeholder?fallback:item.megaBoss?megaBossPhoto:item.bonus?bonusPhotos[item.photo]:photos[item.photo]);return typeof url==='string'&&/^https:\/\//i.test(url)?url:null}
+function inventoryPayload(){return state.inventory.slice(0,200).map((id,index)=>{const item=items[id];return item?{item_id:item.id,item_name:item.name,item_image:inventoryImageUrl(item),item_value:item.value,rarity:item.rarity,is_favorite:!!state.favoriteSlots[index]}:null}).filter(Boolean)}
+function scheduleInventorySync(){if(!currentPlayer)return;clearTimeout(inventorySyncTimer);inventorySyncTimer=setTimeout(()=>syncAccountInventory().then(()=>{try{localStorage.removeItem(UPGRADE_SYNC_KEY)}catch(e){}}).catch(e=>console.warn('Не удалось сохранить инвентарь:',e.message)),350)}
+async function syncAccountInventory(){if(!currentPlayer)return;const result=await apiRequest('inventory','POST',{items:inventoryPayload(),revision:inventoryRevision});inventoryRevision=Number(result.revision)||inventoryRevision;}
 const BALANCE_OWNER_KEY='burmaldep-balance-owner';
 async function loadAccountBalance(isNewAccount=false,preferLocal=false){
  if(!currentPlayer)return;
