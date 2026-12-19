@@ -999,6 +999,39 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 @keyframes bdLastDropRise{0%{opacity:0;transform:translateY(22px) scale(.985);filter:brightness(1.35)}70%{opacity:1;transform:translateY(-2px) scale(1)}100%{opacity:1;transform:translateY(0) scale(1);filter:none}}
 @media(prefers-reduced-motion:reduce){.leftFeedPanel .playerItemRow.bd-drop-new{animation:none}}
 </style>
+
+<style id="burmaldep-upgrader-wheel-only-fix">
+/* Изменения ограничены колесом апгрейдера. */
+#page-upgrade #upgradeRing{
+ position:relative!important;display:block!important;isolation:isolate!important;
+ width:clamp(190px,22vw,230px)!important;height:clamp(190px,22vw,230px)!important;
+ min-width:0!important;max-width:100%!important;margin:18px auto 20px!important;
+ left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
+ transform:none!important;translate:none!important;overflow:visible!important;
+}
+#page-upgrade #upgradeRing>svg{
+ position:absolute!important;inset:0!important;display:block!important;
+ width:100%!important;height:100%!important;max-width:none!important;
+ transform:rotate(-90deg)!important;transform-origin:50% 50%!important;
+}
+#page-upgrade #upgradeRing .upgradeRingTrack{stroke-width:12!important}
+#page-upgrade #upgradeRing .upgradeRingArc{stroke-width:12!important;transition:stroke-dasharray .2s ease!important}
+#page-upgrade #upgradeRing .upgradeTick{stroke:#b6a8c9!important;stroke-width:1.05!important;opacity:.88!important}
+#page-upgrade #upgradeRing .upgradeTick.major{stroke:#fff0c8!important;stroke-width:1.8!important;opacity:1!important}
+#page-upgrade #upgradeRing .upgradePointerOrbit{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ transform-origin:50% 50%!important;z-index:6!important;
+}
+#page-upgrade #upgradeRing .upgradePointerArrow{top:-3px!important;left:calc(50% - 9px)!important;width:18px!important;height:25px!important}
+#page-upgrade #upgradeRing .upgradeRingCenter{position:absolute!important;inset:0!important;z-index:3!important}
+@media(max-width:900px){
+ #page-upgrade #upgradeRing{width:clamp(190px,58vw,220px)!important;height:clamp(190px,58vw,220px)!important}
+}
+@media(max-width:560px){
+ #page-upgrade #upgradeRing{width:clamp(180px,64vw,205px)!important;height:clamp(180px,64vw,205px)!important}
+}
+</style>
+
 </head><body>
 <div class="modeGate" id="modeGate"><div class="modeCard"><h1>Добро пожаловать в Burmaldep</h1><p class="modeLead">Выбери, как хочешь играть. Режим можно будет изменить позже.</p><div class="modeChoices"><button class="modeChoice" id="chooseOffline" type="button"><span class="modeGlyph">◌</span><strong>Офлайн</strong><span>Играй локально без подключения к аккаунту и сетевым функциям.</span></button><button class="modeChoice" id="chooseOnline" type="button"><span class="modeGlyph">◎</span><strong>Сетевой режим</strong><span>Обычная игра, аккаунт и синхронизация инвентаря.</span></button><button class="modeChoice helperChoice" id="chooseOptimized" type="button"><span class="modeGlyph">⚡</span><strong>Оптимизированная сеть</strong><span>Добровольный статус помощника. Без ручной настройки лимитов ресурсов.</span></button></div><p class="modeFine">Режим можно сменить позже. Участие не включается скрытно.</p></div></div>
 <div class="modeNotice" id="modeNotice"><div class="modeNoticeCard"><h2 id="modeNoticeTitle">Подключение к сети</h2><p id="modeNoticeText">В сетевом режиме Burmaldep передаёт на сервер необходимые данные аккаунта и прогресса. Устройство не обслуживает других игроков.</p><div class="modeNoticeActions"><button id="cancelOnline" type="button">Назад</button><button class="primary" id="confirmOnline" type="button">Продолжить</button></div></div></div>
@@ -1267,8 +1300,8 @@ function setUpgradeWheelChance(percent,center=180){
  const sectorLength=circumference*ratio;
  arc.style.setProperty('stroke-dasharray',sectorLength.toFixed(4)+' '+(circumference-sectorLength).toFixed(4),'important');
  arc.style.strokeDashoffset='0';
- arc.style.transform='rotate('+(Number(center)-ratio*180)+'deg)';
- arc.style.transformOrigin='70px 70px';
+ // Поворачиваем только сектор вокруг центра SVG; само колесо остаётся неподвижным.
+ arc.setAttribute('transform','rotate('+(Number(center)-ratio*180)+' 70 70)');
 }
 function buildUpgradeWheelTicks(){
  const group=$('upgradeRingTicks');if(!group||group.childElementCount)return;
