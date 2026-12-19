@@ -491,6 +491,33 @@ body::before{
 @media(max-width:390px){.topnav{padding:6px!important}.accountTools{gap:4px!important}.accountTools .accountBtn{font-size:9px!important;height:37px}.accountTools .avatarBtn{width:36px;height:36px}.topBalance{min-height:38px;font-size:14px!important}}
 
 .tradePickGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:230px;overflow:auto;margin:8px 0 16px}.tradePick{display:flex;align-items:center;gap:8px;background:#1a1528;border:1px solid #392b55;border-radius:10px;padding:8px;min-width:0;cursor:pointer}.tradePick input{accent-color:#a34cff;flex:0 0 auto;width:auto;margin:0}.tradePick span{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center;gap:3px 8px;min-width:0}.tradePick img{width:42px;height:42px;object-fit:cover;border-radius:7px;grid-row:span 2}.tradePick b{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tradePick small{font-size:11px;color:#b9abc9}.tradeCreateModal{width:min(760px,94vw);max-width:760px;max-height:90vh;overflow:auto}.tradeCard{background:#171326;border:1px solid #392b55;border-radius:12px;padding:14px;margin:10px 0}.tradeCardHead,.tradeActions{display:flex;justify-content:space-between;align-items:center;gap:10px}.tradeCardHead small,.tradeConfirmState{color:#b9abc9}.tradeSides{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.tradeSides>div{background:#100d1c;border-radius:9px;padding:10px;min-width:0}.tradeSides small{color:#b9abc9}.tradeMiniItem{display:inline-block;margin:4px 4px 0 0;padding:4px 7px;background:#2a1c40;border-radius:6px;font-size:11px}.tradeActions{justify-content:flex-end;margin-top:12px}.tradeActions button{border:0;border-radius:8px;padding:8px 12px;background:#8b20ff;color:white;cursor:pointer}.tradeActions .authClose{background:#30283d}@media(max-width:650px){.tradePickGrid{grid-template-columns:1fr}.tradeSides{grid-template-columns:1fr}}
+
+/* Trade picker: clear stacked sides, local item art and duplicate stacks. */
+.tradeCreateModal{width:min(820px,94vw)!important}
+.tradeCreateModal .tradePickGrid{grid-template-columns:repeat(3,minmax(0,1fr));max-height:250px;padding:3px;margin:8px 0 18px}
+.tradeCreateModal h3{margin:14px 0 6px;color:#e8d9ff}
+.tradeCreateModal #tradeOwnItems{border-bottom:1px solid #392b55;padding-bottom:14px}
+.tradePick{position:relative;align-items:center;border-color:color-mix(in srgb,var(--rarity,#7652a8) 60%,#392b55);background:linear-gradient(145deg,color-mix(in srgb,var(--rarity,#7652a8) 14%,#1a1528),#100d1c);min-height:84px}
+.tradePick:has(input:checked){outline:2px solid var(--rarity,#a34cff);background:color-mix(in srgb,var(--rarity,#a34cff) 18%,#151020)}
+.tradePickImage{display:block!important;width:66px;height:66px;flex:0 0 66px;border-radius:8px;overflow:hidden;background:#21172d}
+.tradePickImage img{display:block;width:100%;height:100%;object-fit:contain}
+.tradePickInfo{display:flex!important;flex-direction:column;align-items:flex-start!important;gap:4px!important;min-width:0}
+.tradePickInfo b{white-space:normal!important;overflow-wrap:anywhere}
+.tradePickInfo small{color:var(--rarity,#c9b3e8)!important}
+.tradeStackCount{font-style:normal;font-weight:1000;font-size:12px;color:#ffe08b;background:#463315;border:1px solid #a87b2d;border-radius:20px;padding:2px 8px}
+.tradeMiniItem{display:inline-flex;align-items:center;gap:7px;vertical-align:top;min-width:180px;padding:7px;border:1px solid color-mix(in srgb,var(--rarity,#7652a8) 55%,#392b55);background:#171326}
+.tradeMiniImage{width:48px;height:48px;flex:0 0 48px;display:block;background:#21172d;border-radius:6px;overflow:hidden}
+.tradeMiniImage img{width:100%;height:100%;object-fit:contain}
+.tradeMiniInfo{display:flex;flex-direction:column;gap:3px;min-width:0}
+.tradeMiniInfo b{font-size:11px;white-space:normal}
+.tradeMiniInfo small{color:var(--rarity,#c9b3e8)}
+.tradeMiniInfo em{font-size:10px;font-style:normal;color:#ffdc79}
+.onlinePlayer.isOffline{opacity:.68}
+.onlinePlayer.isOffline .onlineDot{background:#737080!important;box-shadow:none!important}
+.onlinePlayer.isOnline .onlineDot{background:#58df91!important}
+.playerPresenceLabel{display:block;color:var(--muted);font-size:10px;font-weight:700;margin-top:2px}
+@media(max-width:650px){.tradeCreateModal .tradePickGrid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:220px}.tradePick{padding:6px;gap:6px}.tradePickImage{width:52px;height:52px;flex-basis:52px}}
+@media(max-width:420px){.tradeCreateModal .tradePickGrid{grid-template-columns:1fr}}
 </style><style>
 .pagePanel{background:linear-gradient(145deg,#171326,#100d1a);border:1px solid #392957;border-radius:14px;padding:14px;min-width:0}
 .pageHead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:11px;border-bottom:1px solid #302342}
@@ -1533,8 +1560,9 @@ async function loadCurrentPlayer(){
 function rarityOf(name){try{const f=items.find(x=>x&&x.name===name);return f&&f.color||'#8b6bd0'}catch(e){return '#8b6bd0'}}
 function renderOnlinePlayers(players){
  const root=$('onlinePlayers');if(!root)return;
- if(!players.length){root.innerHTML='<div class="onlineEmpty">Пока никого нет в сети.</div>';return}
- root.innerHTML=players.map((p,i)=>'<button type="button" class="onlinePlayer" data-player-id="'+esc(p.id)+'" style="animation-delay:'+Math.min(i,8)*35+'ms">'+(p.avatar_url?'<img class="onlineAvatar" src="'+esc(p.avatar_url)+'" alt="" onerror="this.style.display=&quot;none&quot;">':'<span class="onlineAvatarFallback">👤</span>')+'<span class="onlinePlayerName">'+esc(p.username)+creatorBadge(p.is_creator)+optimizedBadge(p.optimized_mode)+'</span><i class="onlineDot"></i></button>').join('');
+ if(!players.length){root.innerHTML='<div class="onlineEmpty">Пока нет игроков.</div>';return}
+ const sorted=players.slice().sort((a,b)=>(a.is_online===b.is_online?String(a.username).localeCompare(String(b.username),'ru'):a.is_online?-1:1));
+ root.innerHTML=sorted.map((p,i)=>'<button type="button" class="onlinePlayer '+(p.is_online?'isOnline':'isOffline')+'" data-player-id="'+esc(p.id)+'" style="animation-delay:'+Math.min(i,8)*25+'ms">'+(p.avatar_url?'<img class="onlineAvatar" src="'+esc(p.avatar_url)+'" alt="" onerror="this.style.display=&quot;none&quot;">':'<span class="onlineAvatarFallback">👤</span>')+'<span class="onlinePlayerName">'+esc(p.username)+(p.id===currentPlayer?.id?' (ты)':'')+creatorBadge(p.is_creator)+optimizedBadge(p.optimized_mode)+'<small class="playerPresenceLabel">'+(p.is_online?'В сети':'Не в сети')+'</small></span><i class="onlineDot"></i></button>').join('');
 }
 async function openPlayerProfile(playerId){
  const modal=$('playerViewModal');if(!modal)return;
@@ -1581,9 +1609,20 @@ $('tradesRefresh').addEventListener('click',refreshTrades);
 document.querySelector('[data-page="trades"]')?.addEventListener('click',()=>{refreshTrades();if(tradeRefreshTimer)clearInterval(tradeRefreshTimer);tradeRefreshTimer=setInterval(()=>{if($('page-trades')?.classList.contains('active'))refreshTrades();else{clearInterval(tradeRefreshTimer);tradeRefreshTimer=null}},1500)});
 document.querySelector('#mobileBottomNav [data-mobile-page="trades"]')?.addEventListener('click',()=>{refreshTrades();if(tradeRefreshTimer)clearInterval(tradeRefreshTimer);tradeRefreshTimer=setInterval(()=>{if($('page-trades')?.classList.contains('active'))refreshTrades();else{clearInterval(tradeRefreshTimer);tradeRefreshTimer=null}},1500)});
 
-function tradePickHtml(items,side){
- if(!items.length)return '<div class="feedEmpty">Нет доступных предметов.</div>';
- return items.map(item=>'<label class="tradePick"><input type="checkbox" data-trade-pick="'+side+'" value="'+Number(item.id)+'"><span>'+(item.item_image?'<img src="'+esc(item.item_image)+'" alt="" loading="lazy">':'')+'<b>'+esc(item.item_name)+'</b><small>'+money(Number(item.item_value)||0)+' БК</small></span></label>').join('');
+function tradePickHtml(sourceItems,side){
+ if(!sourceItems.length)return '<div class="feedEmpty">Нет доступных предметов.</div>';
+ const grouped=new Map();
+ sourceItems.forEach(item=>{
+  const key=[item.item_id,item.item_name,item.item_value,item.rarity].join('|');
+  if(!grouped.has(key))grouped.set(key,{item,ids:[]});
+  grouped.get(key).ids.push(item.id);
+ });
+ return [...grouped.values()].map((group,index)=>{
+  const item=group.item,gameItem=items.find(x=>x&&Number(x.id)===Number(item.item_id))||items.find(x=>x&&x.name===item.item_name);
+  const image=gameItem?itemImg(gameItem):(item.item_image?makeImg(item.item_image,item.item_name):makeImg(fallback,item.item_name));
+  const rarity=gameItem?.rarity||item.rarity||'Неизвестная',color=gameItem?.color||rarityOf(item.item_name);
+  return '<label class="tradePick" style="--rarity:'+color+'"><input type="checkbox" data-trade-pick="'+side+'" data-trade-ids="'+esc(group.ids.join(','))+'" value="'+index+'"><span class="tradePickImage">'+image+'</span><span class="tradePickInfo"><b>'+esc(item.item_name)+'</b><small>'+esc(rarity)+' · '+money(Number(item.item_value)||0)+' БК</small>'+(group.ids.length>1?'<em class="tradeStackCount">×'+group.ids.length+'</em>':'')+'</span></label>';
+ }).join('');
 }
 async function openTradeCreator(){
  if(!currentPlayer){$('playerViewHint').textContent='Для обмена сначала войди в аккаунт.';return}
@@ -1600,8 +1639,9 @@ async function openTradeCreator(){
  }catch(e){$('tradeCreateHint').textContent=e.message||'Не удалось загрузить инвентарь'}
 }
 async function submitTradeOffer(){
- const own=[...document.querySelectorAll('[data-trade-pick="own"]:checked')].map(x=>Number(x.value));
- const target=[...document.querySelectorAll('[data-trade-pick="target"]:checked')].map(x=>Number(x.value));
+ const collect=side=>[...document.querySelectorAll('[data-trade-pick="'+side+'"]:checked')].flatMap(x=>(x.dataset.tradeIds||'').split(',').filter(Boolean).map(Number));
+ const own=collect('own');
+ const target=collect('target');
  if(!currentPlayer){$('tradeCreateHint').textContent='Сначала войди в аккаунт.';return}
  if(!own.length||!target.length||own.length>10||target.length>10){$('tradeCreateHint').textContent='Выбери от 1 до 10 предметов с каждой стороны.';return}
  $('tradeCreateSubmit').disabled=true;$('tradeCreateHint').textContent='Отправляю предложение…';
@@ -1643,7 +1683,11 @@ async function refreshTrades(){
    const mine=t.creator_id===currentPlayer.id,other=mine?target:creator;
    const offered=(t.items||[]).filter(i=>t.offered_item_ids.includes(i.id));
    const requested=(t.items||[]).filter(i=>t.requested_item_ids.includes(i.id));
-   const renderItems=a=>a.map(i=>'<span class="tradeMiniItem">'+esc(i.item_name)+'</span>').join('');
+   const renderItems=a=>a.map(i=>{
+    const gameItem=items.find(x=>x&&Number(x.id)===Number(i.item_id))||items.find(x=>x&&x.name===i.item_name);
+    const image=gameItem?itemImg(gameItem):(i.item_image?makeImg(i.item_image,i.item_name):makeImg(fallback,i.item_name));
+    return '<span class="tradeMiniItem" style="--rarity:'+(gameItem?.color||rarityOf(i.item_name))+'"><span class="tradeMiniImage">'+image+'</span><span class="tradeMiniInfo"><b>'+esc(i.item_name)+'</b><small>'+esc(gameItem?.rarity||i.rarity||'')+'</small><em>'+money(Number(i.item_value)||0)+' БК</em></span></span>';
+   }).join('');
    const confirmed=mine?t.creator_confirmed:t.target_confirmed;
    const canConfirm=t.status==='pending'&&!confirmed;
    const controls=t.status==='pending'||t.status==='countdown'
@@ -1677,10 +1721,10 @@ async function publishUpgradeVisit(){
 async function refreshSharedData(){
  if(!currentPlayer)return;
  try{
-  const data=await apiRequest('feed');
+  const [data,directory]=await Promise.all([apiRequest('feed'),apiRequest('players').catch(()=>null)]);
   applyMultiItemUpgradeSetting(data.multi_item_upgrade_enabled);
   $('onlineCount').textContent=String(data.online??0);
-  renderOnlinePlayers(data.players||[]);
+  renderOnlinePlayers(directory?.players||data.players||[]);
   renderPlayerItems(data.inventoryItems||[]);
  }catch(e){if(e.message.includes('Войди')){currentPlayer=null;localStorage.removeItem(AUTH_KEY);updateAccountUI();}}
 }
