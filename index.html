@@ -2170,7 +2170,8 @@ var upgradeCustom=null;
    }
    var before=state.inventory.filter(function(id){return Number(id)===Number(target.id)}).length;
    var beforeLength=state.inventory.length;
-   ring.classList.remove('bd-upgrade-win','bd-upgrade-loss');
+   var ring=getRing();
+   if(ring)ring.classList.remove('bd-upgrade-win','bd-upgrade-loss');
    clearSparks();
    originalPerformUpgrade.apply(this,arguments);
    var changed=state.inventory.length!==beforeLength ||
