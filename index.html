@@ -999,6 +999,49 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 @keyframes bdLastDropRise{0%{opacity:0;transform:translateY(22px) scale(.985);filter:brightness(1.35)}70%{opacity:1;transform:translateY(-2px) scale(1)}100%{opacity:1;transform:translateY(0) scale(1);filter:none}}
 @media(prefers-reduced-motion:reduce){.leftFeedPanel .playerItemRow.bd-drop-new{animation:none}}
 </style>
+
+<style id="upgrade-wheel-fixed-centered-client-balance">
+/* Keep the wheel centered and stationary; only the independent pointer rotates. */
+#page-upgrade .upgradePercentBox{
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ min-width:0!important;overflow:visible!important;
+}
+#page-upgrade .upgradePercentBox>.upgradeBoxHead,
+#page-upgrade .upgradePercentBox>.upgradePercents,
+#page-upgrade .upgradePercentBox>#upgradeDo,
+#page-upgrade .upgradePercentBox>.upgradeMath{width:100%!important}
+#page-upgrade .upgradeRing{
+ position:relative!important;display:block!important;isolation:isolate!important;
+ align-self:center!important;flex:0 0 auto!important;
+ width:clamp(210px,22vw,250px)!important;height:clamp(210px,22vw,250px)!important;
+ min-width:0!important;max-width:100%!important;margin:18px auto 20px!important;
+ left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
+ transform:none!important;translate:none!important;
+}
+#page-upgrade .upgradeRing>svg{
+ position:absolute!important;inset:0!important;display:block!important;
+ width:100%!important;height:100%!important;max-width:none!important;
+ transform:rotate(-90deg)!important;transform-origin:50% 50%!important;
+}
+#page-upgrade .upgradeRing .upgradeRingTrack{stroke-width:12!important}
+#page-upgrade .upgradeRing .upgradeRingArc{stroke-width:12!important;transition:stroke-dasharray .2s ease!important}
+#page-upgrade .upgradeRing .upgradeTick{stroke:#b6a8c9!important;stroke-width:1.05!important;opacity:.88!important}
+#page-upgrade .upgradeRing .upgradeTick.major{stroke:#fff0c8!important;stroke-width:1.8!important;opacity:1!important}
+#page-upgrade .upgradeRing .upgradePointerOrbit{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ transform-origin:50% 50%!important;z-index:6!important;
+}
+#page-upgrade .upgradeRing .upgradePointerArrow{
+ top:-3px!important;left:calc(50% - 9px)!important;width:18px!important;height:25px!important;
+}
+#page-upgrade .upgradeRing .upgradeRingCenter{position:absolute!important;inset:0!important;z-index:3!important}
+@media(max-width:900px){
+ #page-upgrade .upgradeRing{width:clamp(200px,58vw,238px)!important;height:clamp(200px,58vw,238px)!important}
+}
+@media(max-width:560px){
+ #page-upgrade .upgradeRing{width:clamp(190px,64vw,220px)!important;height:clamp(190px,64vw,220px)!important}
+}
+</style>
 </head><body>
 <div class="modeGate" id="modeGate"><div class="modeCard"><h1>Добро пожаловать в Burmaldep</h1><p class="modeLead">Выбери, как хочешь играть. Режим можно будет изменить позже.</p><div class="modeChoices"><button class="modeChoice" id="chooseOffline" type="button"><span class="modeGlyph">◌</span><strong>Офлайн</strong><span>Играй локально без подключения к аккаунту и сетевым функциям.</span></button><button class="modeChoice" id="chooseOnline" type="button"><span class="modeGlyph">◎</span><strong>Сетевой режим</strong><span>Обычная игра, аккаунт и синхронизация инвентаря.</span></button><button class="modeChoice helperChoice" id="chooseOptimized" type="button"><span class="modeGlyph">⚡</span><strong>Оптимизированная сеть</strong><span>Добровольный статус помощника. Без ручной настройки лимитов ресурсов.</span></button></div><p class="modeFine">Режим можно сменить позже. Участие не включается скрытно.</p></div></div>
 <div class="modeNotice" id="modeNotice"><div class="modeNoticeCard"><h2 id="modeNoticeTitle">Подключение к сети</h2><p id="modeNoticeText">В сетевом режиме Burmaldep передаёт на сервер необходимые данные аккаунта и прогресса. Устройство не обслуживает других игроков.</p><div class="modeNoticeActions"><button id="cancelOnline" type="button">Назад</button><button class="primary" id="confirmOnline" type="button">Продолжить</button></div></div></div>
@@ -1267,8 +1310,9 @@ function setUpgradeWheelChance(percent,center=180){
  const sectorLength=circumference*ratio;
  arc.style.setProperty('stroke-dasharray',sectorLength.toFixed(4)+' '+(circumference-sectorLength).toFixed(4),'important');
  arc.style.strokeDashoffset='0';
- arc.style.transform='rotate('+(Number(center)-ratio*180)+'deg)';
- arc.style.transformOrigin='70px 70px';
+ // SVG transform rotates the sector around the exact circle center without moving the circle.
+ arc.removeAttribute('style-transform');
+ arc.setAttribute('transform','rotate('+(Number(center)-ratio*180)+' 70 70)');
 }
 function buildUpgradeWheelTicks(){
  const group=$('upgradeRingTicks');if(!group||group.childElementCount)return;
@@ -1303,7 +1347,12 @@ function playBurmaldepShow(target){
  });
 }
 function notify(s){let el=$('toast');el.textContent=s;el.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>el.classList.remove('show'),2400)}
-function updateBalance(){$('balance').textContent=money(state.balance);$('topBalance').textContent=money(state.balance);$('caseCost').textContent=money(cases[state.caseId].price)+' БК';updateOpenButton()}
+function updateBalance(){
+ const value=Math.max(0,Math.min(1000000000000,Math.trunc(Number(state.balance)||0)));
+ state.balance=value;
+ if(currentPlayer){try{localStorage.setItem('burmaldep-balance-'+String(currentPlayer.id),String(value));localStorage.setItem(BALANCE_OWNER_KEY,String(currentPlayer.id))}catch(e){notify('Не удалось сохранить БК в браузере')}}
+ $('balance').textContent=money(value);$('topBalance').textContent=money(value);$('caseCost').textContent=money(cases[state.caseId].price)+' БК';updateOpenButton();
+}
 function updateOpenButton(){$('openCase').textContent='Открыть кейс · '+money(cases[state.caseId].price*qty)+' БК';$('openCase').disabled=revealing}
 function makeImg(src,alt='',fallbackSrc=fallback){const errorAction=fallbackSrc?'this.onerror=null;this.src=&quot;'+esc(fallbackSrc)+'&quot;':'this.remove()';return '<img src="'+esc(src||'')+'" alt="'+esc(alt)+'" loading="lazy" decoding="async" fetchpriority="low" onerror="'+errorAction+'">'}
 function itemImg(item){const url=item.image?item.image:item.placeholder?fallback:item.megaBoss?megaBossPhoto:item.bonus?bonusPhotos[item.photo]:photos[item.photo];return makeImg(url,item.name,item.specialCaseOnly?'':(item.megaBoss?megaBossPhoto:fallback))}
@@ -1483,18 +1532,20 @@ function inventoryPayload(){return state.inventory.slice(0,200).map((id,index)=>
 function scheduleInventorySync(){if(!currentPlayer)return;clearTimeout(inventorySyncTimer);inventorySyncTimer=setTimeout(()=>syncAccountInventory().then(()=>{try{localStorage.removeItem(UPGRADE_SYNC_KEY)}catch(e){}}).catch(e=>console.warn('Не удалось сохранить инвентарь:',e.message)),350)}
 async function syncAccountInventory(){if(!currentPlayer)return;const result=await apiRequest('inventory','POST',{items:inventoryPayload(),revision:inventoryRevision});inventoryRevision=Number(result.revision)||inventoryRevision;}
 const BALANCE_OWNER_KEY='burmaldep-balance-owner';
-async function loadAccountBalance(isNewAccount=false,preferLocal=false){
+async function loadAccountBalance(){
  if(!currentPlayer)return;
+ // БК берём только из локального хранилища этого аккаунта. Серверный баланс не читается.
  const playerId=String(currentPlayer.id),key='burmaldep-balance-'+playerId;
- let stored=localStorage.getItem(key);
- if(stored===null){
-  const previousOwner=localStorage.getItem(BALANCE_OWNER_KEY);
-  const legacyCanBelongToPlayer=previousOwner===playerId||(!previousOwner&&hasLegacySavedState);
-  const initial=legacyCanBelongToPlayer?Number(state.balance):12450;
-  state.balance=Math.max(0,Math.min(1000000000000,Math.trunc(Number.isFinite(initial)?initial:12450)));
- }else{
+ const stored=localStorage.getItem(key);
+ if(stored!==null){
   const parsed=Number(stored);
   if(Number.isSafeInteger(parsed)&&parsed>=0)state.balance=Math.min(parsed,1000000000000);
+ }else{
+  // Одноразово переносим старое локальное значение только если оно уже принадлежало этому аккаунту.
+  const previousOwner=localStorage.getItem(BALANCE_OWNER_KEY);
+  const legacyValue=Number(state.balance);
+  const canMigrate=previousOwner===playerId&&Number.isSafeInteger(legacyValue)&&legacyValue>=0;
+  state.balance=canMigrate?Math.min(legacyValue,1000000000000):12450;
  }
  try{
   localStorage.setItem(key,String(state.balance));
