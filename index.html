@@ -1526,12 +1526,7 @@ async function loadAccountInventory(){
  renderInventoryPeek();if($('page-inventory')?.classList.contains('active'))renderInventoryPage();renderUpgrade();
 }
 function apiToken(){return localStorage.getItem(AUTH_KEY)||''}
-const SERVER_MAINTENANCE_UNTIL='2026-12-20T00:00:00+05:00';
 async function apiRequest(route,method='GET',body=null,options={}){
- if(Date.now()<Date.parse(SERVER_MAINTENANCE_UNTIL)){
-  const error=new Error('Серверы Burmaldep откроются 20 декабря. Пока доступна офлайн-игра: прогресс сохраняется на этом устройстве.');
-  error.status=503;error.serverMaintenance=true;throw error;
- }
  const cfg=await getBurmaldepApiConfig();
  const headers={'Content-Type':'application/json','apikey':cfg.key};
  if(apiToken())headers['x-burmaldep-token']=apiToken();
