@@ -1791,6 +1791,7 @@ $('confirmOnline').addEventListener('click',()=>{$('modeNotice').classList.remov
 const savedMode=localStorage.getItem(MODE_KEY);if(['offline','online','optimized'].includes(savedMode))applyPlayMode(savedMode);
 setInterval(()=>{if(!['online','optimized'].includes(localStorage.getItem(MODE_KEY)))return;if(apiToken()&&!currentPlayer)loadCurrentPlayer();else if(currentPlayer)refreshSharedData();else loadGameSettings();},60000);
 setInterval(()=>{if(['online','optimized'].includes(localStorage.getItem(MODE_KEY)))pingPresence();},60000);
+setInterval(()=>{if(currentPlayer&&['online','optimized'].includes(localStorage.getItem(MODE_KEY)))refreshSharedData();},15000);
 
 /* ===== Бонус, статистика, рейтинг, настройки (добавлено) ===== */
 const CFG_KEY='burmaldep-settings';
